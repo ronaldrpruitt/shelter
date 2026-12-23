@@ -42,16 +42,14 @@ Your share decides two things: how much of the city's income you get, and how mu
 
 ## Money
 
-The city has its own money, kept apart from materials, food and the rest. Colonies pay each other in goods. Cities use coins.
+The city has its own money, called **credits**, kept apart from materials, food and the rest. Colonies pay each other in goods. Cities use credits.
 
 - **You earn it** by selling luxuries, from bounties, from your share of the city's income, and by selling goods at the market.
 - **You spend it** on luxuries, recruits, rumours, gear you cannot make, and your own house.
 - **It cannot buy a win.** Goods sold for money lose value the more you sell, and there is no buying soldiers by the dozen.
 - **It is yours as the founder,** not the colony's. That is why the house is yours too.
 
-Names to choose from: **credits**, **sols** (confusing, a day is a sol), **rust**, **marks**, **reds**. My pick is **reds**: short, and it sounds like Mars.
-
-Once the city stands, all bounties are paid in this money.
+Once the city stands, all bounties are paid in credits.
 
 ## What is in the city
 
@@ -88,8 +86,8 @@ You start with one room over the bar. Better homes cost more: a flat, a house wi
 
 Each step is playable by itself, so you can stop or change course after any of them.
 
-1. **The city on the map.** Founding, shares, partners, growing. Market with the new money.
-2. **The place itself.** The street you can look round, bar, wanted board, bounties in coins.
+1. **The city on the map.** Founding, shares, partners, growing. Market with credits.
+2. **The place itself.** The street you can look round, bar, wanted board, bounties in credits.
 3. **Rail.** Stations, trains, sabotage.
 4. **Crime and police.** Gangs in town, arrests, back street shootouts.
 5. **Your house,** parties and votes.
@@ -105,7 +103,6 @@ The first two are the biggest. I would play each one for a while before starting
 
 ## Your call
 
-1. What should the money be called?
-2. One city, or room for a second one late in the game?
-3. May enemies walk around in the city at the same time as you? I think yes: that is what makes it tense.
-4. Should owning most of the city be one of the ways to win?
+1. One city, or room for a second one late in the game?
+2. May enemies walk around in the city at the same time as you? I think yes: that is what makes it tense.
+3. Should owning most of the city be one of the ways to win?
