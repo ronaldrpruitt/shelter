@@ -59,11 +59,50 @@ You fly or ride in and see it as a real place, like the colony but denser: neon,
 |---|---|
 | **Market** | Buy, sell and swap luxuries. Stock changes every few sols, and rare things go to the highest bidder |
 | **Bar** | Hear a rumour (a hidden camp, a planned raid, who is short of what). Hire somebody. Share a drink with a leader who happens to be there |
+| **Clunker yard** | Old robots, cheap. See below |
+| **Back room** | The black market, behind the bar. You need to know somebody first. See below |
 | **Wanted board** | Every bounty on Mars, paid out here |
 | **Police post** | Keeps crime down. Staffed by the partners' guards, yours too |
 | **Your house** | See below |
 
 People from everywhere live there. Some are looking for work, and will move to your colony if your people are happy.
+
+## Clunkers
+
+Old robots, patched up and sold cheap for credits. Dented, mismatched arms, one eye flickering, a limp. Each has a name and a past: it swept a hangar for eleven years, or it will not say.
+
+**A clunker does one job, and only that one:**
+
+| Clunker | What it does |
+|---|---|
+| Sweeper | Keeps dust off the solar panels |
+| Hauler | Carries: a mine or quarry gives a little more |
+| Picker | Works one place in a greenhouse |
+| Welder | Helps with repairs |
+| Lookout | Stands on the wall and beeps when somebody comes. Cannot fight |
+
+- **Cheap to buy, dear to keep.** It uses less power than a real robot but breaks down often. Now and then it does something odd, like sweeping the same panel all day.
+- **You see what it looks like, not what is wrong with it.** Somebody good at building can look it over first. Some are bargains, some are junk.
+- **Break one up for parts.** Two clunkers give one set of robot parts, so you can build a real robot without waiting for a pod from Earth.
+- **Fix one up.** With time and materials in the robot bay it becomes dependable. It never becomes a fighter.
+- **A rare find:** once in a while the wreck in the corner is something special under the rust.
+- **Three at most**, so they fill gaps and do not replace people or real robots.
+
+## The black market
+
+Somebody in the bar has to trust you first: a spy, or a former outlaw living with you, gets you in. The stock is small and changes often.
+
+| For sale | What it does | The catch |
+|---|---|---|
+| Stolen goods | Materials, bottles and robots at half price | The owner may recognise them |
+| Hacking kit | Turns a robot or a turret against its owner, once | Used on a partner, it can end the partnership |
+| Fake papers | Your spy gets in more easily, once | Worthless if they are caught |
+| Military gun | One step better than your barracks sells | The colony it came from wants it back |
+| Secrets | Where a gang hides, or when a raid is coming | Sometimes a lie |
+
+- **You might get caught.** The more police, the higher the chance: a fine, the goods are gone, and the partners trust you less.
+- **You can sell there too,** for more than the market pays, and no questions asked.
+- **Or shut it down.** The partners will thank you, and the gangs will not.
 
 ## Crime and outlaws
 
@@ -86,10 +125,10 @@ You start with one room over the bar. Better homes cost more: a flat, a house wi
 
 Each step is playable by itself, so you can stop or change course after any of them.
 
-1. **The city on the map.** Founding, shares, partners, growing. Market with credits.
+1. **The city on the map.** Founding, shares, partners, growing. Market with credits, and the clunker yard.
 2. **The place itself.** The street you can look round, bar, wanted board, bounties in credits.
 3. **Rail.** Stations, trains, sabotage.
-4. **Crime and police.** Gangs in town, arrests, back street shootouts.
+4. **Crime and police.** Gangs in town, the black market, arrests, back street shootouts.
 5. **Your house,** parties and votes.
 
 The first two are the biggest. I would play each one for a while before starting the next.
@@ -106,3 +145,4 @@ The first two are the biggest. I would play each one for a while before starting
 1. One city, or room for a second one late in the game?
 2. May enemies walk around in the city at the same time as you? I think yes: that is what makes it tense.
 3. Should owning most of the city be one of the ways to win?
+4. Can a clunker with a hidden past turn on you, say because it once belonged to a gang? I like it, if it is rare and you get a hint.
