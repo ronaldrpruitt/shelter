@@ -1,0 +1,181 @@
+/* flying the drone */
+.flying .top,
+.flying .dock,
+.flying .goal,
+.flying .side,
+.flying .squad,
+.flying .badges {
+  visibility: hidden;
+}
+.flying .toasts {
+  bottom: auto;
+  top: calc(var(--t) + 58px);
+  z-index: 7;
+}
+.fly {
+  position: absolute;
+  inset: 0;
+  pointer-events: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.fly > div {
+  pointer-events: auto;
+}
+.gaugebar {
+  position: absolute;
+  left: var(--l);
+  right: var(--r);
+  top: var(--t);
+  max-width: 560px;
+  margin: auto;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: var(--pane);
+  border-radius: 12px;
+  padding: 9px 14px;
+  font-weight: 600;
+  font-size: 17px;
+}
+.gaugebar span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.gaugebar span[hidden] {
+  display: none;
+}
+.gaugebar .Power,
+.gaugebar .hull {
+  flex: 1;
+  color: var(--c);
+}
+.gaugebar .hull {
+  --c: #cfe0ea;
+}
+.gaugebar i {
+  flex: 1;
+  height: 9px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--c) calc(var(--f, 1) * 100%), #ffffff1f 0);
+}
+.gaugebar.low .Power {
+  --c: var(--bad);
+}
+.gaugebar.low b {
+  color: var(--bad);
+}
+.gaugebar b {
+  min-width: 48px;
+  font-variant-numeric: tabular-nums;
+}
+.needle {
+  width: 22px;
+  height: 22px;
+}
+.needle path {
+  fill: currentColor;
+  stroke: none;
+}
+.stick {
+  position: absolute;
+  left: calc(var(--l) + 10px);
+  bottom: calc(var(--b) + 24px);
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  background: #170b0766;
+  box-shadow: inset 0 0 0 2px #ffffff40;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+}
+.stick i {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #f7ecdfd9;
+  box-shadow: 0 2px 10px #0008;
+}
+.flykeys {
+  position: absolute;
+  right: var(--r);
+  bottom: calc(var(--b) + 24px);
+  display: grid;
+  grid-template-columns: 76px 76px;
+  gap: 10px;
+}
+.flykeys button {
+  height: 66px;
+  border-radius: 14px;
+  background: var(--pane);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  font-size: 15px;
+  font-weight: 600;
+  touch-action: none;
+}
+.flykeys #boost {
+  background: var(--hot);
+  color: var(--hotink);
+}
+.flykeys button:active,
+.flykeys [aria-pressed='true'] {
+  background: var(--ink);
+  color: #2b160d;
+}
+.flyhint.over-fire {
+  bottom: calc(var(--b) + 268px);
+  padding: 0 14px;
+}
+.flyhint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--b) + 178px);
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  text-shadow: 0 1px 6px #000;
+}
+#sheet.map {
+  max-height: 62%;
+}
+.pin.quiet:not(.on) svg {
+  background: #c9311c;
+  color: #fff;
+}
+.outs .line {
+  gap: 2px 12px;
+  margin-top: 3px;
+}
+.side [hidden] {
+  display: none;
+}
+
+/* over the thumb of the hand that is not steering */
+.firekey {
+  position: absolute;
+  right: var(--r);
+  bottom: calc(var(--b) + 190px);
+  width: 162px;
+  height: 66px;
+  border-radius: 14px;
+  background: var(--bad);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 600;
+  pointer-events: auto;
+  touch-action: none;
+}
+.firekey[hidden] {
+  display: none;
+}

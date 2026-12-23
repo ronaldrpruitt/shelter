@@ -1,0 +1,183 @@
+/* hints that can be waved away, and the log */
+.tip {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  max-width: 100%;
+}
+.tip .step {
+  min-width: 0;
+}
+.hush {
+  width: 44px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--pane);
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+}
+.hush svg {
+  width: 18px;
+  height: 18px;
+}
+#logbtn:not([data-n=''])[data-n]::after {
+  content: attr(data-n);
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--hot);
+  color: var(--hotink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+.tabs.small button {
+  font-size: 14px;
+  padding: 0 6px;
+}
+.fx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.fx i {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #0005;
+}
+.fx .up {
+  color: #b5e07e;
+}
+.fx .dn {
+  color: #ffab91;
+}
+.events li > div,
+.events li > button {
+  border-left: 3px solid #ffffff22;
+  border-radius: 4px 9px 9px 4px;
+  background: #ffffff0a;
+  margin-bottom: 4px;
+}
+.events .better > * {
+  border-color: #8fc45c;
+}
+.events .worse > * {
+  border-color: #f0502f;
+}
+.events .better > * > svg:first-child {
+  color: #a9d673;
+}
+.events .worse > * > svg:first-child {
+  color: #ff8a6b;
+}
+.events .fresh span {
+  font-weight: 600;
+}
+.events .sol {
+  padding-top: 14px;
+}
+#log > * {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-left: 4px solid #ffffff40;
+  padding: 7px 11px;
+  background: var(--pane);
+}
+#log .better {
+  border-color: #8fc45c;
+}
+#log .worse {
+  border-color: #f0502f;
+}
+#log svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.mapping .toasts {
+  visibility: visible;
+  top: calc(var(--t) + 112px);
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  pointer-events: none;
+}
+.listing .toasts {
+  top: calc(var(--t) + 62px);
+}
+@media (max-width: 350px) {
+  .stores {
+    gap: 3px;
+  }
+  .stores b {
+    font-size: 15px;
+  }
+  .stores svg {
+    width: 16px;
+    height: 16px;
+  }
+  .stores small {
+    font-size: 12px;
+  }
+  .stores button {
+    column-gap: 2px;
+  }
+}
+#sheet .tabs button,
+#sheet .tabs b,
+#sheet .parts button {
+  overflow-wrap: normal;
+}
+.tabs.small {
+  grid-template-columns: repeat(5, auto);
+}
+#sheet .events li {
+  background: none;
+  padding: 0;
+  border: 0;
+  min-height: 0;
+}
+@media (max-width: 759px) {
+  #sheet.sheet.log {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    z-index: 6;
+  }
+}
+.mapping .toasts,
+.listing .toasts {
+  top: calc(var(--t) + 56px);
+  width: min(calc(100% - 16px), 460px);
+  max-width: none;
+  justify-items: stretch;
+}
+.mapping #log > * {
+  font-size: 15px;
+  pointer-events: none;
+}
+.mapping #log span {
+  -webkit-line-clamp: 4;
+}
+.mapping .sheet:not([hidden]) > header {
+  z-index: 9;
+}
+.mapping #sheet:not([hidden]) ~ .toasts {
+  width: calc(100% - 84px);
+  left: 8px;
+  transform: none;
+}

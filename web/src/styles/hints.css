@@ -1,0 +1,144 @@
+/* the one thing to do next */
+.goal {
+  position: absolute;
+  top: calc(var(--t) + 64px);
+  left: var(--l);
+  max-width: calc(100% - var(--l) - var(--r) - 54px);
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  background: none;
+  pointer-events: none !important;
+}
+.goal > * {
+  pointer-events: auto;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 14px;
+  background: var(--hot);
+  color: var(--hotink);
+  text-align: left;
+  line-height: 1.12;
+  font-size: 18px;
+  font-weight: 600;
+  box-shadow: 0 3px 14px #0006;
+}
+.step b {
+  font-weight: 600;
+  display: block;
+}
+.step small {
+  color: #5a2204;
+}
+.step > i {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #250d0222;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.step:active {
+  background: #ff9250;
+}
+.step.later {
+  background: var(--pane);
+  color: var(--ink);
+}
+.step.later small {
+  color: var(--soft);
+}
+.step.later > i {
+  background: #ffffff14;
+}
+.step.bad {
+  background: #c9311c;
+  color: #fff;
+}
+.step.bad small {
+  color: #ffd9cf;
+}
+.dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+}
+.dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #0006;
+  border: 1.5px solid #fff9;
+}
+.dots .met {
+  background: var(--food);
+  border-color: var(--food);
+}
+.storm {
+  background: #7a4a14f2;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+ol.goals {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+  margin: 4px 0 12px;
+}
+.goals li {
+  padding: 7px 0 7px 26px;
+  position: relative;
+  font-size: 17px;
+  color: var(--soft);
+}
+.goals small {
+  display: block;
+  font-size: 14px;
+  opacity: 0.75;
+}
+.goals li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 12px;
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.goals .met::before {
+  background: var(--food);
+  border-color: var(--food);
+}
+.goals .now {
+  color: var(--ink);
+  font-weight: 600;
+}
+.goals .now::before {
+  border-color: var(--hot);
+  background: var(--hot);
+}
+.needs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.needs b {
+  background: var(--pane2);
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-weight: 600;
+}

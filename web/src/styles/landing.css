@@ -1,0 +1,44 @@
+/* landing sites */
+.places {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 10px;
+  padding: 4px 16px calc(var(--b) + 10px);
+}
+.places button {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #170b07d9, #170b0740 75%),
+    var(--pic) center/cover;
+  text-align: left;
+  padding: 14px 18px;
+  display: grid;
+  align-content: end;
+}
+.places b {
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.places span {
+  color: #ecd9c8;
+}
+.places em {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 15px;
+  background: #170b07c9;
+  padding: 2px 11px;
+  border-radius: 7px;
+}
+.places button:active {
+  outline: 3px solid var(--hot);
+  outline-offset: -3px;
+}

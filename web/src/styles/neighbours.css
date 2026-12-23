@@ -1,0 +1,31 @@
+/* what is known about a neighbour */
+.facts {
+  display: grid;
+  gap: 1px;
+  margin: 4px 0 10px;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: 22px 84px 1fr;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  border-bottom: 1px solid var(--line);
+}
+.facts svg {
+  width: 20px;
+  height: 20px;
+}
+.facts span {
+  color: #cdb7a9;
+}
+.facts b {
+  font-weight: 600;
+}
+.facts .dim {
+  opacity: 0.55;
+}
+.person .trust {
+  height: 6px;
+  margin-top: 5px;
+}

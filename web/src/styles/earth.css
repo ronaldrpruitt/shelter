@@ -1,0 +1,63 @@
+/* people from Earth, prisoners */
+.ship {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  border-radius: 11px;
+  background: #1f3f4c;
+  line-height: 1.2;
+}
+.ship > svg {
+  width: 28px;
+  height: 28px;
+  color: #bfe6ff;
+}
+.ship > div {
+  flex: 1;
+}
+.ship b {
+  font-weight: 600;
+}
+.ship p {
+  color: #c4d6dd;
+  font-size: 15px;
+  margin-top: 2px;
+}
+.needs button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 8px 0 13px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: #14303b;
+  font-weight: 600;
+}
+.needs svg {
+  width: 16px;
+  height: 16px;
+}
+.goals + .ship {
+  margin-bottom: 4px;
+}
+.safe {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+.safe b {
+  font-size: 19px;
+  font-weight: 600;
+}
+.safe i {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--food) calc(var(--f) * 100%), #ffffff20 0);
+}
+.go small,
+.quiet small {
+  font-size: 15px;
+  font-weight: 500;
+}

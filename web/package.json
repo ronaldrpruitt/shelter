@@ -1,0 +1,24 @@
+{
+  "name": "shelter-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sim": "sh scripts/build-sim.sh",
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "lint": "eslint src",
+    "format": "prettier --write src"
+  },
+  "dependencies": {
+    "@fontsource/saira-semi-condensed": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "vite": "^6.4.6"
+  }
+}

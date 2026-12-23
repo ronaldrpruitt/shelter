@@ -1,0 +1,49 @@
+/* one person: in a list, and on their own card */
+button.person {
+  width: 100%;
+  grid-template-columns: 1fr 20px;
+  text-align: left;
+}
+button.person .who small {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--soft);
+}
+button.person > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--soft);
+}
+button.person.hurt .who small {
+  color: var(--bad);
+}
+.role {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #ffffff1c;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+.role svg {
+  width: 14px;
+  height: 14px;
+}
+.outs button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #2b160d;
+  opacity: 1;
+}
+.outs button[aria-pressed='true'] small {
+  color: #6b4a39;
+}
+.who p .role {
+  margin-left: 0;
+}

@@ -1,0 +1,150 @@
+/* choices about places and rivals */
+.outs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 6px 0;
+}
+.outs button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 9px;
+  align-items: center;
+  align-content: center;
+  min-height: 56px;
+  line-height: 1.15;
+}
+.outs button > svg {
+  grid-row: span 2;
+  width: 24px;
+  height: 24px;
+}
+.outs b {
+  font-weight: 600;
+}
+.outs button > b:first-child,
+.outs button > b:first-child ~ * {
+  grid-column: 1/-1;
+}
+.outs .res {
+  grid-column: 2;
+}
+.trust {
+  height: 7px;
+  border-radius: 4px;
+  margin-top: 7px;
+  background: linear-gradient(90deg, #d8482c, #d8b23c 50%, #7fc05a);
+  position: relative;
+}
+.trust::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: calc(var(--f) * 100% - 3px);
+  width: 6px;
+  height: 15px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 3px #000;
+}
+.chance {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 6px;
+}
+.chance p {
+  line-height: 1.25;
+}
+#sheet.map.rival {
+  max-height: 68%;
+}
+.pin.Rival svg {
+  background: #c9311c;
+  color: #fff;
+}
+.tiles small {
+  font-size: 13px;
+}
+.tiles .owned {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tiles .gain {
+  color: var(--food);
+}
+.tiles + h3,
+.jobs + h3 {
+  margin-top: 16px;
+}
+.sheet .body > h3:first-child {
+  margin-top: 0;
+}
+.sheet footer p b {
+  display: block;
+}
+.mapping .side,
+.mapping .squad {
+  visibility: hidden;
+}
+@media (min-width: 760px) {
+  .side {
+    right: auto;
+    left: 16px;
+    top: auto;
+    bottom: 20px;
+  }
+  .toasts {
+    left: 76px;
+  }
+}
+
+#sheet {
+  z-index: 6;
+}
+.sheet.map.rival .body {
+  padding-left: 2px;
+  padding-right: 2px;
+}
+.sheet.map.rival .spot {
+  padding: 0 30px;
+}
+.sheet.map.rival .arrow {
+  top: 26px;
+}
+.badges {
+  z-index: 1;
+}
+.squad {
+  min-height: 54px;
+}
+
+.back .spot h2 {
+  font-size: 25px;
+  line-height: 1.1;
+}
+.back .spot img {
+  margin: -8px 0;
+}
+.chance b {
+  flex: none;
+  font-size: 19px;
+}
+.bad {
+  color: var(--bad);
+}
+.last.bad {
+  color: #ffe3da;
+}
+.even {
+  color: var(--power);
+}
+.team .even {
+  color: #e3bd4a;
+}
+.team .bad {
+  color: var(--bad);
+}
+.team [aria-pressed='true'] em {
+  color: inherit;
+}

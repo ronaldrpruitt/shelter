@@ -1,0 +1,59 @@
+
+!debug.keystore
+# --- .NET ---
+# --- Generated art ---
+# Builds
+# Crashlytics / secrets
+# IDE
+# OS
+# Reference screenshots — third-party game/asset-pack captures kept locally for
+# Renders are BUILD ARTIFACTS. The source of truth is art/blender/build_room.py,
+# art direction only. Not ours to redistribute; never shipped.
+# which regenerates them in ~7s. Do not commit them; they are binary churn.
+*.VC.db
+*.aab
+*.apk
+*.app
+*.booproj
+*.csproj
+*.ipa
+*.keystore
+*.mdb
+*.opendb
+*.pdb
+*.pidb
+*.sln
+*.suo
+*.svd
+*.user
+*.userprefs
+.DS_Store
+.idea/
+.play/
+.vscode/
+Thumbs.db
+art/reference/
+art/renders/
+art/sheet.png
+captures/
+crashlytics-build.properties
+secrets.json
+sim/**/bin/
+sim/**/obj/
+
+# The sim projects are hand-written
+!sim/**/*.csproj
+!sim/*.sln
+
+# --- Web ---
+web/node_modules/
+web/dist/
+web/public/sim/
+
+# Python
+__pycache__/
+# Claude Code local files
+**/.claude/.cc-writes/
+
+# Pictures by other people, kept only as reference
+art/inspiration/

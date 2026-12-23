@@ -1,0 +1,41 @@
+/* the log */
+.events {
+  list-style: none;
+  padding: 0;
+}
+.events .sol {
+  color: var(--soft);
+  font-weight: 600;
+  padding: 12px 2px 4px;
+}
+.events li > div,
+.events li > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 10px;
+  text-align: left;
+  line-height: 1.2;
+  border-radius: 9px;
+}
+.events li > button {
+  background: var(--pane2);
+  margin-bottom: 4px;
+}
+.events span {
+  flex: 1;
+}
+.events .fail svg,
+.events .death svg,
+.events .raid svg,
+.events .short svg {
+  color: var(--bad);
+}
+.events .built svg,
+.events .good svg,
+.events .level svg,
+.events .home svg {
+  color: var(--food);
+}

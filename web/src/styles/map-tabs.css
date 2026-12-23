@@ -1,0 +1,256 @@
+/* the map's own tabs, where the base has its dock */
+.mapdock {
+  display: none;
+}
+.mapping .mapdock {
+  position: absolute;
+  left: 50%;
+  bottom: var(--b);
+  transform: translateX(-50%);
+  width: min(calc(100% - 16px), 520px);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--pane);
+  z-index: 3;
+}
+.mapdock button {
+  min-width: 0;
+  min-height: 56px;
+  border-radius: 10px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  font-size: 14px;
+}
+.mapdock svg {
+  width: 23px;
+  height: 23px;
+}
+.mapdock [aria-pressed='true'] {
+  background: var(--ink);
+  color: #2b160d;
+  font-weight: 600;
+}
+.mapdock button:first-child {
+  color: var(--soft);
+}
+#sheet.sheet.map {
+  bottom: calc(var(--b) + 74px);
+  max-height: calc(100% - var(--b) - var(--t) - 230px);
+  padding: 0 12px 10px;
+}
+#sheet.sheet.map .body {
+  padding: 10px 2px 4px;
+  min-height: 0;
+}
+#sheet.map .spot {
+  padding: 0;
+}
+#sheet.map.list,
+#sheet.map.rival {
+  max-height: calc(100% - var(--b) - var(--t) - 200px);
+}
+.listing .filters {
+  display: none;
+}
+#sheet button,
+#sheet b,
+#sheet small,
+#sheet p,
+#sheet span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.tabs.cols {
+  margin-bottom: 8px;
+}
+.tabs.cols:has(button:nth-child(5)) {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs.cols:has(button:nth-child(5)) button {
+  flex: 0 0 auto;
+  padding: 0 14px;
+}
+.nearby {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nearby button {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 20px;
+  background: #ffffff14;
+  font-size: 14px;
+}
+.nearby [aria-pressed='true'] {
+  background: var(--ink);
+  color: #2b160d;
+}
+.nearby svg {
+  width: 18px;
+  height: 18px;
+}
+.tabs.cols button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.cols i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d8b23c;
+}
+.cols i.foe {
+  background: #f0502f;
+}
+.cols i.friend {
+  background: #7fc05a;
+}
+.stand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 0 2px;
+}
+.stand b {
+  font-size: 18px;
+}
+.sheet.map .trust {
+  margin: 7px 2px 10px;
+}
+.parts {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.parts button {
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--soft);
+  border-bottom: 3px solid transparent;
+}
+.parts [aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--hot);
+}
+.place {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  gap: 11px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 2px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  line-height: 1.15;
+}
+.place > i {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pane2);
+  color: var(--c, var(--ink));
+}
+.place svg {
+  width: 21px;
+  height: 21px;
+}
+.place b {
+  display: block;
+  font-weight: 600;
+  font-size: 17px;
+}
+.place small {
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.25;
+}
+.place small.bad {
+  color: var(--bad);
+}
+.place > em {
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 600;
+}
+.place.Ice {
+  --c: var(--water);
+}
+.place.Ore,
+.place.RareMetals,
+.place.Wreck,
+.place.LavaTube {
+  --c: var(--mats);
+}
+.place.SupplyDrop,
+.place.Cache,
+.place.Box {
+  --c: var(--food);
+}
+.pin em {
+  display: block;
+  font-style: normal;
+  color: #ffb14a;
+  font-size: 13px;
+}
+.pin.riot svg {
+  background: #ff8a1f !important;
+  animation: riot 1s infinite alternate;
+}
+@keyframes riot {
+  to {
+    box-shadow: 0 0 0 9px #ff8a1f44;
+  }
+}
+@media (max-width: 350px) {
+  .outs button {
+    padding: 8px;
+    gap: 1px 7px;
+  }
+  .outs button > svg {
+    width: 20px;
+    height: 20px;
+  }
+  .mapdock button {
+    font-size: 13px;
+  }
+  #sheet.map .spot img,
+  #sheet.map .q {
+    width: 62px;
+    height: 62px;
+  }
+  .facts div {
+    grid-template-columns: 20px 76px 1fr;
+  }
+}
+@media (min-width: 760px) {
+  #sheet.sheet.map {
+    bottom: 16px;
+  }
+  .mapping .mapdock {
+    left: 16px;
+    transform: none;
+  }
+}

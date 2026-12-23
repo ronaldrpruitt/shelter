@@ -1,0 +1,51 @@
+/* going to see another place */
+.visiting .goal,
+.visiting .squad {
+  visibility: hidden;
+}
+#sheet.visit {
+  max-height: 44%;
+}
+#sheet .line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+}
+.known {
+  flex: none;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 0 12px;
+  min-height: 38px;
+  border-radius: 19px;
+  background: var(--pane);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+.known i {
+  display: block;
+  height: 4px;
+  width: 62px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--power) calc(var(--f) * 100%), #ffffff30 0);
+}
+
+.pin.Rival.friend svg {
+  background: var(--food);
+  color: #17240c;
+}
+.pin.Rival.fair svg {
+  background: var(--power);
+  color: #3b2a02;
+}
+
+.tabs {
+  display: flex;
+}
+.tabs button {
+  flex: 1;
+  padding: 0 6px;
+}

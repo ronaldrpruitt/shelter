@@ -1,0 +1,225 @@
+/* a shootout, seen through somebody's own eyes */
+.shoot {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto !important;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: radial-gradient(ellipse at center, transparent 55%, #0a040277 100%);
+}
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  color: #fff;
+  transition: transform 0.08s;
+}
+.ring[hidden] {
+  display: none;
+}
+.ring i {
+  position: absolute;
+  left: 21px;
+  top: 0;
+  width: 2px;
+  height: 11px;
+  background: currentColor;
+  box-shadow: 0 0 5px #0009;
+  transform-origin: 1px 22px;
+}
+.ring i:nth-child(2) {
+  transform: rotate(90deg);
+}
+.ring i:nth-child(3) {
+  transform: rotate(180deg);
+}
+.ring i:nth-child(4) {
+  transform: rotate(270deg);
+}
+.ring.on {
+  color: #ff7a5c;
+}
+.ring.hit {
+  transform: scale(0.72);
+}
+.ring.down {
+  transform: scale(0.6) rotate(45deg);
+  color: #ff3d1f;
+}
+.struck {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--at, 50%) 50%, #ff2a0a55, transparent 46%),
+    radial-gradient(ellipse at center, transparent 40%, #c91a06aa 100%);
+}
+.struck.on {
+  animation: struck 0.6s ease-out;
+}
+@keyframes struck {
+  from {
+    opacity: 1;
+  }
+}
+.shotbar {
+  position: absolute;
+  left: var(--l);
+  top: var(--t);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--pane);
+  font-size: 19px;
+}
+.lives {
+  display: flex;
+  gap: 4px;
+}
+.lives i {
+  width: 11px;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--food);
+}
+.lives i.gone {
+  background: #ffffff22;
+}
+.outlaws {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.outlaws svg {
+  width: 24px;
+  height: 24px;
+  color: #ff6a4a;
+}
+.pullback {
+  position: absolute;
+  right: var(--r);
+  top: var(--t);
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--pane);
+  font-size: 15px;
+  font-weight: 600;
+}
+.duck,
+.shootkey {
+  position: absolute;
+  bottom: calc(var(--b) + 26px);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 600;
+  touch-action: none;
+}
+.duck {
+  left: calc(var(--l) + 24px);
+  width: 76px;
+  height: 76px;
+  margin-bottom: 136px;
+  background: var(--pane);
+}
+.duck[aria-pressed='true'] {
+  background: var(--ink);
+  color: #2b160d;
+}
+/* above the thumb that fires */
+.reload {
+  position: absolute;
+  right: calc(var(--r) + 20px);
+  bottom: calc(var(--b) + 146px);
+  width: 84px;
+  height: 64px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border-radius: 16px;
+  background: var(--pane);
+  font-size: 15px;
+  font-weight: 600;
+  touch-action: none;
+}
+.reload:disabled {
+  opacity: 0.45;
+}
+.reload.low {
+  background: var(--hot);
+  color: var(--hotink);
+}
+.shootkey b {
+  font-size: 24px;
+}
+.shootkey small {
+  font-size: 15px;
+  opacity: 0.8;
+}
+.shootkey {
+  right: calc(var(--r) + 8px);
+  width: 108px;
+  height: 108px;
+  background: #e0452acc;
+  color: #fff;
+}
+.shootkey svg {
+  width: 38px;
+  height: 38px;
+}
+#root:has(.shoot) .toasts,
+:has(> #over .shoot) .toasts {
+  visibility: hidden;
+}
+.shoot .flyhint {
+  top: 22%;
+  bottom: auto;
+  padding: 0 24px;
+}
+
+/* under the left thumb */
+.stick {
+  position: absolute;
+  left: calc(var(--l) + 2px);
+  bottom: calc(var(--b) + 18px);
+  width: 124px;
+  height: 124px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #ffffff30;
+  border-radius: 50%;
+  background: #1a0e0966;
+  touch-action: none;
+}
+.stick i {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #ffffff59;
+}
+@media (pointer: fine) {
+  .shoot .stick {
+    display: none;
+  }
+  .shoot .duck {
+    margin-bottom: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .shoot .duck {
+    left: calc(var(--l) + 140px);
+    margin-bottom: 0;
+  }
+}

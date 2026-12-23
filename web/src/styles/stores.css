@@ -1,0 +1,48 @@
+/* where a resource goes, and what Earth is waiting for */
+.sheet h2 small {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-variant-numeric: tabular-nums;
+}
+.ledger th {
+  text-align: left;
+  font-weight: 500;
+  padding: 8px 12px 8px 0;
+}
+.ledger th small {
+  display: block;
+  color: #f0b27a;
+  font-weight: 400;
+}
+.ledger td {
+  text-align: right;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ledger tr {
+  border-top: 1px solid var(--line);
+}
+.ledger .in td,
+.ledger .good {
+  color: #a9d673;
+}
+.ledger .out td,
+.ledger .bad {
+  color: #ff9a7a;
+}
+.ledger tfoot th,
+.ledger tfoot td {
+  font-weight: 700;
+  font-size: 1.1em;
+}
+.done .go + .quiet {
+  margin-top: 8px;
+  width: 100%;
+}

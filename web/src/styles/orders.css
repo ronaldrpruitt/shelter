@@ -1,0 +1,130 @@
+/* side buttons, orders, people away */
+.side {
+  position: absolute;
+  right: var(--r);
+  top: calc(var(--t) + 66px);
+  display: grid;
+  gap: 8px;
+}
+.side button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--pane);
+  display: grid;
+  place-items: center;
+}
+.side .new::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--hot);
+}
+.squad {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--b) + 78px);
+  transform: translateX(-50%);
+  width: min(calc(100% - 20px), 520px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 7px 54px 7px 8px;
+  border-radius: 12px;
+  background: #1d3a1cf2;
+  box-shadow: inset 0 0 0 1.5px #7fe07a80;
+}
+.squad[hidden] {
+  display: none;
+}
+.squad button {
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #ffffff1c;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.squad button svg {
+  width: 0.9em;
+  height: 0.9em;
+  opacity: 0.7;
+}
+.squad p {
+  flex-basis: 100%;
+  padding: 0 4px;
+  line-height: 1.2;
+}
+.squad .x {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.squad .x svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+.squad:not([hidden]) ~ .toasts {
+  bottom: calc(var(--b) + 172px);
+}
+#log button {
+  background: var(--pane);
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  text-align: left;
+  pointer-events: auto;
+  animation: in 0.25s;
+  transition: opacity 0.5s;
+}
+#log .arrived,
+#log .home,
+#log .drone {
+  background: var(--hot);
+  color: var(--hotink);
+  font-weight: 600;
+}
+#log .raid,
+#log .prisoner {
+  background: #7a2414f2;
+}
+#log .spy,
+#log .talk,
+#log .level {
+  background: #3a3a63f2;
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 3px 12px 3px 8px;
+  border-radius: 9px;
+  background: var(--pane);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  line-height: 1.15;
+}
+.badges .hp {
+  width: 34px;
+  height: 6px;
+  padding: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #ff5a3c calc(var(--f) * 100%), #000a 0);
+  box-shadow: 0 0 0 1px #000a;
+}
+.badges .hp.ours {
+  background: linear-gradient(90deg, #7fe07a calc(var(--f) * 100%), #000a 0);
+}

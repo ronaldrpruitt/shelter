@@ -1,0 +1,146 @@
+/* the map, less crowded */
+.filters {
+  display: none;
+}
+.mapping .filters {
+  position: absolute;
+  display: flex;
+  gap: 6px;
+  top: calc(var(--t) + 62px);
+  left: 0;
+  right: 0;
+  padding: 2px var(--r) 2px var(--l);
+  overflow-x: auto;
+  scrollbar-width: none;
+  z-index: 2;
+}
+.filters button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 12px 0 9px;
+  border-radius: 19px;
+  background: var(--pane);
+  font-size: 15px;
+  font-weight: 600;
+}
+.filters svg {
+  width: 18px;
+  height: 18px;
+  color: var(--c, var(--ink));
+}
+.filters [aria-pressed='true'] {
+  background: var(--ink);
+  color: #2b160d;
+}
+.filters [aria-pressed='true'] svg {
+  color: inherit;
+}
+.fWater {
+  --c: var(--water);
+}
+.fMaterials {
+  --c: var(--mats);
+}
+.fFree {
+  --c: var(--food);
+}
+.fUnknown {
+  --c: var(--power);
+}
+.pin[data-n]:not([data-n=''])::before {
+  content: attr(data-n);
+  position: absolute;
+  right: 0;
+  bottom: 32px;
+  z-index: 1;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: #170b07;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 17px;
+}
+/* the usual shrinking would pull a pin away from the finger: its place on the map is a transform too */
+button.pin.press:not(:disabled) {
+  scale: none;
+}
+.pin.press svg {
+  scale: 0.9;
+}
+.pin span:empty {
+  display: none;
+}
+.pin.Raiders svg,
+.pin.Gang svg {
+  background: #ff3d1f;
+  color: #fff;
+}
+.pin.Ore svg,
+.pin.RareMetals svg,
+.pin.Wreck svg,
+.pin.LavaTube svg {
+  background: var(--mats);
+}
+.flykeys #flygo {
+  font-size: 14px;
+  line-height: 1;
+}
+.fighting .side {
+  visibility: hidden;
+}
+/* not explored yet: only an outline. Ready to build on: filled, with a green ring. Yours: white */
+.pin.unseen:not(.far):not(.on) svg {
+  background: #2a1a12;
+  color: var(--p, var(--ink));
+  box-shadow:
+    inset 0 0 0 2px var(--p, var(--ink)),
+    0 2px 8px #0009;
+}
+.pin.Ice {
+  --p: var(--water);
+}
+.pin.Ore,
+.pin.RareMetals,
+.pin.Wreck,
+.pin.LavaTube {
+  --p: var(--mats);
+}
+.pin.SupplyDrop,
+.pin.Cache {
+  --p: var(--food);
+}
+.pin.HighGround,
+.pin.Signal {
+  --p: var(--power);
+}
+.pin.ready:not(.on) svg {
+  box-shadow:
+    0 0 0 3px var(--food),
+    0 2px 8px #0009;
+}
+.pin.ready span {
+  color: var(--food);
+}
+.pin.building:not(.on) svg {
+  opacity: 0.75;
+}
+.pin.Exploited:not(.quiet) span {
+  color: var(--p, var(--ink));
+}
+.pin.idle:not(.quiet) span {
+  color: #ff8a6b;
+}
+.pin.held svg {
+  background: #ff3d1f;
+  color: #fff;
+}
+/* out of reach for now */
+.pin.far:not(.on) svg {
+  background: #3c2f2acc;
+  color: #bba79a;
+  box-shadow: none;
+}

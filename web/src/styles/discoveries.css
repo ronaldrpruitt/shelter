@@ -1,0 +1,118 @@
+/* discoveries */
+.place.Known {
+  --c: var(--food);
+}
+.place.Lost {
+  opacity: 0.62;
+}
+div.place {
+  cursor: default;
+}
+.who b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.who svg {
+  width: 17px;
+  height: 17px;
+  color: var(--soft);
+  flex: none;
+}
+.fields.more {
+  grid-template-columns: repeat(5, 1fr) 16px;
+  align-items: center;
+  min-height: 44px;
+  text-align: left;
+}
+.fields.more > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--soft);
+}
+.person .off {
+  font-size: 14px;
+}
+.pair {
+  display: flex;
+  gap: 8px;
+}
+.pair > button {
+  flex: 1;
+  margin: 0;
+}
+.mapping .squad:not([hidden]) {
+  visibility: visible;
+}
+#flyhome.aim .needle {
+  color: #7fd6ff;
+}
+#flyhome.aim > svg:first-child {
+  display: none;
+}
+@media (max-width: 340px) {
+  .tabs.small button {
+    padding: 0 3px;
+    font-size: 14px;
+  }
+}
+html,
+body,
+#ui {
+  touch-action: pan-x pan-y;
+}
+button {
+  transition:
+    scale 0.12s,
+    filter 0.12s;
+}
+button.press:not(:disabled) {
+  scale: 0.95;
+  filter: brightness(1.35);
+  transition-duration: 0.03s;
+}
+.answer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 13px;
+  margin: 0 0 10px;
+  border-radius: 11px;
+  background: #2f4a26;
+  color: #dff3c8;
+  font-weight: 600;
+  animation: heard 0.35s;
+}
+.answer svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+@keyframes heard {
+  from {
+    scale: 0.92;
+    opacity: 0;
+    background: #6f9c4c;
+  }
+}
+#log .deal {
+  background: #2f4a26;
+  color: #dff3c8;
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+  .answer {
+    animation: none;
+  }
+}
+.tiles b em,
+.tabs button em {
+  font-style: normal;
+  color: var(--soft);
+  font-weight: 600;
+}
+.tiles small {
+  color: var(--soft);
+}

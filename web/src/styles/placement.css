@@ -1,0 +1,24 @@
+/* placing something */
+.squad .put {
+  min-height: 46px;
+  flex: 1;
+  justify-content: center;
+  background: var(--hot);
+  color: var(--hotink);
+  font-size: 18px;
+  font-weight: 600;
+}
+.squad .put:disabled {
+  background: #55392c;
+  color: #a48b7b;
+}
+.step button {
+  padding: 0 14px;
+  min-height: 40px;
+  border-radius: 9px;
+  background: #0004;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  margin-left: 4px;
+}

@@ -1,0 +1,20 @@
+/* what is coming in and going out */
+.stores small {
+  display: flex;
+  gap: 5px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.stores em {
+  font-style: normal;
+  font-weight: 700;
+}
+.stores .up {
+  color: #a9d673;
+}
+.stores .dn {
+  color: #ff9a7a;
+}
+.good {
+  color: #a9d673;
+}

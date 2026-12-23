@@ -1,0 +1,111 @@
+/* people and what they are good at */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 10px;
+  border-radius: 11px;
+  background: #0003;
+}
+.tabs button {
+  min-height: 42px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.tabs [aria-pressed='true'] {
+  background: var(--ink);
+  color: #2b160d;
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  color: var(--soft);
+  font-size: 14px;
+  padding-bottom: 8px;
+}
+.key span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.person {
+  grid-template-columns: 1fr 128px;
+  padding: 8px 0;
+  gap: 6px 10px;
+}
+.person > button:first-child {
+  text-align: left;
+  min-height: 44px;
+}
+.person > button:disabled {
+  opacity: 0.75;
+}
+.person .off {
+  min-height: 44px;
+  border-radius: 9px;
+  background: var(--pane2);
+  font-size: 15px;
+}
+.fields {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.fields.two {
+  grid-template-columns: repeat(2, minmax(0, 120px));
+}
+.fields span {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 5px;
+}
+.fields b {
+  font-size: 16px;
+  font-weight: 700;
+}
+.fields i {
+  grid-column: 1/-1;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--food) calc(var(--f) * 100%), #ffffff20 0);
+}
+.fields .none {
+  color: #a48b7b;
+}
+.fields svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+.team {
+  padding: 4px 2px 8px;
+}
+.team button {
+  min-width: 104px;
+  padding: 7px 11px;
+}
+.team b {
+  display: block;
+  font-weight: 600;
+}
+.team small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  opacity: 0.8;
+}
+.team em {
+  display: block;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 600;
+  color: #a9d673;
+  line-height: 1.15;
+}
+.team [aria-pressed='true'] em {
+  color: #3f6a14;
+}

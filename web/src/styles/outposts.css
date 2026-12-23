@@ -1,0 +1,34 @@
+/* who guards an outpost */
+.ward {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ffffff0d;
+}
+.ward > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: #cdb7a9;
+}
+.ward.on > svg {
+  color: var(--food);
+}
+.ward b,
+.ward small {
+  display: block;
+}
+.ward small {
+  color: #cdb7a9;
+}
+.ward span {
+  flex: 1;
+}
+.ward button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+}

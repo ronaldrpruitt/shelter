@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The rules of the game. Pure C#: no rendering, no browser, no file access, so
+    `dotnet test` runs all of it in milliseconds and Shelter.Web compiles the same
+    code to WebAssembly. Keep it that way (GAME-PLAN.md §5).
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>Shelter.Logic</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo"><_Parameter1>Shelter.Logic.Tests</_Parameter1></AssemblyAttribute>
+  </ItemGroup>
+</Project>

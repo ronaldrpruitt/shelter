@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+  body{margin:0;background:#1a1d21;font:13px -apple-system,sans-serif;color:#d6d9dd;padding:28px}
+  .row{display:flex;gap:34px;align-items:flex-end;margin-bottom:26px}
+  .cell{text-align:center}
+  .big{width:72px;height:72px}
+  .sm{width:24px;height:24px}
+  .lbl{margin-top:9px;font-size:11px;color:#7d858e;letter-spacing:.05em;text-transform:uppercase}
+  .food{color:#8fae5d}.water{color:#5b93b8}.power{color:#d4a355}
+  h2{font-size:11px;color:#5a6169;letter-spacing:.12em;text-transform:uppercase;margin:0 0 14px;font-weight:600}
+  .strip{display:flex;gap:16px;align-items:center;background:#262b31;padding:11px 15px;border-radius:7px;width:max-content}
+  .stat{display:flex;gap:7px;align-items:center;font-variant-numeric:tabular-nums}
+</style></head><body>
+  <h2>72px — inspection</h2>
+  <div class="row">
+    <div class="cell"><div class="big food"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="12" cy="6.5" rx="6" ry="2.5"/>
+  <path d="M6 6.5v11c0 1.38 2.69 2.5 6 2.5s6-1.12 6-2.5v-11"/>
+  <path d="M9 12.5h6"/>
+</svg></div><div class="lbl">Food</div></div>
+    <div class="cell"><div class="big water"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 3.2c0 0-6.4 7.1-6.4 10.6a6.4 6.4 0 0 0 12.8 0C18.4 10.3 12 3.2 12 3.2z"/>
+  <path d="M9.1 15.2a2.9 2.9 0 0 0 2.9 2.9"/>
+</svg></div><div class="lbl">Water</div></div>
+    <div class="cell"><div class="big power"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13.2 2.5 5.4 13.4h5.6l-1 8.1 8.6-11.2h-5.7z"/>
+</svg></div><div class="lbl">Power</div></div>
+  </div>
+  <h2>24px — in-game HUD legibility</h2>
+  <div class="strip">
+    <div class="stat"><span class="sm food"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="12" cy="6.5" rx="6" ry="2.5"/>
+  <path d="M6 6.5v11c0 1.38 2.69 2.5 6 2.5s6-1.12 6-2.5v-11"/>
+  <path d="M9 12.5h6"/>
+</svg></span><span>142</span></div>
+    <div class="stat"><span class="sm water"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 3.2c0 0-6.4 7.1-6.4 10.6a6.4 6.4 0 0 0 12.8 0C18.4 10.3 12 3.2 12 3.2z"/>
+  <path d="M9.1 15.2a2.9 2.9 0 0 0 2.9 2.9"/>
+</svg></span><span>88</span></div>
+    <div class="stat"><span class="sm power"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13.2 2.5 5.4 13.4h5.6l-1 8.1 8.6-11.2h-5.7z"/>
+</svg></span><span>31</span></div>
+  </div>
+</body></html>
