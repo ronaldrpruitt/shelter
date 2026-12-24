@@ -18,11 +18,11 @@ const JOINT = '#1c1e21',
   SHELL = 'shell', // these two stand for whichever of those it is
   PLATE = 'plate';
 
-const satin = (bone, shape, colour = SHELL) => ({ bone, shape, colour, isGlossy: false }),
+export const satin = (bone, shape, colour = SHELL) => ({ bone, shape, colour, isGlossy: false }),
   glossy = (bone, shape, colour = GLASS) => ({ bone, shape, colour, isGlossy: true });
 
 /** The same parts on the left and the right. `make(side, sign)` lists them for one side. */
-const bothSides = (make) => [...make('L', -1), ...make('R', 1)];
+export const bothSides = (make) => [...make('L', -1), ...make('R', 1)];
 
 const trunk = () => [
   satin(
@@ -379,9 +379,9 @@ const jetpack = () => [
 ];
 
 /** One part, ready to be joined to the others: every point has its colour and follows a single bone. */
-function tiePart({ bone, shape, colour }, armour) {
+function tiePart({ bone, shape }, colour) {
   const { count } = shape.attributes.position,
-    { r, g, b } = new THREE.Color({ [SHELL]: SHELLS[armour], [PLATE]: PLATES[armour] }[colour] ?? colour),
+    { r, g, b } = new THREE.Color(colour),
     colours = new Float32Array(count * 3),
     bones = new Uint8Array(count * 4),
     weights = new Float32Array(count * 4);
@@ -401,10 +401,21 @@ function build(armour, hasCannon, hasJetpack) {
   const parts = [...frame(), ...ARMOUR.slice(0, armour).flatMap((plates) => plates())];
   if (hasCannon) parts.push(...cannon());
   if (hasJetpack) parts.push(...jetpack());
-  const join = (wanted) => mergeGeometries(parts.filter(wanted).map((part) => tiePart(part, armour)));
-  // two groups, one for each of the materials
+  const paints = { [SHELL]: SHELLS[armour], [PLATE]: PLATES[armour] };
+  return joined(parts, ({ colour }) => paints[colour] ?? colour);
+}
+
+/** `paint(part)` says what colour each part is. Two groups, one for each of the materials. */
+function joined(parts, paint) {
+  const join = (wanted) => mergeGeometries(parts.filter(wanted).map((part) => tiePart(part, paint(part))));
   return mergeGeometries([join((part) => !part.isGlossy), join((part) => part.isGlossy)], true);
 }
+
+/** A bare frame with shells from anywhere, and whatever else was bolted on. `shellColour(bone)` paints the shells. */
+export const patchedGeometry = (shellColour, extras, unit) =>
+  joined([...frame(), ...extras], ({ bone, colour }) =>
+    colour === SHELL ? shellColour(bone) : colour,
+  ).scale(1 / unit, 1 / unit, 1 / unit);
 
 const built = new Map();
 
@@ -416,7 +427,7 @@ export function bodyGeometry({ armour, hasCannon, hasJetpack }, unit) {
   return built.get(key);
 }
 
-const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.35 }),
+export const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.35 }),
   shells = METALNESS.map(
     (metalness) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness }),
   );

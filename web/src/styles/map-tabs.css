@@ -26,10 +26,6 @@
   gap: 2px;
   font-size: 14px;
 }
-.mapdock svg {
-  width: 23px;
-  height: 23px;
-}
 .mapdock [aria-pressed='true'] {
   background: var(--ink);
   color: #2b160d;
@@ -163,6 +159,9 @@
   text-align: left;
   border-top: 1px solid var(--line);
   line-height: 1.15;
+}
+.place:not(:has(> i)) {
+  grid-template-columns: 1fr auto;
 }
 .place > i {
   width: 38px;

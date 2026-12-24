@@ -30,6 +30,7 @@ namespace Shelter.Logic.Colony
         {
             if (rival == null || rival.Beaten) return "they are gone";
             LadderStep step = NextStep(rival);
+            if (rival.Grudge) return Shuns;
             if (rival.AtWar) return "end the war first";
             if (YouOweThem(rival)) return "make up for what you did first";
             if (rival.Relation < PeaceAt) return "they do not like you enough";
@@ -111,8 +112,7 @@ namespace Shelter.Logic.Colony
         /// <summary>Somebody who has lost enough lets it be known, once in a while.</summary>
         private void AdvanceWeariness(Rival rival, TickReport report)
         {
-            rival.Peak = Math.Max(rival.Peak, rival.Strength);
-            bool isLosing = rival.Treaty == Treaty.None && rival.Relation < 0.0 && rival.Losses >= .3;
+            bool isLosing = !rival.Grudge && rival.Treaty == Treaty.None && rival.Relation < 0.0 && rival.Losses >= .3;
             if (!isLosing || TalksOdds(rival) < .6 || Sol < rival.WearySol) return;
             rival.WearySol = Sol + 40;
             report.AddNews("talk", rival.Name + " has lost enough. They would talk about peace");

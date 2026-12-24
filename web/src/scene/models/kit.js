@@ -88,3 +88,10 @@ export function drawnOut(outline, width) {
     .rotateY(-Math.PI / 2)
     .translate(width / 2, 0, 0);
 }
+
+/** An outline of [x, y] points seen from the front, `depth` thick, its middle at z = 0. */
+export const cutOut = (outline, depth) =>
+  new THREE.ExtrudeGeometry(new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y))), {
+    depth,
+    bevelEnabled: false,
+  }).translate(0, 0, -depth / 2);

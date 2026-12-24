@@ -1,9 +1,12 @@
 // The cabinet: one small stage of its own that photographs luxuries, and turns the one you are looking at.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { GUNS } from '../content/guns.js';
 import { LUXURY_LOOKS } from '../content/luxuries.js';
+import { buildCollected } from './guns.js';
 import { bottle, wineCase } from './cabinet/bottles.js';
 import { BOXES } from './cabinet/boxes.js';
+import { JEWELS } from './cabinet/jewels.js';
 import { KEEPSAKES } from './cabinet/keepsakes.js';
 
 const VIEW = 26, // degrees
@@ -18,9 +21,22 @@ const VIEW = 26, // degrees
 /** Wine comes by the case, unless there is hardly any of it left. */
 export const isCase = ({ kind, rarity }) => kind === 'Wine' && rarity < ONE_OF_THE_LAST;
 
+/** Lying on its side in the air, a little nose up. */
+function hungGun(item) {
+  const gun = buildCollected(item),
+    hung = new THREE.Group();
+  gun.scale.setScalar(4);
+  gun.rotation.z = 0.12;
+  gun.updateMatrixWorld(true);
+  gun.position.x = -new THREE.Box3().setFromObject(gun).getCenter(new THREE.Vector3()).x;
+  return hung.add(gun);
+}
+
 function build(item) {
+  if (GUNS[item.id]) return hungGun(item);
   const [shape, colour] = LUXURY_LOOKS[item.id];
-  if (KEEPSAKES[shape]) return new THREE.Group().add(...KEEPSAKES[shape](colour));
+  const make = KEEPSAKES[shape] || JEWELS[shape];
+  if (make) return new THREE.Group().add(...make(colour));
   if (BOXES[shape]) return BOXES[shape](item, colour);
   return isCase(item) ? wineCase(item, LUXURY_LOOKS[item.id]) : bottle(item, LUXURY_LOOKS[item.id]);
 }
@@ -106,7 +122,7 @@ class Cabinet {
     if (!isSame) this.began = start;
     this.shown = item.item;
     // a box is worth seeing from the front
-    this.sways = Boolean(BOXES[LUXURY_LOOKS[item.id][0]]);
+    this.sways = Boolean(BOXES[LUXURY_LOOKS[item.id]?.[0]]);
     const { clientWidth: width, clientHeight: height } = element;
     this.renderer.setPixelRatio(Math.min(2, devicePixelRatio));
     this.renderer.setSize(width, height, false);

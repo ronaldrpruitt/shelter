@@ -1,15 +1,13 @@
 // The wall round the base as it stands: whole, half built or broken through, with its gate open or shut.
 import * as THREE from 'three';
+import { DOOR_DROP } from '../models/ramparts.js';
 import { disposeInstances, instanced } from '../models/spawn.js';
 import { halfWidth, RING, SECTION } from './wall.js';
 
 const RUBBLE_STONES = 13,
   GATE_POSTS = 8,
   FIRST_BREACH = 9, // where a wall that is broken for no known reason has its hole
-  GATE_LEAVES = [
-    ['GateLeft', -1],
-    ['GateRight', 1],
-  ];
+  GATE_LEAVES = ['GateLeft', 'GateRight'];
 const vector = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /** The stones left lying where a section was broken down. */
@@ -41,13 +39,6 @@ function sectionMatrix({ a, b, out }, height) {
     )
     .setPosition((a[0] + b[0]) / 2, (startY + endY) / 2 - 0.03, (a[1] + b[1]) / 2);
 }
-
-/** Turns a leaf of the open gate about its own post. */
-const openLeaf = (side) =>
-  new THREE.Matrix4()
-    .makeTranslation(side * 1.8, 0, 0)
-    .multiply(new THREE.Matrix4().makeRotationY(side * 1.9))
-    .multiply(new THREE.Matrix4().makeTranslation(-side * 1.8, 0, 0));
 
 /** How many sections are up. */
 function sectionsBuilt(wall) {
@@ -122,7 +113,7 @@ export class Rampart {
   }
 
   blockGate({ a, b }, matrix) {
-    this.solid.push({ model: this.shut ? 'WallGate' : 'GateFrame', matrix });
+    this.solid.push({ model: 'GateFrame', matrix });
     if (!this.shut) return;
     for (let i = 0; i <= GATE_POSTS; i++)
       this.solid.push({
@@ -132,13 +123,13 @@ export class Rampart {
       });
   }
 
-  /** Both leaves swing inwards on their posts, and close for a raid. */
+  /** Both doors stay down in the ground, and come up for a raid. */
   addGate(matrix) {
     this.group.add(instanced('GateFrame', [matrix]));
-    for (const [model, side] of GATE_LEAVES) {
-      const swing = this.shut ? new THREE.Matrix4() : openLeaf(side);
-      this.group.add(instanced(model, [matrix.clone().multiply(swing)]));
-    }
+    const doors = matrix
+      .clone()
+      .multiply(new THREE.Matrix4().makeTranslation(0, this.shut ? 0 : -DOOR_DROP, 0));
+    for (const model of GATE_LEAVES) this.group.add(instanced(model, [doors]));
   }
 
   addProxy(id, matrix) {

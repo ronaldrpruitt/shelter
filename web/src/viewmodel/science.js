@@ -5,8 +5,8 @@ import { capitalize, listOf } from './format.js';
 export function scienceScreen({ science }) {
   const [current, ...queued] = science.finds;
   const asRow = (field) => (id) => {
-    const [iconName, effect, , whereToLook] = BREAKTHROUGHS[id];
-    return { name: science.names[id], icon: iconName, note: field === 'effect' ? effect : whereToLook };
+    const [effect, , whereToLook] = BREAKTHROUGHS[id];
+    return { name: science.names[id], note: field === 'effect' ? effect : whereToLook };
   };
   const isUnknown = (id) => !science.known.includes(id) && !science.finds.includes(id);
   return {

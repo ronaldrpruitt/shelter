@@ -61,10 +61,12 @@ namespace Shelter.Logic.Colony
 
         private void AdvanceBandits(TickReport report)
         {
-            if (NextGangSol == 0) return;
+            BringGunsHome();
+            if (NextGangSol == 0 && _gangs.Count == 0) return;
             LookForCamps(report);
             ReachCamps(report);
-            if (Sol >= NextGangSol)
+            AdvanceManhunts(report);
+            if (NextGangSol > 0 && Sol >= NextGangSol)
             {
                 NextGangSol = Sol + 30 + _rng.NextInt(0, 25);
                 if (Gangs.Count() < MostGangs) TurnUp(1 + _rng.NextInt(0, 2));
@@ -88,6 +90,7 @@ namespace Shelter.Logic.Colony
                 NextMoveSol = Sol + 5 + _rng.NextInt(0, 6),
             };
             PitchCamp(gang);
+            MakeAName(gang);
             _gangs.Add(gang);
             return gang;
         }
@@ -102,6 +105,7 @@ namespace Shelter.Logic.Colony
 
         private void AdvanceGang(Gang gang, TickReport report)
         {
+            MakeAName(gang);
             if (Sol % SolsToGetBetter == 0) gang.Skill = Math.Min(TopSkill, gang.Skill + 1);
             if (!gang.IsKnown && BestTier(ModuleType.DronePad) > 0 && _rng.NextDouble() < SpottedByDrone)
             {
@@ -133,6 +137,7 @@ namespace Shelter.Logic.Colony
             }
             Stock(victim, -8.0);
             gang.Loot += 15.0;
+            gang.Jobs++;
             WantRevenge(victim, gang, report);
             bool somebodyJoins = gang.Men < LargestGang && _rng.NextDouble() < .3;
             if (somebodyJoins) gang.Men++;
@@ -150,6 +155,10 @@ namespace Shelter.Logic.Colony
             if (joinUp) big.Men += small.Men;
             else if (big.Men > 1) big.Men--;
             big.Loot += small.Loot;
+            big.Goods.AddRange(small.Goods);
+            big.HasRobot |= small.HasRobot;
+            big.CostYou += small.CostYou;
+            big.Jobs += small.Jobs;
             big.Reward = Math.Min(HighestReward, big.Reward + small.Reward);
             big.Skill = Math.Max(big.Skill, small.Skill);
             HandOver(small, big);

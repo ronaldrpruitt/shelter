@@ -2,32 +2,6 @@
 import * as THREE from 'three';
 import { models } from './registry.js';
 
-/** The gate comes as one piece: take the two leaves out of the frame, so they can stand open. */
-export function splitGate() {
-  const gate = models.WallGate,
-    position = gate.solid.attributes.position,
-    index = gate.solid.index,
-    scale = gate.scale,
-    parts = { GateFrame: [], GateLeft: [], GateRight: [] };
-  const inLeaf = (vertex) =>
-    Math.abs(position.getX(vertex) * scale) < 1.86 &&
-    position.getY(vertex) * scale > 0.02 &&
-    position.getY(vertex) * scale < 3.02;
-  for (let i = 0; i < index.count; i += 3) {
-    const triangle = [index.getX(i), index.getX(i + 1), index.getX(i + 2)],
-      side = triangle.reduce((sum, vertex) => sum + position.getX(vertex), 0);
-    if (!triangle.every(inLeaf)) parts.GateFrame.push(...triangle);
-    else parts[side < 0 ? 'GateLeft' : 'GateRight'].push(...triangle);
-  }
-  for (const [name, indices] of Object.entries(parts)) {
-    const geometry = new THREE.BufferGeometry();
-    for (const [key, attribute] of Object.entries(gate.solid.attributes))
-      geometry.setAttribute(key, attribute);
-    geometry.setIndex(indices);
-    models[name] = { ...gate, solid: geometry };
-  }
-}
-
 /** A 20-triangle stone for the thousands too small to deserve a model. */
 export function addPebble() {
   const geometry = new THREE.IcosahedronGeometry(1, 0),

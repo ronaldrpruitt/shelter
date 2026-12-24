@@ -124,9 +124,13 @@ namespace Shelter.Logic.Presentation
             foreach (OutpostInstance outpost in colony.Outposts)
             {
                 OutpostDefinition definition = outpost.Definition;
-                if (!definition.ProductionPerSol.TryGetValue(kind, out double rated)) continue;
-                string note = EmptyPosts(definition.CrewSlots, outpost.AssignedCrewIds.Count);
-                yield return new LedgerLine(definition.DisplayName, rated * outpost.StaffingFraction, note);
+                double used = colony.UsedAt(outpost, kind);
+                if (used > 0.0) yield return new LedgerLine(colony.TitleOf(outpost) + " (uses)", -used, null);
+                double sun = kind == ResourceKind.Power ? colony.WonSolar(outpost) * LocalConditions(colony, ModuleType.Generator) : 0.0;
+                if (sun > 0.0) yield return new LedgerLine(colony.TitleOf(outpost), sun, null);
+                if (!definition.ProductionPerSol.ContainsKey(kind)) continue;
+                string note = EmptyPosts(definition.CrewSlots, outpost.Workers);
+                yield return new LedgerLine(colony.TitleOf(outpost), colony.MakesNow(outpost, kind), note);
             }
         }
 

@@ -34,6 +34,10 @@ export const settingsCommands = (game, commands) => {
       game.update();
       if (game.state.raid) commands.alarm();
     },
+    addColony() {
+      const refusal = sim.inviteColony();
+      if (game.attempt(refusal, 'A new colony is on its way. It lands in 2 sols')) ui.fill({ isFresh: true });
+    },
     skipSols(count) {
       game.isPaused = false;
       for (let i = 0; i < Number(count) && !game.isPaused && !game.raid && !game.state.over; i++)

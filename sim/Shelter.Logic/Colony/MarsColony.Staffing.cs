@@ -19,7 +19,7 @@ namespace Shelter.Logic.Colony
             {
                 int total = 0;
                 foreach (ModuleInstance module in _modules) total += module.Definition.CrewCapacity;
-                foreach (OutpostInstance outpost in _outposts) total += outpost.Definition.Bunks;
+                foreach (OutpostInstance outpost in _outposts) total += outpost.Definition.Bunks + BedsAddedAt(outpost);
                 return total;
             }
         }
@@ -115,7 +115,7 @@ namespace Shelter.Logic.Colony
                 {
                     if (!IsChosenPost(module.Definition.Type)) total += module.Definition.CrewSlots;
                 }
-                foreach (OutpostInstance outpost in _outposts) total += outpost.Definition.CrewSlots;
+                foreach (OutpostInstance outpost in _outposts) total += outpost.OpenSlots;
                 return total;
             }
         }

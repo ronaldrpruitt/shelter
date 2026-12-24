@@ -109,6 +109,7 @@ export class Crew {
     const person = this.people.get(member.id);
     person.c = member;
     if (member.humanoid) person.figure?.dress(member);
+    person.figure?.carry(member.gun);
     if (person.out && this.busy.has(member.id)) this.vanish(person);
     if (member.order === GUARD_ORDER) return;
     if (person.hold && person.out && person.todo[0]?.do === 'watch') person.todo = [];
@@ -156,6 +157,7 @@ export class Crew {
 
   appear(person, x, z) {
     person.figure ??= person.c.humanoid ? new Humanoid(person.c) : new Astronaut();
+    person.figure.carry(person.c.gun);
     person.figure.rotation.z = 0;
     person.figure.visible = true;
     if (!person.out) this.group.add(person.figure);

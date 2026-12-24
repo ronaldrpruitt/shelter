@@ -1,6 +1,8 @@
 // Jobs that need somebody: the colony picks who.
 import { ORDER } from '../../content/people.js';
 import { sim } from '../../data/sim.js';
+import { choreFor } from '../../viewmodel/advice/index.js';
+import { emptyPlaces, whyEmpty } from '../../viewmodel/estate.js';
 import { possibleFarmers } from '../../viewmodel/advice/farmers.js';
 import { bestPeopleFor, overstaffed } from '../../viewmodel/staffing.js';
 
@@ -17,6 +19,8 @@ function staffGreenhouses({ state, world }) {
     for (; places > 0 && available.length && sent.length < MOST_NEW_FARMERS; places--) {
       const person = available.shift();
       if (sim.post(person.id, greenhouse.id)) continue;
+      // the game chose them, not the player, so they may move on once there is enough to eat
+      sim.order(person.id, ORDER.auto);
       sent.push(person.name);
       world.crew.sendTo(person.id, greenhouse.id);
     }
@@ -24,9 +28,15 @@ function staffGreenhouses({ state, world }) {
   return sent;
 }
 
-function giveOrder(state, order) {
+/** Whoever was called home by the player is left there for a while. */
+function withoutRested(state, { rested = {} }) {
+  return { ...state, crew: state.crew.filter((c) => !(rested[c.id] > state.sol)) };
+}
+
+function giveOrder({ state, meta }, order, isQuiet) {
   for (const person of overstaffed(state)) sim.order(person.id, ORDER.auto);
-  const team = bestPeopleFor(sim.state(), order);
+  const now = sim.state();
+  const team = bestPeopleFor(isQuiet ? withoutRested(now, meta) : now, order);
   for (const person of team) sim.order(person.id, order);
   return team.map((person) => person.name);
 }
@@ -35,7 +45,7 @@ export const staffingCommands = (game) => ({
   /** Puts the most suitable people on a job. Quietly, when the colony does it by itself. */
   staff(value, isQuiet = false) {
     const order = Number(value);
-    const names = order === ORDER.auto ? staffGreenhouses(game) : giveOrder(game.state, order);
+    const names = order === ORDER.auto ? staffGreenhouses(game) : giveOrder(game, order, isQuiet);
     if (isQuiet) {
       game.refresh();
       return;
@@ -44,11 +54,25 @@ export const staffingCommands = (game) => ({
     game.setSpeed(1);
     game.update();
   },
+  /** Everybody goes where they are needed, now. Whoever was placed by hand may move again, and mines get somebody. */
+  fillPlaces() {
+    sim.fillEveryPlace();
+    game.refresh();
+    if (choreFor(game.state) === ORDER.outpost) giveOrder(game, ORDER.outpost, true);
+    game.update({ isScreenFresh: true });
+    const left = emptyPlaces(game.state);
+    if (left) game.ui.say('note', `${left} still empty. ${whyEmpty(game.state)}`);
+    else game.ui.say('good', 'No place is short of people now');
+  },
   /** One more person at one of the mines. */
   workAt(outpostId) {
     const [person] = bestPeopleFor(game.state, ORDER.outpost);
     const refusal = person ? sim.workAt(person.id, outpostId) : 'Nobody is free right now.';
     game.attempt(refusal, person && `${person.name} is on the way`);
+  },
+  /** Something new at a colony that is ours now. */
+  buildAt(outpostId, name) {
+    game.attempt(sim.buildAt(outpostId, name), `${name}: they are building it`);
   },
   /** Everybody indoors before a flare. Rock keeps radiation out, so a cave is as good as home. */
   comeIn() {

@@ -9,10 +9,10 @@ import {
   SHORT_NAMES,
   UPGRADE_TEXT,
 } from '../content/buildings.js';
-import { SKILL, SKILLS, SKILL_FOR_BUILDING } from '../content/people.js';
 import { amountOf, beforeContact, buildingsOf, hasBuilding, needsBeds, resource } from './colony.js';
 import { percent, sols } from './format.js';
 import { humanoidCard } from './humanoids.js';
+import { staffChoices } from './jobs.js';
 import { rushOffer } from './rush.js';
 
 const FIRST_DANGER_SOL = 14;
@@ -267,15 +267,6 @@ function vehicleAction(state, building) {
   };
 }
 
-/** Missiles for every drone there is. */
-function armsAction({ drones }, building) {
-  if (building.kind !== 'DronePad' || drones.armed || !building.ok) return null;
-  return {
-    label: `Arm your drones for ${drones.armsCost} materials`,
-    note: 'Missiles, to help a friend under attack',
-  };
-}
-
 function upgradeAction(state, building) {
   if (!building.next) return null;
   const missing = shortage(state, building.nextCost, building.nextStone, 'Upgrade needs');
@@ -286,21 +277,19 @@ function upgradeAction(state, building) {
   };
 }
 
-function staffChoices(state, building) {
-  const skill = SKILL_FOR_BUILDING[building.kind] ?? SKILL.building;
-  return state.crew
-    .filter((c) => c.free && !building.staff.includes(c.name))
-    .sort((a, b) => b.levels[skill] - a.levels[skill])
-    .map((c) => ({ id: c.id, name: c.name, level: c.levels[skill], icon: SKILLS[skill][1] }));
-}
-
 const labStudy = ({ science }) => (science.finds.length ? science.things[science.finds[0]] : null);
 
 /** Every place filled is an equal share of what a building can do. */
-function staffingText({ slots, staff }) {
+function staffingText(state, { kind, slots, staff }) {
   if (!slots) return '';
   if (staff.length >= slots) return 'Fully staffed, so it works at full speed.';
-  if (!staff.length) return `Nobody works here, so nothing gets done. It takes ${slots}.`;
+  if (!staff.length && kind === 'Laboratory' && !state.science.finds.length)
+    return 'There is nothing to study right now. People go in when a team brings something home.';
+  if (!staff.length) {
+    const hasSpare = state.crew.some((c) => c.free && !c.infirm && c.doing === 'Idle');
+    const why = hasSpare ? 'Nobody works here yet' : 'Everybody is busy somewhere else, so nobody works here';
+    return `${why}. It takes ${slots}.`;
+  }
   return `${staff.length} of ${slots} at work: ${percent(staff.length / slots)} of what it could do.`;
 }
 
@@ -332,9 +321,8 @@ export function buildingScreen(state, id, isPicking) {
     text: BUILDING_TEXT[building.kind],
     job,
     makes: madeNow(building),
-    staffing: staffingText(building),
+    staffing: staffingText(state, building),
     repair: repairText(state, building),
-    arms: armsAction(state, building),
     canMove: !project && building.kind !== 'Wall',
     posts: Array.from({ length: building.slots }, (_, index) => building.staff[index]),
     candidates: isPicking ? staffChoices(state, building) : null,

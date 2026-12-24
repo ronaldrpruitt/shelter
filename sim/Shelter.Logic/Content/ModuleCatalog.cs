@@ -288,6 +288,12 @@ namespace Shelter.Logic.Content
             capacityAdded: Res(ResourceKind.Materials, 480, ResourceKind.Food, 200),
             waterFootprint: 0, crewCapacity: 0, fabricationOutput: 0);
 
+        public static readonly ModuleDefinition StorageDepotT3 = new ModuleDefinition(
+            ModuleType.StorageDepot, 3, "Great Warehouse", Res(), Res(ResourceKind.Power, 3),
+            crewSlots: 0, meanSolsBetweenFailures: 900, buildCostMaterials: 160, repairCostMaterials: 14,
+            capacityAdded: Res(ResourceKind.Materials, 1000, ResourceKind.Food, 450),
+            waterFootprint: 0, crewCapacity: 0, fabricationOutput: 0);
+
         public static readonly ModuleDefinition VehicleBayT2 = new ModuleDefinition(
             ModuleType.VehicleBay, 2, "Hangar", Res(), Res(ResourceKind.Power, 8),
             crewSlots: 1, meanSolsBetweenFailures: 300, buildCostMaterials: 110, repairCostMaterials: 18,
@@ -467,7 +473,7 @@ namespace Shelter.Logic.Content
                     RadiationShelterT1, StorageDepotT1, VehicleBayT1,
                     TurretT1, TurretT2, BarracksT1, BarricadeT1, WatchtowerT1, DronePadT1, TunnelsT1, TunnelsT2,
                     HabitatT3, GreenhouseT3, WorkshopT2, LaboratoryT2, FuelPlantT2, InfirmaryT2, RadiationShelterT2,
-                    StorageDepotT2, VehicleBayT2, BarracksT2, BarricadeT2, WatchtowerT2, DronePadT2,
+                    StorageDepotT2, StorageDepotT3, VehicleBayT2, BarracksT2, BarricadeT2, WatchtowerT2, DronePadT2,
                     QuarryT1, QuarryT2, WallT1, WallT2, RobotBayT1, RobotBayT2,
                     ReactorT1, HeatWellT1, ShieldT1, TurretT3
                 };

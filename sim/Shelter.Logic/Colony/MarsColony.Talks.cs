@@ -90,6 +90,7 @@ namespace Shelter.Logic.Colony
         {
             if (rival == null || rival.Beaten) return "they are gone";
             if (_missions.Any(m => m.RivalId == rival.Id && m.Kind == MissionKind.Talks)) return "your diplomat is there now";
+            if (rival.Grudge) return Shuns;
             if (Sol < rival.NextOfferSol) return "they will not talk for " + (rival.NextOfferSol - Sol) + " sols";
             if (PendingRaid != null) return "the base is under attack";
             if (Diplomat == null) return "nobody can go right now";
@@ -97,17 +98,31 @@ namespace Shelter.Logic.Colony
             return Resources.Has(ResourceKind.Fuel, fuel) ? null : "needs " + fuel.ToString("F0") + " fuel";
         }
 
-        public string SendDiplomat(string rivalId)
+        /// <summary>Anybody but a robot can go. Left open, the best one does.</summary>
+        public bool CanTalk(CrewMember member) { return !member.IsHumanoid && CanGoOnMission(member); }
+
+        private CrewMember EnvoyOr(string crewId)
+        {
+            CrewMember picked = string.IsNullOrEmpty(crewId) ? null : CrewById(crewId);
+            return picked != null && CanTalk(picked) ? picked : Diplomat;
+        }
+
+        public string SendDiplomat(string rivalId, string crewId = null)
         {
             Rival rival = RivalById(rivalId);
             string refusal = WhyNoDiplomat(rival);
             if (refusal != null) return refusal;
-            Depart(rivalId, MissionKind.Talks, new[] { Diplomat.Id });
+            Depart(rivalId, MissionKind.Talks, new[] { EnvoyOr(crewId).Id });
             return null;
         }
 
         private void FinishTalks(Rival rival, CrewMember diplomat, TickReport report)
         {
+            if (rival.TalksAreAboutSale)
+            {
+                FinishSaleTalks(rival, diplomat, report);
+                return;
+            }
             string who = diplomat.Name;
             if (_rng.NextDouble() >= TalksOdds(rival, diplomat))
             {

@@ -21,43 +21,25 @@ namespace Shelter.Logic.Colony
         private readonly List<Expedition> _expeditions = new List<Expedition>();
 
         /// <summary>
-        /// Every team that is out. As many as you have people for on foot, and one in the vehicle, because there
-        /// is one vehicle (asked for, 2026-12-23).
+        /// Every team that is out: one in each vehicle, and as many on foot or in the air as there are people for
+        /// (asked for, 2026-12-23).
         /// </summary>
         public IReadOnlyList<Expedition> Expeditions { get { return _expeditions; } }
 
         public Expedition ExpeditionTo(string siteId) { return _expeditions.FirstOrDefault(e => e.SiteId == siteId); }
 
-        /// <summary>The team that has the vehicle, or null when it is at home.</summary>
-        public Expedition Driving { get { return _expeditions.FirstOrDefault(e => !e.ByJet && !IsWalk(Map.ById(e.SiteId))); } }
-
         internal void AddExpedition(Expedition team) { _expeditions.Add(team); }
-
-        /// <summary>Whether one more team can set out for this place: nobody is there yet, and the vehicle is not away.</summary>
-        private bool IsTheWayClear(MapSite site, bool byJet)
-        {
-            return ExpeditionTo(site.Id) == null && (byJet || IsWalk(site) || Driving == null);
-        }
-
-        public int TravelSols(MapSite site) { return Vehicle.CanFly ? 1 : Math.Max(1, (site.Ring + 1) / 2); }
-
-        private int LegTo(MapSite site, bool byJet) { return Testing || byJet ? 1 : TravelSols(site); }
 
         /// <summary>Sends a team and returns at once. False when the trip cannot be made.</summary>
         public bool SendExpedition(string siteId, IList<string> crewIds, IList<string> guardIds = null)
         {
             List<string> guards = (guardIds ?? new List<string>()).Where(id => !crewIds.Contains(id)).ToList();
             List<string> everyone = crewIds.Concat(guards).ToList();
-            MapSite site = Map.ById(siteId);
-            if (site == null) return false;
-            bool byJet = GoesByJet(site, everyone);
-            if (!IsTheWayClear(site, byJet)) return false;
-            if (PrepareTrip(siteId, everyone, guards.Count) == null) return false;
-
-            int leg = LegTo(site, byJet);
+            TripPlan plan = PlanTrip(siteId, everyone, guards.Count);
+            if (plan.Refusal != null || PrepareTrip(everyone, plan.Fuel) == null) return false;
             AddExpedition(new Expedition
             {
-                SiteId = siteId, CrewIds = everyone, GuardIds = guards, DueSol = Sol + leg, LegSols = leg, ByJet = byJet,
+                SiteId = siteId, CrewIds = everyone, GuardIds = guards, DueSol = Sol + plan.Sols, LegSols = plan.Sols, Way = plan.Way,
             });
             return true;
         }
@@ -93,7 +75,7 @@ namespace Shelter.Logic.Colony
             List<CrewMember> guards = team.Where(c => arrived.GuardIds.Contains(c.Id)).ToList();
             List<CrewMember> workers = team.Except(guards).ToList();
             Deployment work = MakeDeployment(Map.ById(arrived.SiteId), workers.Count > 0 ? workers : team);
-            Expedition homebound = WorkTheSite(work, guards, arrived.ByJet);
+            Expedition homebound = WorkTheSite(work, guards, arrived.Way);
             AddExpedition(homebound);
             AmbushTeam(homebound, guards);
         }
@@ -124,7 +106,7 @@ namespace Shelter.Logic.Colony
         /// The team does its work and starts back. They take the job with the best return for the
         /// risk, and stop while there is still air to get home on. Nobody pushes their luck for you.
         /// </summary>
-        private Expedition WorkTheSite(Deployment work, List<CrewMember> guards, bool byJet)
+        private Expedition WorkTheSite(Deployment work, List<CrewMember> guards, TripWay way)
         {
             int skill = TeamSkill(work);
             while (work.State == DeploymentState.InProgress && work.Current != null)
@@ -135,7 +117,7 @@ namespace Shelter.Logic.Colony
             }
             if (work.State == DeploymentState.InProgress) work.Abort();
 
-            int leg = LegTo(work.Target, byJet);
+            int leg = LegBy(way, work.Target);
             double hurtOdds = HurtOdds * (1.0 - EscortSafety(guards));
             List<string> guardIds = guards.Select(g => g.Id).ToList();
             return new Expedition
@@ -146,7 +128,7 @@ namespace Shelter.Logic.Colony
                 Phase = ExpeditionPhase.Homebound,
                 DueSol = Sol + leg,
                 LegSols = leg,
-                ByJet = byJet,
+                Way = way,
                 Haul = work.Haul.ToDictionary(entry => entry.Key, entry => entry.Value),
                 Injured = work.Injured.Where(_ => _rng.NextDouble() < hurtOdds).ToList(),
                 Dose = work.AccruedDose,
@@ -204,7 +186,7 @@ namespace Shelter.Logic.Colony
 
         private double OddsAgainstAmbush(List<CrewMember> guards, Rival attacker)
         {
-            double ours = guards.Sum(g => 1.0 + LevelBeside(g, Field.Combat, guards) * .5 + (g.Weapon + g.Armour) * .3)
+            double ours = guards.Sum(g => 1.0 + LevelBeside(g, Field.Combat, guards) * .5 + (FirepowerOf(g) + g.Armour) * .3)
                 + (WeaponTier + ArmourTier) * .3;
             return Clamp(.45 + ours * .18 - attacker.Strength * .03);
         }

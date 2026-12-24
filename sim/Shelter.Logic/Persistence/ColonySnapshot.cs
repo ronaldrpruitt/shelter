@@ -71,6 +71,7 @@ namespace Shelter.Logic.Persistence
 
         /// <summary>Sol the vehicle can leave again after its last trip.</summary>
         public int VehicleReadySol;
+        public int RoverReadySol;
         public bool DronesArmed;
         public int Scrap;
 
@@ -126,11 +127,20 @@ namespace Shelter.Logic.Persistence
         public int RobotParts;
         public List<string> Luxuries = new List<string>();
         public List<string> EverOwned = new List<string>();
+        public List<string> HiddenGoods = new List<string>();
         public int Awards;
         public double Approval = 65.0;
         public int NextTreatSol;
         public List<Gang> Gangs = new List<Gang>();
+
+        /// <summary>Null as long as nobody has founded one.</summary>
+        public City City;
+        public double Credits;
+        public List<Clunker> Clunkers = new List<Clunker>();
+        public int ClunkersEver;
+        public bool HasHalfKit;
         public int NextGangSol;
+        public int NextEnemySol;
 
         /// <summary>
         /// From when a robot bay was a pair of guard robots, and Earth sent people by ship: how many are aboard one now.
@@ -165,6 +175,9 @@ namespace Shelter.Logic.Persistence
             public List<string> GuardIds = new List<string>();
             public string Trouble;
             public bool ByJet;
+
+            /// <summary>A TripWay, or -1 in saves from before there were several.</summary>
+            public int Way = -1;
         }
 
         [Serializable]
@@ -179,7 +192,6 @@ namespace Shelter.Logic.Persistence
             public int Treaty;
             public int TreatyEndSol;
             public int NextTradeSol;
-            public int NextTalkSol;
             public int Deals;
             public bool Trading;
             public int Trades;
@@ -194,7 +206,7 @@ namespace Shelter.Logic.Persistence
             public int NextHelpSol;
             public int DistressUntilSol;
             public string AttackedBy;
-            public int BesiegersDown;
+            public int BesiegersDown, ReadyUntilSol;
             public int Unreturned;
             public int ThanksSol;
             public List<string> Cellar = new List<string>();
@@ -214,11 +226,16 @@ namespace Shelter.Logic.Persistence
             public int NextUnionSol;
             public int PleaUntilSol;
             public List<string> DownNames = new List<string>();
+            public List<int> DownWork = new List<int>();
+            /// <summary>From before anybody repaired them: the sol a building stood again.</summary>
             public List<int> DownUntil = new List<int>();
             public int ResearchLost;
             public int Leader;
             public int Character;
             public int ListensUntilSol;
+            public double AskingPrice;
+            public int PriceUntilSol, NextSaleSol;
+            public bool HasHaggled, TalksAreAboutSale;
             public int BidsUntilSol;
             public double YourBid;
             public int NeedKind;
@@ -226,6 +243,7 @@ namespace Shelter.Logic.Persistence
             public int NextNeedSol;
             public int MeetSol;
             public bool Lands;
+            public bool Grudge;
             public double Distance;
             public int Strength;
             public int Intel;
@@ -249,6 +267,7 @@ namespace Shelter.Logic.Persistence
             public bool ByHopper;
             public bool IsAtCamp;
             public bool? Won;
+            public Pursuit Pursuit;
             public string Target;
             public List<string> CrewIds = new List<string>();
         }
@@ -316,6 +335,7 @@ namespace Shelter.Logic.Persistence
             public int TrainedSol;
             public List<int> Talents = new List<int>();
             public string From;
+            public string Gun;
             public bool HasJetpack;
             public int Weapon;
             public int Armour;
@@ -347,6 +367,10 @@ namespace Shelter.Logic.Persistence
             public int Raiders;
             public string RaidedBy;
             public bool TheirWorker;
+            public int Size, Locals;
+            public List<string> Added = new List<string>();
+            public string Work;
+            public int WorkDueSol;
             public List<string> CrewIds = new List<string>();
         }
 

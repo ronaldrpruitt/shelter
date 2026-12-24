@@ -5,7 +5,7 @@ Seven people and one robot land together. Tap anybody, at the base or in the Cre
 ## Skills
 
 Five: building, farming, scouting, fighting, spying. Each goes from 0 to 5 and grows by doing the job.
-Leave people on Auto and they go where they are needed.
+Leave people on Auto and they go where they are needed: one in every building before a second anywhere, more farmers when food runs thin, and whoever is left goes to the mines. A lab waits until there is something to study. **Fill now**, under Buildings, also moves people you placed by hand.
 
 ## Robots
 
@@ -42,4 +42,4 @@ When somebody moves in, a window shows each person: their name, where they come 
 
 ## What they think of you
 
-The heart by the number of people shows it. It follows how well they live: food and water, a bed each, light, and nobody buried lately. Happy people work a tenth faster, unhappy ones slower, and in the end one walks out. Some of those become outlaws. Tap the heart to see what is wrong. Sharing a luxury helps, every 5 sols at most.
+The word next to the number of people shows it. It follows how well they live: food and water, a bed each, light, and nobody buried lately. Happy people work a tenth faster, unhappy ones slower, and in the end one walks out. Some of those become outlaws. Tap it to see what is wrong. Sharing a luxury helps, every 5 sols at most.

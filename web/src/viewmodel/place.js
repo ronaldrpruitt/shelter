@@ -2,10 +2,10 @@
 import { SKILL } from '../content/people.js';
 import { MAP_FILTERS, OUTPOST_TEXT, PLACE_NAMES, PLACE_PICTURES, PLACE_TEXT } from '../content/places.js';
 import { amountOf, buildingAt, canLeave, guards, hasWorking, outpostAt, resource, tripTo } from './colony.js';
-import { listOf, sols } from './format.js';
+import { asLabel, listOf, sols } from './format.js';
 import { kindsIn, placesOnMap, visiblePlaces } from './map-places.js';
 
-import { guardPost, isIdle, outputOf, perWorker } from './outposts.js';
+import { guardPost, isIdle, leftOver, outputOf, perWorker, workersAt } from './outposts.js';
 
 const DEFAULT_TEAM_SIZE = 2;
 const RESCUE_SEATS = 4;
@@ -140,42 +140,33 @@ function wayToReach(state, place) {
   return { label: 'Build the hopper', go: `open|module|${bay.id}`, note: 'A hopper gets there.' };
 }
 
-/** Sols until the team that is out is home again. */
-const solsUntilHome = ({ phase, sols: left, leg }) => (phase === 'Outbound' ? left + leg : left);
+/** How they would go, on the button's second line. */
+const WAYS = {
+  Walk: { text: 'On foot' },
+  Jet: { text: 'By jetpack' },
+  Rover: { text: 'In the rover' },
+  Hopper: { text: 'In the hopper' },
+  Rail: { text: 'By rail' },
+};
 
-/** Everybody who goes has a jetpack, so the vehicle stays here. */
-function goesByJet(state, place, { team, escort }) {
-  const everybody = state.crew.filter((c) => team.has(c.id) || escort.has(c.id));
-  return !place.walk && everybody.length > 0 && everybody.every((c) => c.jet);
-}
-
-const fuelFor = (state, place, choice) =>
-  goesByJet(state, place, choice) ? state.kit.jetFuel * (choice.team.size + choice.escort.size) : place.fuel;
-
-function launchLabel(state, place, choice) {
-  const { vehicle } = state;
-  const driving = state.trips.find((trip) => !trip.walk && !trip.jet);
-  const needsVehicle = !place.walk && !goesByJet(state, place, choice);
-  const missingFuel = fuelFor(state, place, choice) - amountOf(state, 'Fuel');
+function launchLabel(state, choice, { why }) {
   if (!state.crew.some(canLeave)) return { label: 'Nobody is free to go', disabled: true };
-  if (driving && needsVehicle)
-    return { label: `${vehicle.name} is out. Back in ${sols(solsUntilHome(driving))}`, disabled: true };
-  if (vehicle.readyIn && needsVehicle)
-    return { label: `${vehicle.name} ready in ${sols(vehicle.readyIn)}`, disabled: true };
-  if (missingFuel > 0) return { label: `Need ${Math.ceil(missingFuel)} more fuel`, disabled: true };
+  if (why) return { label: asLabel(why), disabled: true };
   return {
     label: sendLabel(choice.team.size ? namesOf(state, choice.team, choice.escort) : []),
     disabled: !choice.team.size,
   };
 }
 
-function tripPlan(state, place, choice, teamWorth) {
+function tripPlan(state, place, choice, { teamWorth, planTrip }) {
   const store = resource(state, 'Materials');
+  const [team, escort] = [joinIds(choice.team), joinIds(choice.escort)];
+  const plan = planTrip(place.id, team, escort);
   return {
-    ...launchLabel(state, place, choice),
-    fuel: fuelFor(state, place, choice),
-    isWalk: place.walk,
-    isGuarded: teamWorth(joinIds(choice.team), joinIds(choice.escort)).guarded,
+    ...launchLabel(state, choice, plan),
+    fuel: plan.fuel,
+    way: plan.why ? null : { ...WAYS[plan.way], sols: sols(plan.sols) },
+    isGuarded: teamWorth(team, escort).guarded,
     storesAreFull: store.amount >= store.cap * 0.9 && !/HighGround|Spot/.test(place.kind),
     canChangeTeam: true,
   };
@@ -256,12 +247,13 @@ function describe(place, outpost, project) {
   if (outpost.heldBy) return describeHolders(outpost);
   if (outpost.silent) return { alarm: 'No contact.', text: 'It could be the radio, or an attack' };
   if (isIdle(outpost)) return { alarm: 'Nobody works here.', text: 'It makes nothing until somebody does' };
+  if (outpost.buildings) return { text: `${workersAt(outpost)} at work`, output: leftOver(outpost) };
   const staff = outpost.staff.length ? `. ${listOf(outpost.staff)} at work` : '';
   return { text: `${outpost.name}${staff}${roomForMore(outpost)}`, output: outputOf(outpost) };
 }
 
 /** What the bottom of the card offers. Only one of these applies at a time. */
-function actionFor(state, place, outpost, choice, teamWorth) {
+function actionFor(state, place, outpost, choice, queries) {
   if (outpost?.silent) return { type: 'rescue', ...rescuePlan(state, outpost, choice) };
   if (outpost) return { type: 'visit' };
   const project = buildingAt(state, place.id);
@@ -274,23 +266,28 @@ function actionFor(state, place, outpost, choice, teamWorth) {
   if (place.state === 'Detected')
     return {
       type: 'trip',
-      plan: tripPlan(state, place, choice, teamWorth),
+      plan: tripPlan(state, place, choice, queries),
       drone: droneLook(state, place),
     };
   return { type: 'build', offers: outpostOffers(state, place) };
 }
 
+function headingOf(place, outpost) {
+  if (outpost?.buildings)
+    return { title: outpost.name, name: 'Part of your colony', base: outpost.buildings };
+  return { title: PLACE_NAMES[place.kind], name: place.name };
+}
+
 /** A place somebody could go to, or already lives at. */
-export function placeScreen(state, place, choice, teamWorth) {
+export function placeScreen(state, place, choice, queries) {
   const isOurs = place.state === 'Exploited';
   const outpost = isOurs ? outpostAt(state, place.id) : null;
-  const action = actionFor(state, place, outpost, choice, teamWorth);
+  const action = actionFor(state, place, outpost, choice, queries);
   const canGo = action.type === 'trip';
   const needsTeam = canGo || action.type === 'rescue';
   return {
     id: place.id,
-    name: place.name,
-    title: PLACE_NAMES[place.kind],
+    ...headingOf(place, outpost),
     picture: isOurs && !place.won ? 'Habitat1' : PLACE_PICTURES[place.kind],
     ...describe(place, outpost, buildingAt(state, place.id)),
     isFilmed: Boolean(place.charted) && canGo && place.kind !== 'Spot',
@@ -299,7 +296,7 @@ export function placeScreen(state, place, choice, teamWorth) {
       team: `${choice.team.size}/${state.vehicle.seats}`,
       escort: `${choice.escort.size}/${state.kit.seats}`,
     },
-    picker: choice.isPicking && needsTeam ? teamPicker(state, choice, teamWorth, canGo) : null,
+    picker: choice.isPicking && needsTeam ? teamPicker(state, choice, queries.teamWorth, canGo) : null,
     guardPost: outpost ? guardPost(state, outpost) : null,
     action,
   };

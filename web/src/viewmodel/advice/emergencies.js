@@ -8,7 +8,7 @@ const REPAIR_COST = 8;
 
 function decidePrisoner({ state }) {
   if (!state.prisoner) return null;
-  return { icon: 'eye', text: 'You have a prisoner', sub: 'Decide what to do', do: 'open|prisoner' };
+  return { text: 'You have a prisoner', sub: 'Decide what to do', do: 'open|prisoner' };
 }
 
 const helpIsOnTheWay = (state, siteId) => state.missions.some((m) => m.rival === siteId);
@@ -18,7 +18,6 @@ function retakeBase({ state, isMuted }) {
   const lost = state.outposts.find(isLost);
   if (!lost || state.crew.filter(canLeave).length < 2) return null;
   return {
-    icon: 'shield',
     text: `Take back the ${lost.name.toLowerCase()}`,
     sub: `${lost.heldBy} holds it`,
     opt: `lost:${lost.site}`,
@@ -34,7 +33,6 @@ function lookAtQuietBase({ state, power, isCalm }) {
   const quiet = outposts.find(isUnseen);
   if (!quiet || !drones.ready || power < drones.power || !isCalm) return null;
   return {
-    icon: 'drone',
     text: 'A base has gone quiet',
     sub: 'Send the drone to look',
     do: `open|map|${quiet.site}`,
@@ -50,7 +48,6 @@ function helpNeighbour({ state, fuel }) {
     state.crew.some((c) => c.order === ORDER.guard && canLeave(c) && !c.infirm);
   if (!state.drones.ready && !guardCanGo) return null;
   return {
-    icon: 'shield',
     text: `${caller.name} needs help`,
     sub: `${rivalById(state, caller.attacker)?.name || 'Somebody'} attacks. ${sols(caller.distress)} left`,
     do: `open|map|${caller.id}`,
@@ -65,7 +62,6 @@ function freeCaptive({ state, materials, agent }) {
   const canPay = materials >= state.ransom;
   if (!canPay && !agent) return null;
   return {
-    icon: 'crew',
     text: `Get ${captive.name} back`,
     sub: canPay ? `They want ${state.ransom} materials` : `Send ${agent.name}`,
     do: `open|map|${captor.id}|attack`,
@@ -80,7 +76,6 @@ function findMaterials({ state, materials, brokenCount, basic }) {
   const place = nearestMaterials(state);
   if (!place || !canSetOut(state, place)) return null;
   return {
-    icon: 'Materials',
     text: brokenCount ? 'Find materials for repairs' : 'Find more materials',
     sub: brokenCount ? `${brokenCount} broken` : '',
     do: `open|map|${place.id}`,
@@ -95,9 +90,8 @@ function repairVitals({ state, materials }) {
   const isUnderWay = state.crew.some(
     (c) => (c.doing === 'Maintenance' || c.order === ORDER.repairs) && !c.infirm,
   );
-  if (!isUnderWay) return { icon: 'wrench', text: `Repair: ${broken.name}`, do: 'staff|2', bad: true };
+  if (!isUnderWay) return { text: `Repair: ${broken.name}`, do: 'staff|2', bad: true };
   return {
-    icon: 'wrench',
     text: `Repairing: ${broken.name}`,
     sub: 'Tap to speed up time',
     do: 'speed|4',

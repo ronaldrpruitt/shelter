@@ -10,9 +10,9 @@ const VENT_EVERY = 0.16, // seconds
   IMPACT = { life: 4, from: 3, to: 14, a: 0.4 };
 /** Where the steam comes out, in each building's own frame. */
 const VENTS = {
-  LifeSupport: [0.85, 3.7, -0.75],
+  LifeSupport: [0.95, 3.1, -0.75],
   FuelPlant: [1.1, 3.6, -0.9],
-  Workshop: [2, 3.6, -0.9],
+  Workshop: [1.8, 3.6, -0.9],
 };
 
 export class Ambient {

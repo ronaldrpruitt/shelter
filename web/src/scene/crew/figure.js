@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { FULL_TURN } from '../maths.js';
 import { models } from '../models/registry.js';
+import { carriedGun } from '../guns.js';
 import { makeCrate } from './gear.js';
 import { POSES, rest, stride } from './poses.js';
 import { ANKLE, BONE, HIP, makeBones, SHIN, SUIT_SCALE, THIGH } from './skeleton.js';
@@ -55,6 +56,16 @@ export class Figure extends THREE.Group {
     this.body.castShadow = this.body.receiveShadow = true;
     this.body.frustumCulled = false;
     this.inner.add(this.body);
+  }
+
+  /** A gun from the wall, or what everybody is issued. */
+  carry(item) {
+    const id = item?.id ?? '';
+    if (id === this.carried) return;
+    const wasCarrying = this.carried;
+    this.carried = id;
+    if (item) this.setGun(carriedGun(item));
+    else if (wasCarrying) this.setGun(this.issuedGun());
   }
 
   setGun(gun) {
@@ -111,6 +122,8 @@ export class Figure extends THREE.Group {
     const { thL, knL, thR, knR } = this.pose,
       drop = Math.min(footHeight(thL, knL), footHeight(thR, knR)) + 0.02;
     this.bones[0].position.y = (HIP - drop) / this.unit;
+    /** How far the hips came down, in metres. */
+    this.sunk = drop * SUIT_SCALE * this.scale.x;
     return drop;
   }
 

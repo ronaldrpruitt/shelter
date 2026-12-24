@@ -41,12 +41,14 @@ namespace Shelter.Logic.Colony
             {
                 _strangers.Remove(rival);
                 _rivals.Add(rival);
+                if (rival.Grudge) TurnAgainstYou(rival);
                 report.AddNews("hello", Greeting(rival));
             }
         }
 
         private string Greeting(Rival rival)
         {
+            if (rival.Grudge) return rival.Name + (rival.Lands ? " has landed" : " has found you") + ". They hate you already, and want no deals";
             if (rival.Lands) return LandingNews(rival);
             if (rival.Relation < 0.0) return rival.Name + " has found you. They say this ground is theirs";
             if (rival.Nature != Nature.Kind) return rival.Name + " has found you. They want to see what you do";

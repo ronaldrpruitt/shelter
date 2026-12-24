@@ -1,4 +1,6 @@
+using System;
 using System.Linq;
+using Shelter.Logic.Conflict;
 using Shelter.Logic.Map;
 using Shelter.Logic.Modules;
 using Shelter.Logic.Outposts;
@@ -48,6 +50,7 @@ namespace Shelter.Logic.Colony
                 int best = Vehicle.MaxRange;
                 foreach (OutpostInstance o in _outposts)
                 {
+                    if (HasWorking(o, RivalBase.HopperPad)) best = Math.Max(best, RangeOf(o));
                     if (o.Definition.ReachExtension <= 0) continue;
                     if (o.Definition.RequiresLink && !IsLinked(o)) continue;
                     int fromHere = RangeOf(o) + o.Definition.ReachExtension;

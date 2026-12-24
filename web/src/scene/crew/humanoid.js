@@ -44,13 +44,18 @@ export class Humanoid extends Figure {
     this.look = key;
     this.level = look.level;
     this.weapon = look.weapon;
-    const parts = { armour: look.armour, hasCannon: look.weapon >= CANNON, hasJetpack: look.jet };
+    const parts = {
+      armour: look.armour,
+      hasCannon: look.weapon >= CANNON && !member.gun,
+      hasJetpack: look.jet,
+    };
     this.setBody(bodyGeometry(parts, this.unit), bodyMaterials(look.armour));
-    this.setGun(this.makeGun(look.weapon));
+    if (!this.carried) this.setGun(this.issuedGun());
     this.setEyes(look.level);
   }
 
-  makeGun(weapon) {
+  issuedGun() {
+    const { weapon } = this;
     if (weapon === NO_GUN || weapon >= CANNON) return new THREE.Group();
     return weapon === 1 ? makeRifle(false) : makeHeavyRifle();
   }

@@ -88,7 +88,7 @@ function heightOf(name) {
 function widthOf(model) {
   model.updateMatrixWorld(true);
   const size = box.setFromObject(model).getSize(new THREE.Vector3());
-  return (size.x + size.z) / 2;
+  return { usual: (size.x + size.z) / 2, most: Math.max(size.x, size.z) };
 }
 
 /** Sets a model down so it is `tall` metres high and a little sunk in. */
@@ -108,23 +108,25 @@ function setDown(group, height, name, { x, z }, tall, turn) {
 }
 
 /** What stands in the way of shots and of feet. */
-const solid = (rock, place, height, tall) => ({
-  ...place,
-  radius: widthOf(rock) * 0.42,
-  top: height(place.x, place.z) + tall * 0.88,
-});
+function inTheWay(rock, place, height, tall) {
+  const { usual, most } = widthOf(rock);
+  // shots pass its corners, but nobody walks through them
+  return { ...place, radius: usual * 0.42, girth: most * 0.48, top: height(place.x, place.z) + tall * 0.88 };
+}
 
-/** Builds it all. Answers the rocks the outlaws hide behind, and the low ones out in front. */
+/** Builds it all. Answers the rocks the outlaws hide behind, the low ones out in front, and what else is in the way. */
 export function buildCamp(group, height, stand) {
   const cover = COVER.map(([ahead, right, size], i) => {
     const place = placeAt(stand, ahead, right);
     const rock = setDown(group, height, ROCKS[i % ROCKS.length], place, ROCK_HEIGHT * size, i * 2.1);
     rock.scale.x *= 1.15;
     rock.scale.z *= 1.15;
-    return { ...solid(rock, place, height, ROCK_HEIGHT * size), taken: null };
+    return { ...inTheWay(rock, place, height, ROCK_HEIGHT * size), taken: null };
   });
-  for (const [name, ahead, right, tall] of SCENERY)
-    setDown(group, height, name, placeAt(stand, ahead, right), tall, ahead + right);
+  const scenery = SCENERY.map(([name, ahead, right, tall]) => {
+    const place = placeAt(stand, ahead, right);
+    return inTheWay(setDown(group, height, name, place, tall, ahead + right), place, height, tall);
+  });
   setDown(group, height, 'Lost', placeAt(stand, STAND_OFF + CAMP_BEHIND, 0), 3.4, 1.1 - stand.heading);
   for (let i = 0; i < FAR_ROCKS; i++) {
     const side = i % 2 ? 1 : -1,
@@ -134,7 +136,7 @@ export function buildCamp(group, height, stand) {
   const low = LOW_ROCKS.map(([ahead, right], i) => {
     const place = placeAt(stand, ahead, right),
       rock = setDown(group, height, ROCKS[(i + 1) % 2], place, LOW_ROCK_HEIGHT, i * 1.3);
-    return solid(rock, place, height, LOW_ROCK_HEIGHT);
+    return inTheWay(rock, place, height, LOW_ROCK_HEIGHT);
   });
-  return { cover, low };
+  return { cover, low, scenery };
 }

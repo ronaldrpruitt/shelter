@@ -7,7 +7,6 @@ import { blueprint, hasStone, nearestMaterials, nobodyBuilds } from './context.j
 const REPAIR_RESERVE = 20;
 
 export const waitFor = (text, solsLeft) => ({
-  icon: 'wrench',
   text,
   sub: solsLeft != null ? sols(solsLeft) : 'Tap to speed up time',
   do: 'speed|4',
@@ -21,7 +20,7 @@ function budget(state) {
 }
 
 /** A trip, unless the vehicle or the tank says not yet. */
-export function driveTo(state, place, text, icon = 'map') {
+export function driveTo(state, place, text) {
   if (!place) return null;
   const { vehicle } = state;
   // more teams can go, but the hints send one at a time and leave the rest to the player
@@ -30,9 +29,10 @@ export function driveTo(state, place, text, icon = 'map') {
     const isOutbound = trip.phase === 'Outbound';
     return waitFor(isOutbound ? 'The team is on its way' : 'The team is coming home', trip.sols);
   }
-  if (vehicle.readyIn && !place.walk) return waitFor(`${vehicle.name} is being serviced`, vehicle.readyIn);
+  if (vehicle.readyIn && !place.walk && place.ring > 2)
+    return waitFor(`${vehicle.name} is being serviced`, vehicle.readyIn);
   if (amountOf(state, 'Fuel') < place.fuel) return waitFor('Making fuel for the next trip');
-  return { icon, text, do: `open|map|${place.id}` };
+  return { text, do: `open|map|${place.id}` };
 }
 
 export function gatherMaterials(state, missing, purpose) {
@@ -41,10 +41,7 @@ export function gatherMaterials(state, missing, purpose) {
   if (missing + store.amount > store.cap && purpose !== 'Storage')
     return buildStep(state, 'StorageDepot', 'Build storage for more materials');
   const text = `Find ${Math.ceil(missing)} materials`;
-  return (
-    driveTo(state, nearestMaterials(state), text, 'Materials') ||
-    waitFor(`Waiting on materials for ${purpose}`)
-  );
+  return driveTo(state, nearestMaterials(state), text) || waitFor(`Waiting on materials for ${purpose}`);
 }
 
 /** Pay for something, or go and find what is missing. */
@@ -63,12 +60,11 @@ function quarryFirst(state, stone) {
 
 export function buildStep(state, kind, text) {
   const project = state.projects.find((p) => p.kind === kind && p.job !== 'Upgrade');
-  if (project && nobodyBuilds(state))
-    return { icon: 'crew', text: 'Put someone in the workshop', do: 'staff|3' };
+  if (project && nobodyBuilds(state)) return { text: 'Put someone in the workshop', do: 'staff|3' };
   if (project) return waitFor(`Building: ${project.name}`, project.sols);
   const { cost, name, stone } = blueprint(state, kind);
   const purpose = kind === 'StorageDepot' ? 'Storage' : name;
-  const step = { icon: 'build', text, do: `open|build|${kind}1` };
+  const step = { text, do: `open|build|${kind}1` };
   return quarryFirst(state, stone) || afford(state, cost, purpose, step);
 }
 
@@ -77,6 +73,6 @@ export function upgradeStep(state, kind, text) {
   if (!building) return null;
   const project = state.projects.find((p) => p.id === building.id);
   if (project) return waitFor(`Upgrading: ${building.name}`, project.sols);
-  const step = { icon: 'build', text, do: `open|module|${building.id}` };
+  const step = { text, do: `open|module|${building.id}` };
   return quarryFirst(state, building.nextStone) || afford(state, building.nextCost, 'the upgrade', step);
 }

@@ -13,7 +13,7 @@ namespace Shelter.Logic.Colony
         /// <summary>A hopper that is home, ready, and has a seat for each of them.</summary>
         public bool CanDropOff(ICollection<string> crewIds)
         {
-            return Vehicle.Tier == VehicleTier.Lander && Sol >= VehicleReadySol && Driving == null
+            return Vehicle.Tier == VehicleTier.Lander && Sol >= VehicleReadySol && InVehicle(TripWay.Hopper) == null
                 && crewIds.Count > 0 && crewIds.Count <= Vehicle.CrewCapacity;
         }
     }

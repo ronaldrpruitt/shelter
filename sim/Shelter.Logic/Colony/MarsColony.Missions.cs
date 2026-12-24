@@ -112,7 +112,7 @@ namespace Shelter.Logic.Colony
 
         private double AssaultOdds(Rival target, List<CrewMember> team, double knowledge)
         {
-            double ours = team.Sum(c => 1.0 + LevelBeside(c, Field.Combat, team) * .6 + (c.Weapon + c.Armour) * .25)
+            double ours = team.Sum(c => 1.0 + LevelBeside(c, Field.Combat, team) * .6 + (FirepowerOf(c) + c.Armour) * .25)
                 + (WeaponTier + ArmourTier) * .5
                 + FriendlyFighters(target);
             if (IsDown(target, RivalBase.Turret)) knowledge += HelpWithoutTurret;
@@ -181,7 +181,8 @@ namespace Shelter.Logic.Colony
                 foreach (CrewMember member in team) member.SetStandingOrder(member.OrderBeforeDeployment);
                 bool canTalk = mission.Kind == MissionKind.Talks && team.Count > 0 && !target.Beaten;
                 if (canTalk) FinishTalks(target, team[0], report);
-                else report.AddNews("good", who + " came home from " + target.Name);
+                else if (team.Count == 0) target.TalksAreAboutSale = false;
+                else if (team.Count > 0) report.AddNews("good", who + " came home from " + target.Name);
                 return;
             }
 
@@ -296,7 +297,7 @@ namespace Shelter.Logic.Colony
                     break;
                 case MissionKind.Rob:
                     report.AddNews("spy", who + " took " + RobMine(target, team).ToString("F0")
-                        + " materials from a " + target.Name + " mine");
+                        + " materials from " + WithArticle(target.Name) + " mine");
                     break;
                 case MissionKind.Sabotage:
                     report.AddNews("spy", who + " wrecked " + Wreck(target, building));

@@ -3,13 +3,15 @@ import { LANDING_SITES, TERRAIN_DEFENCE } from '../content/landing-sites.js';
 import { siteName } from '../viewmodel/format.js';
 import { each, esc } from './html.js';
 
-export function titleView(save) {
+export function titleView(save, isReadyMade) {
   const resume = () =>
-    `<button class="go" data-do="resume">Continue at sol ${save.sol}<small>${esc(save.site)}</small></button>`;
-  const start = save
+    `<button class="go" data-do="resume">Continue at sol ${save.sol}<small>${isReadyMade ? 'Ready-made colony' : esc(save.site)}</small></button>`;
+  const land = save
     ? '<button class="quiet" data-do="pickSite">Start a new colony</button>'
     : '<button class="go" data-do="pickSite">Choose where to land</button>';
-  return `<section class="title"><h1>Shelter</h1><p>Land with seven people and a robot. Grow a town. Win over the neighbours, or beat them, and find out what Mars is hiding.</p>
+  // a new colony would replace the player's own, which is not the one offered here
+  const start = isReadyMade ? '<button class="quiet" data-do="backToOwn">Back to my game</button>' : land;
+  return `<section class="title"><h1>Shelter</h1><p>Build a colony on Mars.</p>
     <div class="stack">${save ? resume() : ''}${start}</div></section>`;
 }
 

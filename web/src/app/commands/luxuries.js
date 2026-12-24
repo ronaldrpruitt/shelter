@@ -1,7 +1,10 @@
 // Giving, trading and making the fine things.
 import { sim } from '../../data/sim.js';
-import { rivalById } from '../../viewmodel/colony.js';
+import { personNamed, rivalById } from '../../viewmodel/colony.js';
 import { sentText } from '../../viewmodel/luxuries.js';
+
+/** Whose it was stays behind the star. */
+const withStar = (item) => item.replace(/^[^@]+/, '$&*');
 
 /** `deal` does something to a neighbour and says what came of it. */
 export function luxuryCommands(game, deal) {
@@ -32,13 +35,18 @@ export function luxuryCommands(game, deal) {
       const given = owned(yours).name;
       dealOnce(id, sim.swapLuxury(id, yours, theirs), `Swapped. ${name} for ${given}`);
     },
-    shareDiscovery(id) {
-      const { name, lesson } = rivalById(game.state, id);
-      deal(id, sim.shareDiscovery(id), `You taught ${name} about ${lesson?.toLowerCase()}`);
+    shareDiscovery(id, scienceId) {
+      const { name, lessons } = rivalById(game.state, id);
+      const lesson = lessons.find((l) => l.id === Number(scienceId));
+      deal(
+        id,
+        sim.shareDiscovery(id, Number(scienceId)),
+        `You taught ${name} about ${lesson.name.toLowerCase()}`,
+      );
     },
-    sendPerson(id) {
-      const { spare } = game.state.luxuries;
-      deal(id, sim.sendPerson(id), `${spare} went to live at ${rivalById(game.state, id).name}`);
+    sendPerson(id, personId) {
+      const leaving = personNamed(game.state, personId);
+      deal(id, sim.sendPerson(id, personId), `${leaving} went to live at ${rivalById(game.state, id).name}`);
     },
     sellLuxury(id, item) {
       const { name } = owned(item);
@@ -52,7 +60,7 @@ export function luxuryCommands(game, deal) {
     },
     engrave(item) {
       const { name } = owned(item);
-      if (game.attempt(sim.engrave(item), `Engraved: ${name}`)) ui.choice.item = `${item}*`;
+      if (game.attempt(sim.engrave(item), `Engraved: ${name}`)) ui.choice.item = withStar(item);
       ui.fill();
     },
     makeKeepsake(id) {

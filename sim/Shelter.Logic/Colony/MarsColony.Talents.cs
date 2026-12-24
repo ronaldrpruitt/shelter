@@ -18,11 +18,10 @@ namespace Shelter.Logic.Colony
         public string TeachTalent(string crewId, Talent talent)
         {
             CrewMember member = CrewById(crewId);
-            if (member == null || !CanDefend(member)) return "they are not free";
+            string refusal = WhyNoLesson(member);
+            if (refusal != null) return refusal;
             if (member.Knows(talent)) return "they know that already";
             if (member.Talents.Count >= CrewMember.MostTalents) return "they know three things, and that is enough";
-            if (Sol < member.TrainedSol) return "their next lesson is in " + (member.TrainedSol - Sol) + " sols";
-            if (!Affords(TrainingMaterials)) return "needs " + TrainingMaterials.ToString("F0") + " materials";
 
             Resources.Consume(ResourceKind.Materials, TrainingMaterials);
             member.Master(talent);

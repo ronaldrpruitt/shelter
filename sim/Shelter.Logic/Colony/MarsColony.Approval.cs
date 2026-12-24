@@ -96,13 +96,14 @@ namespace Shelter.Logic.Colony
         private void MoveAway(CrewMember member)
         {
             LeavePostFor(member, AssignmentKind.Idle);
+            TakeGun(member.Id);
             _crew.Remove(member);
         }
 
         /// <summary>Opens a bottle or a box for everybody. A keepsake cannot be shared out.</summary>
         public string ShareWithPeople(string item)
         {
-            if (LuxuryOf(item)?.Kind == LuxuryKind.Keepsakes) return "there is only one of it";
+            if (LuxuryOf(item)?.Kind >= LuxuryKind.Keepsakes) return "there is only one of it";
             if (Sol < NextTreatSol) return "you just had a party. Again in " + (NextTreatSol - Sol) + " sols";
             if (!_luxuries.Remove(item)) return "you do not have it";
             Approval = Math.Min(100.0, Approval + Math.Min(MostShared, 7.0 * RarityWorth[LuxuryOf(item).Rarity]));

@@ -27,15 +27,3 @@
 .events span {
   flex: 1;
 }
-.events .fail svg,
-.events .death svg,
-.events .raid svg,
-.events .short svg {
-  color: var(--bad);
-}
-.events .built svg,
-.events .good svg,
-.events .level svg,
-.events .home svg {
-  color: var(--food);
-}

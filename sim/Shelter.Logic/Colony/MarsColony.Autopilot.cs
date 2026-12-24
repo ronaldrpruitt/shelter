@@ -25,9 +25,11 @@ namespace Shelter.Logic.Colony
         {
             if (!AutopilotEnabled) return;
 
+            _hasFarmerLeft = false;
             CallInUnsafeCrew(report);
+            TakeBackTheForgotten();
             List<CrewMember> free = CrewForTheAutopilot();
-            HoldBackMaintainers(free, MaintainersWanted());
+            HashSet<CrewMember> upkeep = HoldBackMaintainers(free, MaintainersWanted());
 
             // SPECIFIC ORDERS ARE PLACED FIRST. A fabricator or an outpost hand has exactly
             // one post that satisfies their order, while Operations crew will take anything
@@ -38,13 +40,28 @@ namespace Shelter.Logic.Colony
                          .OrderBy(m => m.StandingOrder == StandingOrder.Operations ? 1 : 0)
                          .ToList())
             {
-                if (member.Assignment == AssignmentKind.Maintenance
-                    && member.StandingOrder == StandingOrder.Operations) continue;
+                if (upkeep.Contains(member)) continue;
                 PlaceUnderStandingOrder(member);
             }
 
             KeepTheWorkshopRunning(free);
             FillTheSecondBench(free);
+            CoverEmptyBuildings(free);
+            SendSpareHandsToMines(free.Where(m => !upkeep.Contains(m)));
+        }
+
+        /// <summary>
+        /// Somebody posted by hand who came back from a trip or the infirmary has no post any more. Left on
+        /// their own orders they would stand about for ever.
+        /// </summary>
+        private void TakeBackTheForgotten()
+        {
+            foreach (CrewMember member in LivingCrew)
+            {
+                bool isForgotten = member.StandingOrder == StandingOrder.Manual
+                    && member.Assignment == AssignmentKind.Idle && member.IsAvailable;
+                if (isForgotten) member.SetStandingOrder(StandingOrder.Operations);
+            }
         }
 
         /// <summary>Pulls anybody in who should not be outside.</summary>
@@ -93,7 +110,12 @@ namespace Shelter.Logic.Colony
                 .Where(module => module.Definition.CrewSlots > 0 && IsCriticalPost(module.Definition.Type))
                 .Sum(module => module.Definition.CrewSlots);
             int spareAfterCritical = Math.Max(0, LivingCrew.Count(IsFreeForIndoorWork) - criticalPosts);
-            return Math.Min(MaintainersWantedFor(LivingCrew.Count(), Dust), Math.Max(1, spareAfterCritical));
+            int wanted = Math.Min(MaintainersWantedFor(LivingCrew.Count(), Dust), Math.Max(1, spareAfterCritical));
+
+            // Whoever the player put on repairs counts too. They used to come on top, so three people swept
+            // panels while the antenna and a greenhouse stood empty (played, 2026-12-23).
+            int already = LivingCrew.Count(m => m.StandingOrder == StandingOrder.Maintenance && IsFreeForIndoorWork(m));
+            return Math.Max(0, wanted - already);
         }
 
         /// <summary>Life support, power and food.</summary>
@@ -125,23 +147,27 @@ namespace Shelter.Logic.Colony
         /// starved by about sol 100 with full water tanks. No player would ever
         /// manually assign "stand around cleaning things", and no real crew would
         /// ever NOT do it. So the autopilot does it unasked.
+        ///
+        /// ONLY THAT MANY. Whoever was on upkeep used to stay there for good, so the clinic, the workshop and new
+        /// greenhouses stood empty beside a crowd of cleaners (played, 2026-12-23). The rest get a post.
         /// </summary>
-        private void HoldBackMaintainers(List<CrewMember> free, int wanted)
+        private HashSet<CrewMember> HoldBackMaintainers(List<CrewMember> free, int wanted)
         {
             List<CrewMember> generalists = free.Where(m => m.StandingOrder == StandingOrder.Operations).ToList();
 
-            // Prefer whoever is already on maintenance, so the roster does not churn.
-            int held = Math.Min(wanted, generalists.Count(m => m.Assignment == AssignmentKind.Maintenance));
-            foreach (CrewMember member in generalists)
+            // Whoever is already on it first, so the roster does not churn. Then whoever is missed least.
+            List<CrewMember> held = generalists
+                .OrderBy(m => m.Assignment == AssignmentKind.Maintenance ? 0 : 1)
+                .ThenByDescending(RankOfCurrentPost)
+                .Take(wanted)
+                .ToList();
+            foreach (CrewMember member in held.Where(m => m.Assignment != AssignmentKind.Maintenance))
             {
-                if (held >= wanted) break;
-                if (member.Assignment == AssignmentKind.Maintenance) continue;
-
                 DetachFromCurrentModule(member);
                 member.AssignTo(AssignmentKind.Maintenance);
                 member.HeldBackReason = null;
-                held++;
             }
+            return new HashSet<CrewMember>(held);
         }
 
         /// <summary>
@@ -285,10 +311,15 @@ namespace Shelter.Logic.Colony
             //
             // A move only happens when the open post genuinely outranks the current one, so
             // this cannot churn people between equals every sol.
+            // the only one in there stays while there is enough to eat, or they would go back and forth every sol
+            if (WorksAlone(member) && HasStores(LowFoodSols)) return;
+
             int currentRank = RankOfCurrentPost(member);
             ModuleInstance best = BestOpenPost(betterThan: currentRank);
             if (best != null)
             {
+                ModuleInstance left = member.Assignment == AssignmentKind.Module ? ModuleById(member.AssignedModuleId) : null;
+                if (left != null && left.Definition.Type == ModuleType.Greenhouse) _hasFarmerLeft = true;
                 AssignCrewToModule(member.Id, best.Id, fromAutopilot: true);
                 member.HeldBackReason = null;
                 return;
@@ -307,7 +338,8 @@ namespace Shelter.Logic.Colony
         {
             if (member.Assignment != AssignmentKind.Module) return int.MaxValue;
             ModuleInstance current = ModuleById(member.AssignedModuleId);
-            return current == null ? int.MaxValue : ModuleStaffingPriority.For(current.Definition.Type);
+            if (current == null) return int.MaxValue;
+            return RankWith(current.AssignedCrewIds.Count - 1, current.Definition.Type, CanSpareFarmer(current));
         }
 
         /// <summary>The most important post with a place free that outranks the given one, or null.</summary>
@@ -315,13 +347,14 @@ namespace Shelter.Logic.Colony
         {
             ModuleInstance best = null;
             int bestRank = betterThan;
+            bool isFoodSafe = IsFoodSafe(EnoughFoodSols);
             foreach (ModuleInstance module in _modules)
             {
                 if (module.Definition.CrewSlots <= 0) continue;
                 if (module.AssignedCrewIds.Count >= module.Definition.CrewSlots) continue;
                 if (IsChosenPost(module.Definition.Type) && !HasFindToStudy(module)) continue;
 
-                int rank = ModuleStaffingPriority.For(module.Definition.Type);
+                int rank = RankWith(module.AssignedCrewIds.Count, module.Definition.Type, isFoodSafe);
                 if (rank >= bestRank) continue;
                 bestRank = rank;
                 best = module;
@@ -402,7 +435,7 @@ namespace Shelter.Logic.Colony
             // an empty mine comes before a second pair of hands at another
             foreach (OutpostInstance o in _outposts.OrderBy(o => o.AssignedCrewIds.Count).ToList())
             {
-                if (o.Silent || o.AssignedCrewIds.Count >= o.Definition.CrewSlots) continue;
+                if (o.Silent || o.AssignedCrewIds.Count >= o.OpenSlots) continue;
                 AssignCrewToOutpost(member.Id, o.Id, fromAutopilot: true);
                 member.HeldBackReason = null;
                 return;

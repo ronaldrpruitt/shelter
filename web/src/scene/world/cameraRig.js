@@ -4,7 +4,6 @@ import { MapControls } from 'three/addons/controls/MapControls.js';
 import { clamp, lerp } from '../maths.js';
 
 const LONGEST_GLIDE = 4, // seconds: a move that cannot finish would hold the view for ever
-  VISIT_RADIUS = 24, // metres the view may wander from a place being visited
   EYE_LEVEL = 1.3, // metres above the ground at the lowest
   STEEPEST = 1.46,
   NARROW = 760; // pixels: on screens narrower than this, sheets cover the lower part
@@ -168,7 +167,7 @@ export class CameraRig {
     this.camera.position.z += movedZ;
   }
 
-  stayNear({ x, z, roam = VISIT_RADIUS }) {
+  stayNear({ x, z, roam }) {
     const { target } = this.controls,
       dx = target.x - x,
       dz = target.z - z,
@@ -204,8 +203,9 @@ export class CameraRig {
 
   /** Positive puts what is looked at lower on the screen. */
   wantedLens() {
-    if (this.world.map.on) return innerWidth < NARROW ? -0.1 : 0;
-    if (this.world.flight) return 0;
+    const { map } = this.world;
+    if (map.on) return innerWidth < NARROW && map.isCovered ? -0.1 : 0;
+    if (this.world.flight) return this.world.flight.isCovered && innerWidth < NARROW ? -0.2 : 0;
     return innerWidth < innerHeight ? 0.155 : 0.12;
   }
 }

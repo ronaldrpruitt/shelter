@@ -29,7 +29,6 @@ export function quietJobs(state, rival, forecast) {
     const odds = oddsText(outlook.odds);
     return {
       go: `work|${kind}`,
-      icon: MISSION_TEXT[kind].icon,
       title: MISSION_TEXT[kind].name,
       note: refusal || odds.text,
       mood: refusal ? '' : odds.mood,

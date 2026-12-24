@@ -1,6 +1,6 @@
 // The two lists over the map: places to go, and places that are yours.
 import { wholeNumber } from '../../viewmodel/format.js';
-import { each, esc, icon, placeIcon, tag, when } from '../html.js';
+import { each, esc, placeIcon, tag, when } from '../html.js';
 
 function destinationRow({ id, kind, title, name, status, fuel, isWalk }) {
   const right = status || (isWalk ? 'On foot' : tag('Fuel', wholeNumber(fuel), { kind: 'Fuel' }));
@@ -15,9 +15,9 @@ export function destinationsView({ groups, tooFar }) {
 }
 
 export function ownPlacesView(places) {
-  const product = ({ kind, amount }) => tag(kind, `+${amount}`, { kind });
-  const row = ({ go, icon: iconName, name, makes, status, isBad }) =>
-    `<button class="place Own" data-do="${go}"><i>${icon(iconName)}</i><span><b>${esc(name)}</b><small class="${isBad ? 'bad' : ''}">${esc(status)}</small></span><em>${each(makes, product)}</em></button>`;
+  const product = ({ kind, amount }) => tag(kind, `${amount < 0 ? '−' : '+'}${Math.abs(amount)}`, { kind });
+  const row = ({ go, name, makes, status, isBad }) =>
+    `<button class="place Own" data-do="${go}"><span><b>${esc(name)}</b><small class="${isBad ? 'bad' : ''}">${esc(status)}</small></span><em>${each(makes, product)}</em></button>`;
   const nothing = '<p>Nothing yet. Build a mine where you find ice or ore.</p>';
   return { title: '', body: each(places, row) || nothing };
 }

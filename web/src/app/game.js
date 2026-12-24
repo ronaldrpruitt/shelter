@@ -4,9 +4,11 @@ import { ORDER } from '../content/people.js';
 import { saves } from '../data/saves.js';
 import { sim } from '../data/sim.js';
 import { siteName } from '../viewmodel/format.js';
+import { railLines } from '../viewmodel/outposts.js';
 import { visiblePlaces } from '../viewmodel/map-places.js';
 import { clearOverlay, showAlert } from '../view/overlays.js';
 import { exploredGround } from './explored.js';
+import { rememberHint } from '../viewmodel/advice/fatigue.js';
 import { Placement } from './placement.js';
 import { Selection } from './selection.js';
 import { StoreWarnings } from './store-warnings.js';
@@ -15,7 +17,7 @@ const UNLIMITED = 99999;
 const START_OF_DAY = 0.12;
 
 /** Everything about a game that the rules do not keep. */
-const metaFrom = ({ siteId, seed, won, settled, log, posts, flown, air, muted, hints }) => ({
+const metaFrom = ({ siteId, seed, won, settled, log, posts, flown, air, muted, hinted, hints }) => ({
   siteId,
   seed,
   won,
@@ -25,6 +27,7 @@ const metaFrom = ({ siteId, seed, won, settled, log, posts, flown, air, muted, h
   flown,
   air,
   muted,
+  hinted,
   hints,
 });
 
@@ -45,6 +48,8 @@ export class Game {
     this.isPaused = true;
     this.breakthroughs = [];
     this.newcomers = [];
+    /** What happened on the sol of a raid. It is told when the fight is over. */
+    this.untold = [];
     this.selection = new Selection(this);
     this.placement = new Placement(this);
     this.warnings = new StoreWarnings();
@@ -52,6 +57,7 @@ export class Game {
 
   // ------------------------------------------------------- starting a colony ---
   start(siteId) {
+    saves.useOwn();
     this.meta = { siteId, seed: Math.floor(Math.random() * 1e9) };
     this.world.slots = {};
     sim.start(siteId, this.meta.seed);
@@ -110,6 +116,7 @@ export class Game {
     this.flight = null;
     this.breakthroughs = [];
     this.newcomers = [];
+    this.untold = [];
     this.selection.forget();
     this.placement.cancel();
   }
@@ -127,19 +134,23 @@ export class Game {
     const { world, ui } = this;
     this.state = this.#readState();
     const { state } = this;
-    world.gone =
-      state.trips.some((trip) => !trip.walk && !trip.jet) || state.missions.some((mission) => mission.hopper);
+    world.gone = new Set([
+      ...state.trips.map((trip) => trip.way),
+      ...(state.missions.some((mission) => mission.hopper) ? ['Hopper'] : []),
+    ]);
     world.sync(state);
     world.parked();
     this.selection.keepOnlyAvailable();
     this.showBar();
     ui.draw(state);
+    if (this.meta) rememberHint(this.meta, ui.hint, state.sol);
     if (world.moved) {
       world.moved = false;
       ui.say('good', 'The wall moved out to make room');
     }
     world.map.sync(visiblePlaces(state), state.reachRadius, state.siteId);
     this.#showKnownGround();
+    world.map.showRails(railLines(state));
     world.map.showUnrest(state.rivals.filter((r) => r.revolt).map((r) => r.id));
     if (state.over) this.#lose();
   }
@@ -154,8 +165,15 @@ export class Game {
     const state = sim.state();
     if (state.testing)
       for (const stock of state.resources) if (/Materials|Stone/.test(stock.name)) stock.amount = UNLIMITED;
-    const { flown = -99, muted = [], hints = 'all' } = this.meta || {};
-    return Object.assign(state, { flown, muted, hints });
+    const { flown = -99, muted = [], hinted = {}, hints = 'all' } = this.meta || {};
+    return Object.assign(state, {
+      flown,
+      muted,
+      hinted,
+      hints,
+      isReadyMade: saves.isReadyMade,
+      hasReadyMade: saves.hasReadyMade(),
+    });
   }
 
   #lose() {

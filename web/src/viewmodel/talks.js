@@ -1,8 +1,6 @@
 // Getting on with a neighbour: a diplomat, their terms, regular trade, and what there is to sign next.
 import { LUXURIES } from '../content/luxuries.js';
-import { SPEAK } from '../content/leaders.js';
 import { BIDDING_TEXT, LADDER, TRADE_HINTS } from '../content/rivals.js';
-import { speakChoice } from './audience.js';
 import { amountOf } from './colony.js';
 import { asLabel, sols } from './format.js';
 
@@ -28,7 +26,6 @@ function termsChoice(rival) {
   const { id, terms } = rival;
   return {
     go: `acceptTerms|${id}`,
-    icon: 'check',
     title: termsText(terms),
     note: terms.why ? asLabel(terms.why) : `${termsOutcome(rival)}. ${sols(terms.sols)} left`,
     disabled: Boolean(terms.why),
@@ -38,16 +35,11 @@ function termsChoice(rival) {
 const CHANCES = ['They will say no', 'They will probably say no', 'They might agree'];
 const PURPOSES = { you: 'They will name a price', they: 'Ask them to pay for what they did' };
 
-function diplomatChoice({ id, noTalks, talks, fault, diplomat }) {
+function diplomatChoice({ noTalks, talks, fault, diplomat }) {
   return {
-    go: `sendDiplomat|${id}`,
-    icon: 'crew',
+    go: 'pickWho|talks',
     title: 'Send a diplomat',
-    note:
-      asLabel(noTalks) ||
-      CHANCES[talks] ||
-      PURPOSES[fault] ||
-      `${diplomat} goes. Experience gets you a better deal`,
+    note: asLabel(noTalks) || CHANCES[talks] || PURPOSES[fault] || `${diplomat}, or whoever you pick`,
     disabled: Boolean(noTalks),
   };
 }
@@ -69,7 +61,6 @@ function tradeChoices({ id, trading, offers, tradeIn }) {
   };
   return offers.map((offer, index) => ({
     go: `trade|${id}|${index}`,
-    icon: 'deal',
     title: `Get ${amountText(offer.getAmount, offer.get)}`,
     note: noteFor(offer),
     disabled: Boolean(tradeIn || offer.why),
@@ -82,7 +73,6 @@ function ladderChoice({ id, step, stepWhy, stepCost }) {
   return [
     {
       go: `propose|${id}`,
-      icon: 'star',
       title: next.title,
       note:
         asLabel(stepWhy) || [next.note, stepCost && `Costs ${stepCost} materials`].filter(Boolean).join('. '),
@@ -96,7 +86,6 @@ function needChoice(state, { id, need }) {
   return [
     {
       go: `sendNeed|${id}`,
-      icon: need.what,
       title: `Send ${amountText(need.amount, need.what)}`,
       note: `They asked. ${sols(need.sols)} left`,
       disabled: amountOf(state, need.what) < need.amount,
@@ -109,7 +98,6 @@ function pleaChoice({ id, plea }) {
   return [
     {
       go: `letThemJoin|${id}`,
-      icon: 'deal',
       title: 'Let them join you',
       note: `They asked. ${sols(plea)} left`,
     },
@@ -123,7 +111,6 @@ function bidChoices(state, { id, bidding }) {
   if (!bidding || bidding.yours) return [];
   return bidding.sizes.map((size, index) => ({
     go: `bid|${id}|${index}`,
-    icon: 'deal',
     title: BID_NAMES[index],
     note: `${size} materials`,
     disabled: amountOf(state, 'Materials') < size,
@@ -137,17 +124,35 @@ export function biddingText({ bidding }) {
   return `They look for a colony to take them in. ${sols(bidding.sols)} left. ${BIDDING_TEXT}`;
 }
 
-function buyChoice(state, { id, price }) {
-  if (!price) return [];
-  return [
-    {
-      go: `buy|${id}`,
-      icon: 'deal',
-      title: 'Buy their colony',
-      note: `${price} materials. An ally may join for less`,
-      disabled: amountOf(state, 'Materials') < price,
-    },
-  ];
+function priceNote(state, { price, sols: left }) {
+  const { cap } = state.resources.find((r) => r.name === 'Materials');
+  if (price > cap) return `${price} materials. You need more storage first`;
+  return `${price} materials. ${sols(left)} left`;
+}
+
+const SURE = 0.7,
+  UNSURE = 0.4;
+
+function sellingMood(odds) {
+  if (odds >= SURE) return 'They sound ready to sell';
+  return odds >= UNSURE ? 'They might name a price' : 'They will probably say no';
+}
+
+/** A whole colony is not bought over the counter: a diplomat asks, they name a price, and you may haggle once. */
+function saleChoices(state, { id, sale }) {
+  if (!sale) return [];
+  const { why, odds, price, last } = sale;
+  const ask = { go: 'pickWho|sale', disabled: Boolean(why) };
+  if (!price)
+    return [{ ...ask, title: 'Ask if they would sell', note: why ? asLabel(why) : sellingMood(odds) }];
+  const buy = {
+    go: `buy|${id}`,
+    title: 'Buy their colony',
+    note: priceNote(state, sale),
+    disabled: amountOf(state, 'Materials') < price,
+  };
+  const haggle = { ...ask, title: 'Ask for less', note: why ? asLabel(why) : 'Or they walk away' };
+  return last ? [buy] : [buy, haggle];
 }
 
 function giftChoice(state, { id, bought, giftIn }) {
@@ -156,7 +161,6 @@ function giftChoice(state, { id, bought, giftIn }) {
   if (bought) note = 'Presents will not get you further';
   return {
     go: `gift|${id}`,
-    icon: 'Materials',
     title: 'Send materials',
     note,
     disabled: Boolean(giftIn || bought) || amountOf(state, 'Materials') < state.gift,
@@ -165,7 +169,6 @@ function giftChoice(state, { id, bought, giftIn }) {
 
 const luxuryChoice = ({ war }) => ({
   go: `work|${LUXURIES}`,
-  icon: 'wine',
   title: war ? 'Send a peace pipe' : 'Luxuries',
   note: war ? 'If you have one' : 'Give, sell, buy or swap',
 });
@@ -181,11 +184,13 @@ export const friendlyChoices = (state, rival) => [
   ...pleaChoice(rival),
   ...bidChoices(state, rival),
   ...needChoice(state, rival),
-  speakChoice(rival, SPEAK),
   ...talksChoice(rival),
   ...tradeChoices(rival),
   ...ladderChoice(rival),
-  ...buyChoice(state, rival),
+  ...saleChoices(state, rival),
   luxuryChoice(rival),
   giftChoice(state, rival),
 ];
+
+/** Somebody who hates you takes nothing from you, except a peace pipe. */
+export const hostileChoices = (rival) => [luxuryChoice(rival)];

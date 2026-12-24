@@ -116,7 +116,7 @@ namespace Shelter.Logic.Tests
         /// <summary>Too far to walk, so it takes the rover.</summary>
         private static string FarPlace(MarsColony c)
         {
-            return c.Map.Candidates.First(s => s.Ring <= c.EffectiveReach && !s.RequiresFlight && !MarsColony.IsWalk(s)).Id;
+            return FarSite.AddTo(c, "far");
         }
 
         [Test]
@@ -132,6 +132,33 @@ namespace Shelter.Logic.Tests
             walk.Abort();
             c.RecoverDeployment(walk);
             Assert.That(c.VehicleReadySol, Is.EqualTo(c.Sol + 5), "the rover never left");
+        }
+
+        /// <summary>Two robots, a hopper and enough fuel: everybody gets the best way that is left.</summary>
+        [Test]
+        public void ManyTeams_AreOutAtOnce()
+        {
+            MarsColony c = Colony();
+            c.SetVehicle(Shelter.Logic.Vehicles.VehicleTier.Lander);
+            c.Resources.SetCap(ResourceKind.Fuel, 900);
+            c.Resources.Add(ResourceKind.Fuel, 900);
+            for (int i = 0; i < 4; i++)
+            {
+                c.Map.Add(new MapSite("two" + i, "two", 2, MapSiteKind.OreDeposit, 1.0, 40 + i * 20, 3) { });
+                c.Map.ById("two" + i).Detect();
+                c.AddCrew(new CrewMember("m" + i, "M" + i, 3));
+            }
+            for (int i = 0; i < 4; i++) Assert.That(c.SendExpedition("two" + i, new[] { "m" + i }), Is.True, c.PlanTrip("two" + i, new[] { "m" + i }).Refusal);
+            Assert.That(c.Expeditions.Select(e => e.Way), Is.EqualTo(new[] { TripWay.Hopper, TripWay.Rover, TripWay.Walk, TripWay.Walk }));
+            Assert.That(c.Expeditions[2].LegSols, Is.EqualTo(2), "it takes longer on foot");
+
+            MapSite far = new MapSite("far", "far", 3, MapSiteKind.OreDeposit, 1.0, 200, 3);
+            c.Map.Add(far);
+            far.Detect();
+            Assert.That(c.PlanTrip("far", new[] { "c0" }).Refusal, Does.Contain("is ready in"));
+            MarsColony back = Shelter.Logic.Persistence.ColonySerializer.Restore(
+                Shelter.Logic.Persistence.ColonySerializer.Capture(c, new SeededRandom(1)), out _);
+            Assert.That(back.Expeditions.Select(e => e.Way), Is.EqualTo(c.Expeditions.Select(e => e.Way)));
         }
 
         [Test]

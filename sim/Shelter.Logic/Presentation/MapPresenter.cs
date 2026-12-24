@@ -382,7 +382,7 @@ namespace Shelter.Logic.Presentation
         /// further out — a map that zooms itself while you explore makes distance
         /// impossible to learn.
         /// </summary>
-        private static int OutermostRing(ColonyMap map)
+        internal static int OutermostRing(ColonyMap map)
         {
             if (map.Sites.Count == 0) return 1;
             int outermost = map.Sites.Max(s => s.Ring);
@@ -396,7 +396,7 @@ namespace Shelter.Logic.Presentation
                 why = "needs a flight-capable vehicle";
                 return false;
             }
-            if (site.Ring > System.Math.Max(colony.EffectiveReach, colony.JetReach))
+            if (site.Ring > System.Math.Max(colony.EffectiveReach, colony.JetReach) && !colony.IsNearWonBase(site))
             {
                 why = "beyond reach (ring " + site.Ring + " of " + colony.EffectiveReach + ")";
                 return false;
@@ -455,12 +455,12 @@ namespace Shelter.Logic.Presentation
         public const double InnerRingRadius = 0.25;
 
         /// <summary>Bearing is taken from the world position; only the radius is replaced.</summary>
-        private static double RingX(MapSite s, int outermostRing)
+        internal static double RingX(MapSite s, int outermostRing)
         {
             return Math.Cos(Math.Atan2(s.Y, s.X)) * RadiusForRing(s.Ring, outermostRing);
         }
 
-        private static double RingY(MapSite s, int outermostRing)
+        internal static double RingY(MapSite s, int outermostRing)
         {
             return Math.Sin(Math.Atan2(s.Y, s.X)) * RadiusForRing(s.Ring, outermostRing);
         }

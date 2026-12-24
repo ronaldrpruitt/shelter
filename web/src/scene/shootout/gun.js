@@ -1,14 +1,7 @@
 // The gun in your hands. It gets longer, darker and better fitted out with every tier. Barrel along x, y is up.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { fuse, lug, plate, screw, tube } from './gun-parts.js';
 
-const ROUNDED = {
-  bevelEnabled: true,
-  bevelThickness: 0.0035,
-  bevelSize: 0.0035,
-  bevelSegments: 4,
-  curveSegments: 8,
-};
 /** What glows, by tier. */
 const GLOW = [
   [2.4, 1.1, 0.3],
@@ -16,19 +9,6 @@ const GLOW = [
   [0.5, 2.2, 2.6],
   [3.4, 0.5, 0.3],
 ];
-
-/** One mesh for each material instead of a hundred small ones: a phone draws that many times faster. */
-export function fuse(parts) {
-  const byMaterial = new Map();
-  for (const part of parts) {
-    part.updateMatrix();
-    const shape = (part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone()).applyMatrix4(
-      part.matrix,
-    );
-    byMaterial.set(part.material, [...(byMaterial.get(part.material) || []), shape]);
-  }
-  return [...byMaterial].map(([material, shapes]) => new THREE.Mesh(mergeGeometries(shapes), material));
-}
 
 /** Side views, as [along, up]. */
 const UPPER = [
@@ -83,50 +63,6 @@ const UPPER = [
     [0.042, -0.108],
     [0.022, -0.05],
   ];
-
-function plate(corners, thickness, material) {
-  const outline = new THREE.Shape(corners.map(([along, up]) => new THREE.Vector2(along, up))),
-    depth = thickness - ROUNDED.bevelThickness * 2,
-    shape = new THREE.ExtrudeGeometry(outline, { ...ROUNDED, depth });
-  return new THREE.Mesh(shape.translate(0, 0, -depth / 2), material);
-}
-
-function tube(radius, length, [along, up, aside = 0], material, end = radius) {
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(end, radius, length, 28), material);
-  mesh.rotation.z = -Math.PI / 2;
-  mesh.position.set(along, up, aside);
-  return mesh;
-}
-
-/** A small block with soft edges. */
-function lug([length, tall, wide], [along, up, aside], material, slant = 0) {
-  const [half, high] = [length / 2, tall / 2],
-    edge = Math.min(0.0012, tall / 4, length / 4),
-    outline = new THREE.Shape([
-      new THREE.Vector2(-half + edge, -high + edge),
-      new THREE.Vector2(half - edge, -high + edge),
-      new THREE.Vector2(half - edge, high - edge),
-      new THREE.Vector2(-half + edge, high - edge),
-    ]),
-    depth = Math.max(0.0004, wide - edge * 2),
-    shape = new THREE.ExtrudeGeometry(outline, {
-      depth,
-      bevelThickness: edge,
-      bevelSize: edge,
-      bevelSegments: 2,
-    }),
-    mesh = new THREE.Mesh(shape.translate(0, 0, -depth / 2), material);
-  mesh.position.set(along, up, aside);
-  mesh.rotation.z = slant;
-  return mesh;
-}
-
-function screw(along, up, side, material) {
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.0034, 0.0034, 0.002, 14), material);
-  mesh.rotation.x = Math.PI / 2;
-  mesh.position.set(along, up, side);
-  return mesh;
-}
 
 /** How many shots are left, on a little screen at the back that faces whoever holds it. */
 function buildCounter(tier) {

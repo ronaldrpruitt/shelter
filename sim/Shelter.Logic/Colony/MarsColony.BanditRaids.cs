@@ -107,6 +107,7 @@ namespace Shelter.Logic.Colony
             {
                 _heldBy.Remove(captive.Id);
                 _crew.Remove(captive);
+                if (captive.Gun != null) gang.Goods.Add(captive.Gun);
                 gang.Men = Math.Min(LargestGang, gang.Men + 1);
                 report.AddNews("fail", captive.Name + (captive.IsHumanoid ? " works for " : " gave up waiting and joined ") + gang.Called());
             }
@@ -140,6 +141,7 @@ namespace Shelter.Logic.Colony
             if (target != null)
             {
                 BreakDown(target, report);
+                gang.CostYou += target.Definition.RepairCostMaterials;
                 what = " got past the guards and smashed the " + target.Definition.DisplayName.ToLowerInvariant();
             }
             else what = " sneaked in and took " + TakeSupplies(gang);
@@ -161,6 +163,8 @@ namespace Shelter.Logic.Colony
             double amount = Math.Floor(Math.Min(20.0 + 10.0 * gang.Men, Resources.AmountOf(kind) * MostTaken));
             Resources.Consume(kind, amount);
             gang.Loot += amount;
+            gang.CostYou += amount;
+            gang.Jobs++;
             string name = kind == ResourceKind.LifeSupport ? "water" : kind.ToString().ToLowerInvariant();
             return amount.ToString("F0") + " " + name;
         }

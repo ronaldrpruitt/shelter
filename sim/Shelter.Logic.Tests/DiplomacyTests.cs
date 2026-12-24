@@ -360,17 +360,61 @@ namespace Shelter.Logic.Tests
         }
 
         [Test]
-        public void AFriendlyTradingPartner_CanBeBought()
+        public void AColony_IsBoughtByNegotiating()
         {
-            MarsColony colony = Colony();
-            Rival rival = colony.RivalById("aurora");
-            rival.Relation = 30.0;
-            Assert.That(colony.Buy(rival.Id), Is.Not.Null, "they do not trade with you yet");
-            rival.Trading = true;
-            colony.Resources.SetCap(ResourceKind.Materials, 900);
-            colony.Resources.Add(ResourceKind.Materials, 900);
-            Assert.That(colony.Buy(rival.Id), Is.Null);
-            Assert.That(rival.Beaten, Is.True);
+            int refused = 0, cameDown = 0, walkedAway = 0;
+            for (int seed = 0; seed < 60; seed++)
+            {
+                MarsColony colony = Region(seed * 7919);
+                colony.MeetEverybody();
+                Rival rival = colony.RivalById("aurora");
+                rival.Relation = 30.0;
+                Assert.That(colony.AskToSell(rival.Id), Is.Not.Null, "they do not trade with you yet");
+                rival.Trading = true;
+                Assert.That(colony.Buy(rival.Id), Is.Not.Null, "nobody has named a price");
+                TalkAboutSale(colony, rival);
+                if (!colony.HasPrice(rival))
+                {
+                    refused++;
+                    Assert.That(colony.WhyNotAskToSell(rival), Is.Not.Null, "not again at once");
+                    continue;
+                }
+                double asked = rival.AskingPrice;
+                Assert.That(asked, Is.GreaterThan(300.0));
+                TalkAboutSale(colony, rival);
+                if (!colony.HasPrice(rival)) { walkedAway++; continue; }
+                if (rival.AskingPrice < asked) cameDown++;
+                Assert.That(colony.WhyNotAskToSell(rival), Is.Not.Null, asked + " " + rival.HasHaggled + " " + colony.LivingCrew.Count() + " alive on sol " + colony.Sol);
+                colony.Resources.SetCap(ResourceKind.Materials, 2000);
+                colony.Resources.Add(ResourceKind.Materials, 2000);
+                double before = colony.Resources.AmountOf(ResourceKind.Materials), price = rival.AskingPrice;
+                Assert.That(colony.Buy(rival.Id), Is.Null);
+                Assert.That(rival.Beaten, Is.True);
+                Assert.That(before - price, Is.LessThan(before));
+            }
+            Assert.That(refused, Is.GreaterThan(5));
+            TestContext.WriteLine(refused + " refused, " + cameDown + " came down, " + walkedAway + " walked away");
+            Assert.That(cameDown, Is.GreaterThan(5));
+            Assert.That(walkedAway, Is.GreaterThan(0));
+        }
+
+        private static void TalkAboutSale(MarsColony colony, Rival rival)
+        {
+            colony.Resources.SetCap(ResourceKind.Fuel, 200);
+            colony.Resources.Add(ResourceKind.Fuel, 50);
+            colony.AddCrew(new CrewMember("envoy" + colony.Sol, "Envoy", 3));
+            string refusal = colony.AskToSell(rival.Id);
+            Assert.That(refusal, Is.Null, refusal);
+            for (int sol = 0; sol < 12 && rival.TalksAreAboutSale; sol++)
+            {
+                rival.Relation = 30.0;
+                foreach (ResourceKind kind in new[] { ResourceKind.LifeSupport, ResourceKind.Food, ResourceKind.Power })
+                {
+                    colony.Resources.SetCap(kind, 2000);
+                    colony.Resources.Add(kind, 2000);
+                }
+                colony.Tick();
+            }
         }
 
         [Test]
@@ -396,59 +440,6 @@ namespace Shelter.Logic.Tests
                 Assert.That(MarsColony.TheyOweYou(colony.RivalById("vostok")), Is.True);
             }
             Assert.That(robbed, Is.GreaterThan(0));
-        }
-
-        [Test]
-        public void Confronted_TheyPayOrDenyIt_AndAThreatCanMeanWar()
-        {
-            var kind = new HashSet<Reaction>();
-            var threat = new HashSet<Reaction>();
-            for (int seed = 0; seed < 80; seed++)
-            {
-                foreach (Approach approach in new[] { Approach.Kind, Approach.Threat })
-                {
-                    MarsColony colony = Region(seed);
-                    colony.MeetEverybody();
-                    Rival rival = colony.RivalById("tianlong");
-                    rival.Blame = -1.0;
-                    Reply reply = colony.Speak(rival.Id, approach);
-                    (approach == Approach.Kind ? kind : threat).Add(reply.Reaction);
-                    Assert.That(reply.Materials > 0, Is.EqualTo(reply.Reaction <= Reaction.PaysSome));
-                    Assert.That(rival.AtWar, Is.EqualTo(reply.Reaction == Reaction.GoesToWar));
-                    Assert.That(colony.Speak(rival.Id, approach).Refusal, Is.Not.Null, "not twice in a row");
-                }
-            }
-            Assert.That(kind, Is.SupersetOf(new[] { Reaction.PaysAll, Reaction.PaysSome, Reaction.Denies }));
-            Assert.That(threat, Does.Contain(Reaction.GoesToWar));
-        }
-
-        [Test]
-        public void KindWords_NeverBuyMoreThanALittleTrust()
-        {
-            MarsColony colony = Region(3);
-            colony.MeetEverybody();
-            Rival rival = colony.RivalById("aurora");
-            rival.Relation = 0.0;
-            for (int i = 0; i < 60; i++)
-            {
-                rival.NextTalkSol = 0;
-                colony.Speak(rival.Id, Approach.Kind);
-            }
-            Assert.That(rival.Relation, Is.LessThanOrEqualTo(12.0));
-        }
-
-        [Test]
-        public void SomebodyWhoThreatensYou_CanBeTakenAtTheirWord_WithoutBlame()
-        {
-            MarsColony colony = Region(1);
-            colony.MeetEverybody();
-            Rival rival = colony.RivalById("tianlong"), other = colony.RivalById("aurora");
-            Assert.That(colony.TakeThemAtTheirWord(rival.Id), Is.Not.Null);
-            rival.Relation = -30.0;
-            double trust = other.Relation;
-            Assert.That(colony.TakeThemAtTheirWord(rival.Id), Is.Null);
-            Assert.That(rival.AtWar, Is.True);
-            Assert.That(other.Relation, Is.EqualTo(trust));
         }
 
         [Test]
@@ -513,7 +504,9 @@ namespace Shelter.Logic.Tests
             foe.Strength = 5;
             Assert.That(colony.AttackerOf(friend), Is.SameAs(foe));
             Assert.That(colony.BesiegersOf(friend), Is.EqualTo(5));
-            Assert.That(colony.ArmDrones(), Is.Null);
+            Assert.That(colony.DronesArmed, Is.False, "nobody has a weapon");
+            Assert.That(colony.BuyKit("c1"), Is.Null);
+            Assert.That(colony.DronesArmed, Is.True, "weapons go on the drones by themselves");
             Assert.That(colony.TakeOff(), Is.Null);
             colony.Fly(.1, System.Math.Cos(friend.Angle) * friend.Distance, System.Math.Sin(friend.Angle) * friend.Distance, 0);
             colony.Strike(friend.Id, 0, 0, RivalBase.Greenhouse);
@@ -524,6 +517,111 @@ namespace Shelter.Logic.Tests
             Assert.That(friend.Relation, Is.GreaterThan(50));
             Assert.That(colony.Flying.Missiles, Is.EqualTo(MarsColony.MissilesPerFlight - 2));
             Assert.That(ColonySerializer.Restore(ColonySerializer.Capture(colony, new SeededRandom(1)), out _).DronesArmed, Is.True);
+        }
+
+        [Test]
+        public void ShootingAtAColonyFromADrone_IsAnAttack_AndAMissileIsSpentWhereverItLands()
+        {
+            MarsColony colony = Colony();
+            colony.MeetEverybody();
+            colony.AddModule(new ModuleInstance("pad", ModuleCatalog.DronePadT1));
+            colony.Resources.Add(ResourceKind.Power, 50);
+            colony.Resources.Add(ResourceKind.Materials, 200);
+            Assert.That(colony.BuyKit("c1"), Is.Null);
+            Rival target = colony.RivalById(RivalIds.Tianlong), other = colony.RivalById(RivalIds.Aurora);
+            target.Relation = 40;
+            target.Trading = true;
+            target.Strength = 3;
+            double trust = other.Relation;
+            Assert.That(colony.TakeOff(), Is.Null);
+            colony.Strike(null, 0, 0, null);
+            Assert.That(colony.Flying.Missiles, Is.EqualTo(MarsColony.MissilesPerFlight - 1));
+            colony.Strike(target.Id, 0, 1, RivalBase.Greenhouse);
+            Assert.That(target.Trading, Is.True, "too far away to hit");
+            colony.Fly(.1, System.Math.Cos(target.Angle) * target.Distance, System.Math.Sin(target.Angle) * target.Distance, 0);
+            colony.Strike(target.Id, 0, 1, RivalBase.Greenhouse);
+            Assert.That(colony.IsDown(target, RivalBase.Greenhouse), Is.True);
+            Assert.That(target.Trading, Is.False);
+            Assert.That(target.Strength, Is.EqualTo(2));
+            Assert.That(target.Blame, Is.GreaterThan(0));
+            Assert.That(other.Relation, Is.LessThan(trust), "the others hear of it");
+            int left = colony.Flying.Missiles;
+            colony.Strike(target.Id, 0, 5, null, isMissile: false);
+            Assert.That(colony.Flying.Missiles, Is.EqualTo(left), "the gun uses none");
+            Assert.That(target.Strength, Is.EqualTo(2), "the rest are in cover");
+        }
+
+        [Test]
+        public void ASecondAttackFromTheAir_FindsThemReady()
+        {
+            MarsColony colony = Colony();
+            colony.MeetEverybody();
+            colony.AddModule(new ModuleInstance("pad", ModuleCatalog.DronePadT1));
+            colony.AddModule(new ModuleInstance("pad2", ModuleCatalog.DronePadT1));
+            colony.Resources.Add(ResourceKind.Power, 50);
+            colony.Resources.Add(ResourceKind.Materials, 200);
+            Assert.That(colony.BuyKit("c1"), Is.Null);
+            Rival target = colony.RivalById(RivalIds.Tianlong);
+            target.Strength = 5;
+            double x = System.Math.Cos(target.Angle) * target.Distance, y = System.Math.Sin(target.Angle) * target.Distance;
+
+            Assert.That(colony.TakeOff(), Is.Null);
+            colony.Fly(.1, x, y, 0);
+            colony.Strike(target.Id, 0, 8, RivalBase.Greenhouse);
+            Assert.That(target.Strength, Is.EqualTo(4), "a quarter at most");
+            Assert.That(colony.IsDown(target, RivalBase.Greenhouse), Is.True);
+            target.Strength = 5;
+            for (int i = 0; i < 80; i++) colony.Fly(.1, x, y, 0);
+            Assert.That(colony.Flying.Down, Is.True, "staying over a turret costs the drone");
+            colony.Land();
+
+            Assert.That(colony.TakeOff(), Is.Null);
+            colony.Fly(.1, x, y, 0);
+            colony.Strike(target.Id, 0, 3, RivalBase.Reactor);
+            Assert.That(target.Strength, Is.EqualTo(5));
+            Assert.That(colony.IsDown(target, RivalBase.Reactor), Is.False, "they were ready");
+            MarsColony restored = ColonySerializer.Restore(ColonySerializer.Capture(colony, new SeededRandom(1)), out _);
+            Assert.That(restored.IsReadyForDrones(restored.RivalById(target.Id)), Is.True);
+            Assert.That(restored.IsDown(restored.RivalById(target.Id), RivalBase.Greenhouse), Is.True);
+        }
+
+        [Test]
+        public void AShieldStopsADrone_UntilTheReactorIsDown()
+        {
+            MarsColony colony = Colony();
+            colony.MeetEverybody();
+            colony.AddModule(new ModuleInstance("pad", ModuleCatalog.DronePadT1));
+            colony.Resources.Add(ResourceKind.Power, 50);
+            colony.Resources.Add(ResourceKind.Materials, 200);
+            Assert.That(colony.BuyKit("c1"), Is.Null);
+            Rival target = colony.RivalById(RivalIds.Tianlong);
+            target.Strength = 6;
+            Assert.That(colony.TakeOff(), Is.Null);
+            colony.Fly(.1, System.Math.Cos(target.Angle) * target.Distance, System.Math.Sin(target.Angle) * target.Distance, 0);
+            colony.Strike(target.Id, 0, 2, RivalBase.Greenhouse);
+            Assert.That(target.Strength, Is.EqualTo(6));
+            Assert.That(colony.IsDown(target, RivalBase.Greenhouse), Is.False);
+            target.Down[RivalBase.Reactor] = MarsColony.WreckRepairSols;
+            Assert.That(colony.HasShield(target), Is.False);
+        }
+
+        [Test]
+        public void WreckedBuildings_StayDownUntilTheyAreRepaired_OneAtATime()
+        {
+            MarsColony colony = Colony();
+            colony.MeetEverybody();
+            Rival target = colony.RivalById(RivalIds.Tianlong);
+            target.Down[RivalBase.Greenhouse] = 2;
+            target.Down[RivalBase.Institute] = 2;
+            Assert.That(colony.RepairedIn(target, RivalBase.Institute), Is.EqualTo(4));
+            target.RevoltUntilSol = colony.Sol + 3;
+            colony.Tick();
+            Assert.That(target.Down[RivalBase.Greenhouse], Is.EqualTo(2), "nobody repairs in a revolt");
+            target.RevoltUntilSol = 0;
+            colony.Tick();
+            colony.Tick();
+            Assert.That(colony.IsDown(target, RivalBase.Greenhouse), Is.False);
+            Assert.That(colony.IsDown(target, RivalBase.Institute), Is.True);
         }
 
         [Test]
@@ -549,9 +647,13 @@ namespace Shelter.Logic.Tests
             friend.ThanksSol = colony.Sol + 1;
             Assert.That(colony.Tick().News.Any(n => n.Kind == "thanks"), Is.True);
             Assert.That(friend.Unreturned, Is.EqualTo(0));
-            friend.Unreturned = MarsColony.EnoughFavours;
-            friend.Blame = 0;
-            Assert.That(colony.SubjectWith(friend), Is.EqualTo(Subject.TheyOweAFavour));
+            friend.Unreturned = MarsColony.EnoughFavours - 1;
+            friend.ThanksSol = 0;
+            friend.NeedAmount = 1;
+            friend.NeedUntilSol = colony.Sol + 5;
+            colony.Resources.Add(ResourceKind.Food, 5);
+            Assert.That(colony.SendWhatTheyNeed(friend.Id), Is.Null);
+            Assert.That(friend.ThanksSol, Is.GreaterThan(0), "nobody takes for ever");
         }
 
         [Test]
@@ -684,16 +786,46 @@ namespace Shelter.Logic.Tests
         public void ADiscovery_OrAPerson_IsAGreatGift()
         {
             MarsColony colony = ColonyWithFriend(out Rival friend);
-            Assert.That(colony.ShareDiscovery(friend.Id), Is.Not.Null, "nothing to teach yet");
+            Assert.That(colony.ShareDiscovery(friend.Id, Science.Glass), Is.Not.Null, "nothing to teach yet");
             colony.RestoreScience(null, new[] { (int)Science.Steel });
-            Assert.That(colony.ShareDiscovery(friend.Id), Is.Null);
-            Assert.That(colony.CanTeach(friend), Is.Null);
+            Assert.That(colony.ShareDiscovery(friend.Id, colony.CanTeach(friend).First()), Is.Null);
+            Assert.That(colony.CanTeach(friend), Is.Empty);
             friend.NextGiftSol = 0;
             for (int i = 0; i < 6; i++) colony.AddCrew(new CrewMember("spare" + i, "Spare " + i, 3));
             int people = colony.People.Count();
             Assert.That(colony.SendPerson(friend.Id), Is.Null);
             Assert.That(colony.People.Count(), Is.EqualTo(people - 1));
             Assert.That(friend.Relation, Is.GreaterThan(45));
+        }
+
+        [Test]
+        public void Lessons_ReachPeopleAtOurOutposts_ButNotPrisoners()
+        {
+            MarsColony colony = Region(3);
+            colony.Resources.SetCap(ResourceKind.Materials, 900);
+            colony.Resources.Add(ResourceKind.Materials, 900);
+            foreach (string id in new[] { "miner", "taken" }) colony.AddCrew(new CrewMember(id, id, 3));
+            CrewMember member = colony.CrewById("miner");
+            member.AssignTo(AssignmentKind.Outpost);
+            Assert.That(colony.TeachTalent(member.Id, Talent.Tracking), Is.Null);
+            CrewMember prisoner = colony.CrewById("taken");
+            prisoner.AssignTo(AssignmentKind.Captive);
+            Assert.That(colony.WhyNoLesson(prisoner), Is.Not.Null);
+        }
+
+        [Test]
+        public void WhoTalks_IsUpToYou()
+        {
+            MarsColony colony = Region(3);
+            colony.MeetEverybody();
+            colony.Resources.SetCap(ResourceKind.Fuel, 200);
+            colony.Resources.Add(ResourceKind.Fuel, 100);
+            colony.AddCrew(new CrewMember("best", "Best", 5));
+            CrewMember picked = new CrewMember("picked", "Picked", 1);
+            colony.AddCrew(picked);
+            Assert.That(colony.Diplomat.Id, Is.Not.EqualTo("picked"));
+            Assert.That(colony.SendDiplomat("aurora", "picked"), Is.Null);
+            Assert.That(picked.Assignment, Is.EqualTo(AssignmentKind.Mission));
         }
 
         [Test]

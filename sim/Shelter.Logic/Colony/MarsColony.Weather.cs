@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Shelter.Logic.Conflict;
 using Shelter.Logic.Crew;
 using Shelter.Logic.Environment;
 using Shelter.Logic.Modules;
@@ -95,7 +96,7 @@ namespace Shelter.Logic.Colony
 
             // More panels, more to scrub: the same technician clears a smaller share.
             double areaFactor = panelArea > 0.0 ? ReferenceSolarOutput / panelArea : 1.0;
-            _dust -= MaintenanceCrewCount * DustClearedPerTechnicianPerSol * areaFactor;
+            _dust -= (MaintenanceCrewCount + ClunkersAt(ClunkerJob.Sweeper)) * DustClearedPerTechnicianPerSol * areaFactor;
             _dust = Math.Max(0.0, Math.Min(1.0, _dust));
             report.Dust = _dust;
         }

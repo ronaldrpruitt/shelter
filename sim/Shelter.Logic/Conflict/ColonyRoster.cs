@@ -13,6 +13,9 @@ namespace Shelter.Logic.Conflict
         public Nature Nature;
         public int Strength;
         public double Relation;
+
+        /// <summary>They hate you before you have done anything.</summary>
+        public bool Hates;
     }
 
     /// <summary>Every colony there can be besides yours. The three in <see cref="RivalIds"/> are in every game.</summary>
@@ -22,7 +25,7 @@ namespace Shelter.Logic.Conflict
         public static readonly IReadOnlyList<ColonyProfile> Others = new[]
         {
             Profile("Meridian", Nature.Wary, 3, 10.0),
-            Profile("Baikal", Nature.Proud, 3, -24.0),
+            Profile("Baikal", Nature.Proud, 4, -70.0, hates: true),
             Profile("Solace", Nature.Kind, 2, 20.0),
             Profile("Kestrel", Nature.Wary, 4, 0.0),
             Profile("Halcyon", Nature.Kind, 2, 26.0),
@@ -30,11 +33,20 @@ namespace Shelter.Logic.Conflict
             Profile("Cassini", Nature.Wary, 3, 5.0),
         };
 
-        private static ColonyProfile Profile(string name, Nature nature, int strength, double relation)
+        /// <summary>Only when you ask for more neighbours than a region usually has.</summary>
+        public static readonly IReadOnlyList<ColonyProfile> Latecomers = new[]
+        {
+            Profile("Harmattan", Nature.Proud, 4, -70.0, hates: true),
+            Profile("Olympia", Nature.Proud, 4, -15.0),
+            Profile("Lakshmi", Nature.Kind, 2, 18.0),
+            Profile("Pacifica", Nature.Kind, 3, 12.0),
+        };
+
+        private static ColonyProfile Profile(string name, Nature nature, int strength, double relation, bool hates = false)
         {
             return new ColonyProfile
             {
-                Id = name.ToLowerInvariant(), Name = name, Nature = nature, Strength = strength, Relation = relation,
+                Id = name.ToLowerInvariant(), Name = name, Nature = nature, Strength = strength, Relation = relation, Hates = hates,
             };
         }
 
@@ -42,7 +54,7 @@ namespace Shelter.Logic.Conflict
         {
             if (id == RivalIds.Vostok) return Nature.Proud;
             if (id == RivalIds.Aurora) return Nature.Kind;
-            return Others.FirstOrDefault(p => p.Id == id)?.Nature ?? Nature.Wary;
+            return Others.Concat(Latecomers).FirstOrDefault(p => p.Id == id)?.Nature ?? Nature.Wary;
         }
     }
 }

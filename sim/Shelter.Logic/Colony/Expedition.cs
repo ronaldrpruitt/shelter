@@ -28,8 +28,8 @@ namespace Shelter.Logic.Colony
         public int DueSol;
         public int LegSols = 1;
 
-        /// <summary>They all have jetpacks, and left the vehicle at home.</summary>
-        public bool ByJet;
+        /// <summary>What they went in, if anything.</summary>
+        public TripWay Way;
 
         /// <summary>Called back before they got there.</summary>
         public bool Recalled;

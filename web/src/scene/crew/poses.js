@@ -200,6 +200,53 @@ export const POSES = {
     pose.look = 0;
     pose.sway = 0;
   },
+  /** On a stool, one arm on the table. */
+  sit(pose, time) {
+    pose.thL = pose.thR = 1.42;
+    pose.knL = pose.knR = -1.42;
+    pose.lean = -0.1;
+    pose.arL = 0.62;
+    pose.foL = 0.86;
+    pose.arR = 0.6 + Math.max(0, slow(time) - 0.7) * 0.4;
+    pose.foR = 0.88;
+    pose.spL = 0.12;
+    pose.twL = 0.3;
+    pose.twR = -0.3;
+    pose.head = -0.12;
+  },
+  /** Behind a card table: hands over the felt, one of them passing cards. */
+  deal(pose, time) {
+    const pass = Math.max(0, Math.sin(time * 9));
+    pose.lean = -0.2;
+    pose.arL = 0.62;
+    pose.foL = 1.15;
+    pose.twL = 0.35;
+    pose.arR = 0.65 + pass * 0.45;
+    pose.foR = 1.15 - pass * 0.5;
+    pose.twR = -0.45 + pass * 0.6;
+    pose.head = -0.3;
+    pose.look = 0;
+  },
+  /** The same, with nothing to do. */
+  dealer(pose) {
+    pose.lean = -0.14;
+    pose.arL = pose.arR = 0.55;
+    pose.foL = pose.foR = 1.2;
+    pose.twL = 0.4;
+    pose.twR = -0.4;
+    pose.head = -0.14;
+  },
+  /** Sweeping with something long. */
+  sweep(pose, time) {
+    const swing = Math.sin(time * 2.2);
+    pose.lean = -0.3;
+    pose.arL = pose.arR = 0.75;
+    pose.foL = 0.35;
+    pose.foR = 0.6;
+    pose.sway = swing * 0.12;
+    pose.look = swing * 0.2;
+    pose.head = -0.25;
+  },
   watch(pose, time) {
     pose.arR = 0.3;
     pose.foR = 0.75;

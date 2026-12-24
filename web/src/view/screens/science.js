@@ -1,8 +1,8 @@
 import { sols } from '../../viewmodel/format.js';
-import { each, esc, icon, primary, progressRow, when } from '../html.js';
+import { each, esc, primary, progressRow, when } from '../html.js';
 
 const row = (className) => (find) =>
-  `<div class="place ${className}"><i>${icon(find.icon)}</i><span><b>${esc(find.name)}</b><small>${esc(find.note)}</small></span></div>`;
+  `<div class="place ${className}"><span><b>${esc(find.name)}</b><small>${esc(find.note)}</small></span></div>`;
 
 function benchView({ current, hasLab, known }) {
   if (!current) {

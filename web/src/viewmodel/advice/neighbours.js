@@ -1,9 +1,9 @@
 // How to get on with the others. Advice about people is never an order: each hint can be waved away for good.
-import { resource } from '../colony.js';
+import { resource, teamsAway } from '../colony.js';
+import { sols } from '../format.js';
 import { termsText } from '../talks.js';
 
 const talkHint = (rival, text, sub) => ({
-  icon: 'deal',
   text,
   sub,
   opt: `talk:${rival.id}`,
@@ -14,6 +14,18 @@ const openToTalk = ({ state, isMuted }) => state.rivals.filter((r) => !r.beaten 
 
 /** The rules put the chance of terms in four steps; from here on it is worth going. */
 const MIGHT_AGREE = 2;
+
+/** It is over in a few sols, and the others bid too. */
+export function bidForColony({ state, materials, isMuted }) {
+  const seller = state.rivals.find(
+    (r) => r.bidding && !r.bidding.yours && materials >= r.bidding.sizes[0] && !isMuted(`bid:${r.id}`),
+  );
+  if (!seller) return null;
+  return {
+    ...talkHint(seller, `Make an offer for ${seller.name}`, `${sols(seller.bidding.sols)} left`),
+    opt: `bid:${seller.id}`,
+  };
+}
 
 const canSendDiplomat = (rival) => !rival.noTalks && !rival.terms;
 
@@ -51,7 +63,7 @@ export function sendWhatTheyNeed(context) {
 }
 
 export function sendDiplomat(context) {
-  if (!context.basic.wait || context.state.missions.length) return null;
+  if (!context.basic.wait || teamsAway(context.state).length) return null;
   const willing = openToTalk(context).find((r) => !r.trading && !r.war && canSendDiplomat(r));
   if (!willing) return null;
   const why =

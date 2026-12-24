@@ -127,7 +127,7 @@ namespace Shelter.Logic.Colony
             LeaveTheMap(rival);
             string outpostId = "won-" + rival.Id;
             if (OutpostById(outpostId) != null) return;
-            AddOutpost(new OutpostInstance(outpostId, OutpostCatalog.CapturedBase) { SiteId = rival.Id });
+            MoveIn(rival, inPeace: workers == WorkersInPeace);
             foreach (KeyValuePair<ResourceKind, double> store in TheirStores)
                 Resources.Add(store.Key, store.Value * shareOfStores);
             Welcome(workers, rival.Name);

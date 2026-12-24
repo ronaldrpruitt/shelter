@@ -76,6 +76,7 @@ function drawLabels(game) {
   const buildings = () => [...world.items.values()].map((item) => buildingBadge(world, item));
   const badges = isBaseHidden ? [] : [...buildings(), ...(raid?.bars() || []), wallBadge(game)];
   drawBadges(badges.filter(Boolean));
+  world.map.isCovered = Boolean(ui.arg || ui.mapList);
   ui.drawPins(world.map.on ? world.map.screen() : null);
 }
 

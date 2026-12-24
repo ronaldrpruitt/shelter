@@ -27,6 +27,8 @@ const newChoice = () => ({
   isPickingGuards: false,
   missionKind: null,
   building: '',
+  who: '',
+  person: '',
   item: '',
 });
 
@@ -90,6 +92,7 @@ export class UI {
       only: (key) => this.filterMap(key),
       pickSite: () => this.showLandingSites(),
       crewTab: redraw((key) => (tabs.crew = key)),
+      estateTab: redraw((key) => (tabs.estate = key)),
       logPage: redraw((key) => (tabs.log = key)),
       buildTab: redraw((key) => {
         tabs.build = key || 'new';
@@ -99,13 +102,21 @@ export class UI {
         this.arg = this.arg === key ? null : key;
         this.fill();
       },
-      rivalPart: redraw((part) => {
+      showPart: redraw((part) => {
         this.part = part;
         this.choice = newChoice();
       }),
       work: redraw((kind) => {
         this.choice = { ...newChoice(), missionKind: kind === '' ? null : Number(kind) };
       }),
+      pickWho: redraw((who) => {
+        this.choice.who = who;
+        this.choice.person = '';
+      }),
+      choosePerson: redraw((id) => (this.choice.person = id)),
+      huntWay: redraw((huntWay) => (this.choice = { ...newChoice(), huntWay })),
+      huntBudget: redraw((amount) => (this.choice.budget = Number(amount))),
+      choose: redraw((key, value) => (this.choice[key] = value)),
       showItem: redraw((item) => (this.choice.item = item)),
       aimAt: redraw((building) => (this.choice.building = building)),
       pickTeam: redraw(() => (this.choice.isPicking = !this.choice.isPicking)),
@@ -123,9 +134,9 @@ export class UI {
   }
 
   // -------------------------------------------------------- before the game ---
-  showTitle(save, sites) {
+  showTitle(save, sites, isReadyMade = false) {
     this.sites = sites;
-    this.root.innerHTML = titleView(save);
+    this.root.innerHTML = titleView(save, isReadyMade);
   }
 
   showLandingSites() {
@@ -174,15 +185,16 @@ export class UI {
 
   /**
    * One line of news. It also goes in the diary when it leads somewhere or matters later.
-   * `isQuiet` keeps it to the diary alone.
+   * `isQuiet` keeps it to the diary alone. A report is what happened by itself: it waits its turn, while the answer
+   * to a button is always seen at once.
    */
-  say(kind, text, { go, fx, isQuiet = false } = {}) {
+  say(kind, text, { go, fx, isQuiet = false, isReport = false } = {}) {
     if (!QUIET_KINDS.test(kind) || go !== undefined) {
       this.journal.add({ sol: this.state?.sol, kind, text, go, fx });
-      if (this.sheet === 'log') this.journal.unreadCount = 0;
-      hud.drawUnread(this.journal.unreadCount);
+      if (this.sheet === 'log') this.journal.unreadCount = this.journal.newsCount = 0;
+      hud.drawUnread(this.journal.newsCount);
     }
-    if (!isQuiet) hud.showNews({ kind, text, go, fx });
+    if (!isQuiet) hud.showNews({ kind, text, go, fx, isReport });
   }
 
   /** What a neighbour said to the last thing you did, shown in the window where you did it. */
@@ -218,8 +230,18 @@ export class UI {
     this.showPlace(id);
   }
 
+  /** A tap on the ground of the map counts for the place that stands there. */
+  tapMap(id) {
+    if (id === 'base') this.close();
+    else if (id) this.tapPin(this.pins.shownFor(id));
+  }
+
   /** Opens the card of a place. With no id it shows the list, or the bare map. */
   showPlace(id) {
+    if (id === this.state.city.id) {
+      this.open('city');
+      return;
+    }
     if (this.sheet !== 'map') {
       this.open('map', id);
       return;
@@ -257,8 +279,16 @@ export class UI {
   }
 
   // ---------------------------------------------------------------- screens ---
+  /** A city has a window of its own, not the card other places have. */
+  #isCity = (id) => Boolean(id) && id === this.state?.city.id;
+
   /** Whatever opens over the map leaves it there, and closing goes back to it. */
   open(name, arg, part) {
+    if (name === 'map' && this.#isCity(arg)) {
+      this.open('map');
+      name = 'city';
+      arg = undefined;
+    }
     this.under = this.#screenToReturnTo(name);
     this.mapList = name === 'map' && !arg ? part || '' : '';
     this.sheet = name;
@@ -303,7 +333,9 @@ export class UI {
 
   /** The cross: puts away the card or window in front. On the map only "Back" leaves the map. */
   back() {
-    if (this.under) {
+    // whoever went to see a place of theirs wants to see it
+    if (this.sheet === 'visit') this.close();
+    else if (this.under) {
       const { id, mapList, part } = this.under;
       this.open('map', id, id ? part : mapList);
       if (id) this.mapList = mapList;
@@ -350,8 +382,10 @@ export class UI {
   }
 
   #nearbyRow() {
-    if (this.sheet !== 'map' || !this.nearby.includes(this.arg)) return '';
-    return nearbyView(nearbyPlaces(this.state, this.nearby, this.arg));
+    const isCity = this.sheet === 'city' && Boolean(this.under) && !this.part;
+    const id = isCity ? this.state.city.id : this.arg;
+    if (!(isCity || this.sheet === 'map') || !this.nearby.includes(id)) return '';
+    return nearbyView(nearbyPlaces(this.state, this.nearby, id));
   }
 
   #context() {

@@ -7,10 +7,8 @@ export const OUTPOST_TEXT = {
   Waystation: 'A safe place to spend the night',
   'Cave Colony': 'Safe from flares and raiders. Its rock makes armour and walls tougher',
   'Second Colony': 'Homes for more people',
-  'Captured Base': 'Bunks, materials and fuel, once theirs',
+  Won: 'It is part of your colony. Every building works for you',
 };
-
-export const OUTPOST_ICONS = { 'Ice Mine': 'Water', 'Ore Mine': 'Materials', 'Fuel Depot': 'Fuel' };
 
 /** Why anybody would go there. */
 export const PLACE_TEXT = {
@@ -65,6 +63,7 @@ export const PLACE_NAMES = {
   Rival: 'Rival base',
   Raiders: 'Raiders',
   Gang: 'Outlaws',
+  City: 'City',
   Team: 'Your people',
   TeamFly: 'Your people',
   TeamDrone: 'Your drone',
@@ -77,5 +76,5 @@ export const MAP_FILTERS = [
   ['Materials', 'Ore', 'Materials', 'Ore', 'RareMetals', 'Wreck', 'LavaTube'],
   ['Free', 'Supplies', 'star', 'SupplyDrop', 'Cache', 'Box'],
   ['Unknown', 'Unknown', 'eye', 'Unknown', 'Anomaly', 'Signal', 'HighGround', 'Settlement'],
-  ['Bases', 'Colonies', 'home', 'Spot', 'Rival', 'Raiders', 'Gang'],
+  ['Bases', 'Colonies', 'home', 'Spot', 'Rival', 'Raiders', 'Gang', 'City'],
 ];

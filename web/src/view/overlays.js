@@ -2,7 +2,7 @@
 import { SKILLS } from '../content/people.js';
 import { PLACE_PICTURES } from '../content/places.js';
 import { listOf, siteName } from '../viewmodel/format.js';
-import { turningItem } from './turntable.js';
+import { itemPicture, turningItem } from './turntable.js';
 import { $, amounts, each, esc, icon, primary, secondary, when } from './html.js';
 
 const closeUp = (item) => `<div class="close-up rarity${item.rarity}">${turningItem(item)}</div>`;
@@ -21,22 +21,24 @@ export function clearOverlay() {
   $('#over')?.replaceChildren();
 }
 
-const skillOf = (level, index) =>
-  when(level, `<span>${icon(SKILLS[index][1])}${SKILLS[index][0]} <b>${level}</b></span>`);
+const skillOf = (level, index) => when(level, `<span>${SKILLS[index][0]} <b>${level}</b></span>`);
 
 /** Somebody new: tapping the row opens everything about them. */
 const newcomerRow = ({ id, name, from, levels }) =>
   `<button data-do="see|member|${id}"><b>${esc(name)}</b>${when(from, `<small>From ${esc(from || '')}</small>`)}<div>${levels.map(skillOf).join('') || '<span>No training yet</span>'}</div>${icon('right')}</button>`;
 
+const haulCard = (item) =>
+  `<div class="rarity${item.rarity}">${itemPicture(item)}<b>${esc(item.name)}</b></div>`;
+
 /** Something the player must not miss. `action` and `dismiss` are { label, go }. */
-export function showAlert(title, lines, { action, dismiss, item, people = [] } = {}) {
+export function showAlert(title, lines, { action, dismiss, item, items = [], people = [] } = {}) {
   const leave = { label: 'Carry on', go: CARRY_ON, ...dismiss };
   const buttons = action
     ? primary(esc(action.label), action.go) + secondary(esc(leave.label), leave.go)
     : primary(esc(leave.label), leave.go);
   show(
     panel(
-      `${item ? closeUp(item) : ''}<h2>${esc(title)}</h2>${each(lines.filter(Boolean), paragraph)}${when(people.length, `<div class="newcomers">${each(people, newcomerRow)}</div>`)}${buttons}`,
+      `${item ? closeUp(item) : ''}<h2>${esc(title)}</h2>${each(lines.filter(Boolean), paragraph)}${when(items.length, `<div class="shelf haul">${each(items, haulCard)}</div>`)}${when(people.length, `<div class="newcomers">${each(people, newcomerRow)}</div>`)}${buttons}`,
     ),
   );
 }

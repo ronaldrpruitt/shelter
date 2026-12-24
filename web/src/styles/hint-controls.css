@@ -75,12 +75,6 @@
 .events .worse > * {
   border-color: #f0502f;
 }
-.events .better > * > svg:first-child {
-  color: #a9d673;
-}
-.events .worse > * > svg:first-child {
-  color: #ff8a6b;
-}
 .events .fresh span {
   font-weight: 600;
 }
@@ -101,11 +95,6 @@
 #log .worse {
   border-color: #f0502f;
 }
-#log svg {
-  width: 19px;
-  height: 19px;
-  flex: none;
-}
 .mapping .toasts {
   visibility: visible;
   top: calc(var(--t) + 112px);
@@ -118,22 +107,30 @@
 .listing .toasts {
   top: calc(var(--t) + 62px);
 }
-@media (max-width: 350px) {
+/* on a phone the change goes under the amount: side by side, big numbers run into the next column */
+@media (max-width: 600px) {
   .stores {
-    gap: 3px;
-  }
-  .stores b {
-    font-size: 15px;
-  }
-  .stores svg {
-    width: 16px;
-    height: 16px;
-  }
-  .stores small {
-    font-size: 12px;
+    gap: 10px;
   }
   .stores button {
-    column-gap: 2px;
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+  .stores span {
+    font-size: 12px;
+  }
+  .stores b {
+    font-size: 16px;
+    line-height: 1.1;
+  }
+  .stores small {
+    margin-bottom: 3px;
+    line-height: 1.1;
+  }
+}
+@media (max-width: 370px) {
+  .stores {
+    gap: 7px;
   }
 }
 #sheet .tabs button,

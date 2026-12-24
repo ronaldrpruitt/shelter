@@ -37,6 +37,7 @@ namespace Shelter.Logic.Colony
         {
             foreach (ResourceKind kind in ResourcePool.AllKinds) Resources.Add(kind, Resources.CapOf(kind));
             VehicleReadySol = Math.Min(VehicleReadySol, Sol);
+            RoverReadySol = Math.Min(RoverReadySol, Sol);
             _drones.RemoveAll(d => d.TargetId == DroneFlight.Charging || d.TargetId == DroneFlight.Rebuilding);
             foreach (CrewMember member in LivingCrew)
             {
@@ -78,6 +79,9 @@ namespace Shelter.Logic.Colony
                 "quiet" => CheatQuiet(),
                 "landing" => CheatLanding(),
                 "bandits" => CheatBandits(),
+                "found" => CheatFound(),
+                "guns" => CheatGuns(),
+                "city" => CheatCity(),
                 _ => foe == null ? null : CheatWith(foe, what),
             };
         }
@@ -95,7 +99,6 @@ namespace Shelter.Logic.Colony
                 "ally" => CheatAlly(foe),
                 "plea" => CheatPlea(foe),
                 "bids" => CheatBids(foe),
-                "call" => CheatCall(foe),
                 "robbed" => CheatRobbery(foe),
                 "siege" => CheatSiege(foe),
                 _ => null,

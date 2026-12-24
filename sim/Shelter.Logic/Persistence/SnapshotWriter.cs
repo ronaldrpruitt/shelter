@@ -52,7 +52,8 @@ namespace Shelter.Logic.Persistence
             snap.FoodShortfalls = colony.ConsecutiveFoodShortfalls;
             snap.Testing = colony.Testing;
             snap.VehicleReadySol = colony.VehicleReadySol;
-            snap.DronesArmed = colony.DronesArmed;
+            snap.RoverReadySol = colony.RoverReadySol;
+            snap.DronesArmed = colony.PaidForDroneArms;
             snap.Scrap = colony.Scrap;
             snap.Dust = colony.Dust;
             snap.LastDeathSol = colony.LastDeathSol;
@@ -70,6 +71,7 @@ namespace Shelter.Logic.Persistence
             snap.RobotParts = colony.RobotParts;
             snap.Luxuries = colony.Luxuries.ToList();
             snap.EverOwned = colony.EverOwned.ToList();
+            snap.HiddenGoods = colony.HiddenGoods.ToList();
             snap.Awards = colony.Awards;
             snap.Approval = colony.Approval;
             snap.NextTreatSol = colony.NextTreatSol;
@@ -111,7 +113,13 @@ namespace Shelter.Logic.Persistence
             snap.NextJoinSol = colony.NextJoinSol;
             snap.Prisoners.AddRange(colony.Prisoners);
             snap.NextGangSol = colony.NextGangSol;
+            snap.NextEnemySol = colony.NextEnemySol;
             snap.Gangs.AddRange(colony.AllGangs);
+            snap.City = colony.City;
+            snap.Credits = colony.Credits;
+            snap.Clunkers.AddRange(colony.Clunkers);
+            snap.ClunkersEver = colony.ClunkersEver;
+            snap.HasHalfKit = colony.HasHalfKit;
             foreach (KeyValuePair<string, string> held in colony.Held)
             {
                 snap.HeldCrew.Add(held.Key);
@@ -160,6 +168,7 @@ namespace Shelter.Logic.Persistence
                 Talents = member.Talents.Select(talent => (int)talent).ToList(),
                 HasJetpack = member.HasJetpack,
                 From = member.From,
+                Gun = member.Gun,
                 Watching = member.Watching,
                 Weapon = member.Weapon,
                 Armour = member.Armour,
@@ -183,7 +192,7 @@ namespace Shelter.Logic.Persistence
                 Lost = away.Lost,
                 Recalled = away.Recalled,
                 Trouble = away.Trouble,
-                ByJet = away.ByJet,
+                Way = (int)away.Way,
             };
         }
 
@@ -195,6 +204,7 @@ namespace Shelter.Logic.Persistence
                 Name = rival.Name,
                 MeetSol = rival.MeetSol,
                 Lands = rival.Lands,
+                Grudge = rival.Grudge,
                 Distance = rival.Distance,
                 Angle = rival.Angle,
                 Alert = rival.Alert,
@@ -202,7 +212,6 @@ namespace Shelter.Logic.Persistence
                 Treaty = (int)rival.Treaty,
                 TreatyEndSol = rival.TreatyEndSol,
                 NextTradeSol = rival.NextTradeSol,
-                NextTalkSol = rival.NextTalkSol,
                 Deals = rival.Deals,
                 Trading = rival.Trading,
                 Trades = rival.Trades,
@@ -221,6 +230,7 @@ namespace Shelter.Logic.Persistence
                 DistressUntilSol = rival.DistressUntilSol,
                 AttackedBy = rival.AttackedBy,
                 BesiegersDown = rival.BesiegersDown,
+                ReadyUntilSol = rival.ReadyUntilSol,
                 Unreturned = rival.Unreturned,
                 ThanksSol = rival.ThanksSol,
                 Cellar = rival.Cellar.ToList(),
@@ -244,11 +254,16 @@ namespace Shelter.Logic.Persistence
                 NextUnionSol = rival.NextUnionSol,
                 PleaUntilSol = rival.PleaUntilSol,
                 DownNames = rival.Down.Keys.ToList(),
-                DownUntil = rival.Down.Values.ToList(),
+                DownWork = rival.Down.Values.ToList(),
                 ResearchLost = rival.ResearchLost,
                 Leader = rival.Leader,
                 Character = (int)rival.Character,
                 ListensUntilSol = rival.ListensUntilSol,
+                AskingPrice = rival.AskingPrice,
+                PriceUntilSol = rival.PriceUntilSol,
+                NextSaleSol = rival.NextSaleSol,
+                HasHaggled = rival.HasHaggled,
+                TalksAreAboutSale = rival.TalksAreAboutSale,
                 BidsUntilSol = rival.BidsUntilSol,
                 YourBid = rival.YourBid,
                 NeedKind = rival.NeedKind,
@@ -272,6 +287,7 @@ namespace Shelter.Logic.Persistence
                 ByHopper = mission.ByHopper,
                 IsAtCamp = mission.IsAtCamp,
                 Won = mission.Won,
+                Pursuit = mission.Pursuit,
                 Target = mission.Target,
                 CrewIds = mission.CrewIds.ToList(),
             };
@@ -334,6 +350,11 @@ namespace Shelter.Logic.Persistence
                 Raiders = outpost.Raiders,
                 RaidedBy = outpost.RaidedBy,
                 TheirWorker = outpost.TheirWorker,
+                Size = outpost.Size,
+                Locals = outpost.Locals,
+                Added = outpost.Added.ToList(),
+                Work = outpost.Work,
+                WorkDueSol = outpost.WorkDueSol,
                 Seen = outpost.Seen,
                 CrewIds = outpost.AssignedCrewIds.ToList(),
             };

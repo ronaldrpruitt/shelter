@@ -14,15 +14,19 @@ Plus and minus under each number is the change every sol. Tap a store to see why
 - **Quarry:** the first way to get materials, 5 a sol and 5 stone. It is at home, works by itself, and you can dig several.
 - **Ore mine and ice mine:** built where you found ore or ice. Each worker digs 6 materials a sol at an ore mine, or 6 water at an ice mine, and there is room for two. New mines get their first worker by themselves; you send the second.
 - **Workshop:** nothing is built or repaired when it is empty.
-- **Full stores:** build storage, or you lose what you bring home.
+- **Full stores:** build storage, or make one bigger: storage, warehouse, great warehouse. The Materials and Food screens have a button for both.
 
-Upgrade from the Build menu. Better buildings look better too: tent, dome, terraces; tunnel greenhouse, glass dome, forest.
+Upgrade from the Build menu. Better buildings look better too: landing pod, raised disc, two discs under a glass garden; glass vault, dome, stacked farm. They all share one look: cream armour plates, wide windows, thin blue lights.
 Several things can be built at once. **Rush it** costs extra materials and has it done in 2 sols.
 Half the builders finish whatever is nearest done, the rest share the other jobs.
 
 **People and output.** Every place filled is an equal share of what a building can do: 1 of 2 is half, 1 of 3 is a third, 1 of 4 is a quarter. A building's window shows what it makes with the people it has now. Repairs work the same way: one person needs 2 sols to fix something, two people need 1, and more people get more things fixed at once.
 
-**Move a building** for free: tap it, press Move, and drag it to a green spot. It keeps its people and its level. Only the stone wall stays where it is.
+**Who works where**, under the Buildings button, lists every building and mine with who is in it. Empty ones come first, outlined in red; tap one to send somebody. People with no job come first in the list. Anybody grayed out already works somewhere, and it says where.
+
+**Move a building** for free: tap it, press Move, and drag it to a green spot. It keeps its people and its level. Only the wall stays where it is.
+
+**The Buildings button** shows every colony, what stands there, and what is being built with how much is done.
 
 ## Luxuries
 

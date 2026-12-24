@@ -1,10 +1,12 @@
 // The models baked by art/blender/export_web.py and the materials that draw them.
 import * as THREE from 'three';
-import { addPebble, splitGate } from './models/derived.js';
+import { addBuildings } from './models/buildings.js';
+import { addPebble } from './models/derived.js';
 import { createMaterials } from './models/materials.js';
 import { MODEL_NAMES } from './models/names.js';
 import { parseModel } from './models/parse.js';
 import { models } from './models/registry.js';
+import { addRamparts } from './models/ramparts.js';
 import { addRobotStations } from './models/robotStations.js';
 import { shared } from './shared.js';
 
@@ -38,7 +40,8 @@ export async function loadModels(onStep) {
     ...Object.entries(TEXTURES).map(([uniform, file]) => loadTexture(loader, uniform, file).then(onStep)),
     ...MODEL_NAMES.map((name) => loadModel(name).then(onStep)),
   ]);
-  splitGate();
+  addBuildings();
+  addRamparts();
   addRobotStations();
 }
 

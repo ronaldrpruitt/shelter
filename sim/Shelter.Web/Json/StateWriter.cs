@@ -35,6 +35,7 @@ internal static class StateWriter
         MapWriter.Write(json, colony);
         ObjectiveWriter.Write(json, colony);
         HumanoidWriter.Write(json, colony);
+        CityWriter.Write(json, colony);
         json.WriteEndObject();
     }
 

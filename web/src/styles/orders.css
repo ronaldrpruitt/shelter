@@ -4,12 +4,15 @@
   right: var(--r);
   top: calc(var(--t) + 66px);
   display: grid;
-  gap: 8px;
+  gap: 6px;
+  justify-items: end;
 }
 .side button {
   position: relative;
-  width: 44px;
+  width: 70px;
   height: 44px;
+  font-size: 14px;
+  font-weight: 600;
   border-radius: 10px;
   background: var(--pane);
   display: grid;
@@ -109,7 +112,7 @@
   align-items: center;
   gap: 7px;
   min-height: 34px;
-  padding: 3px 12px 3px 8px;
+  padding: 3px 12px;
   border-radius: 9px;
   background: var(--pane);
   font-size: 15px;

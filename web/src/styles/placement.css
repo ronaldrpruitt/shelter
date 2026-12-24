@@ -8,6 +8,10 @@
   font-size: 18px;
   font-weight: 600;
 }
+.squad .put.plain {
+  background: #ffffff24;
+  color: inherit;
+}
 .squad .put:disabled {
   background: #55392c;
   color: #a48b7b;

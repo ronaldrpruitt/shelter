@@ -47,9 +47,6 @@ div.place {
 #flyhome.aim .needle {
   color: #7fd6ff;
 }
-#flyhome.aim > svg:first-child {
-  display: none;
-}
 @media (max-width: 340px) {
   .tabs.small button {
     padding: 0 3px;
@@ -83,11 +80,6 @@ button.press:not(:disabled) {
   font-weight: 600;
   animation: heard 0.35s;
 }
-.answer svg {
-  width: 22px;
-  height: 22px;
-  flex: none;
-}
 @keyframes heard {
   from {
     scale: 0.92;
@@ -95,6 +87,7 @@ button.press:not(:disabled) {
     background: #6f9c4c;
   }
 }
+#log .good,
 #log .deal {
   background: #2f4a26;
   color: #dff3c8;

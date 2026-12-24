@@ -14,9 +14,9 @@ import {
 } from './context.js';
 
 const LAB_BREAKTHROUGHS = [
-  ['Reactor', 'Build the fusion reactor', 'Power'],
-  ['HeatWell', 'Dig the heat well', 'Power'],
-  ['Shield', 'Switch on the shield', 'shield'],
+  ['Reactor', 'Build the fusion reactor'],
+  ['HeatWell', 'Dig the heat well'],
+  ['Shield', 'Switch on the shield'],
 ];
 /** Early: nothing else at home makes materials. */
 const FIRST_QUARRY_SOL = 4;
@@ -31,12 +31,10 @@ const isSavingMaterials = ({ basic }) => /materials/i.test(basic.text);
 export function buildAnotherRobot({ state }) {
   const { why, parts } = state.humanoids;
   if (!parts || state.projects.length) return null;
-  if (!why)
-    return { icon: 'robot', text: BUILD_ROBOT_LABEL, sub: 'You have the parts', do: 'open|crew|everybody' };
+  if (!why) return { text: BUILD_ROBOT_LABEL, sub: 'You have the parts', do: 'open|crew|everybody' };
   const bay = state.modules.find((m) => m.kind === 'RobotBay' && m.next);
   if (!/charger/.test(why) || !bay || amountOf(state, 'Materials') < bay.nextCost) return null;
   return {
-    icon: 'robot',
     text: 'Make room for more robots',
     sub: 'Every charger is taken',
     do: 'open|build|up:RobotBay',
@@ -47,7 +45,6 @@ export function buildBunks({ state, materials }) {
   if (!needsBeds(state) || isBeingBuilt(state, 'Habitat')) return null;
   if (materials < blueprint(state, 'Habitat').cost) return null;
   return {
-    icon: 'bed',
     text: 'Build more bunks',
     sub: `${state.waiting} ${state.waiting > 1 ? 'people want' : 'person wants'} to join`,
     do: 'open|build|Habitat1',
@@ -56,7 +53,7 @@ export function buildBunks({ state, materials }) {
 
 export const staffWorkshop = ({ state }) =>
   nobodyBuilds(state)
-    ? { icon: 'crew', text: 'Nobody is building', sub: 'Put someone in the workshop', do: 'staff|3' }
+    ? { text: 'Nobody is building', sub: 'Put someone in the workshop', do: 'staff|3' }
     : null;
 
 /** The ground nearby runs out one day, so dig for more. */
@@ -69,7 +66,6 @@ export function buildOreMine(context) {
   const site = state.map.find((m) => m.outposts.includes('Ore Mine'));
   if (!plan || !site || materials < plan.cost) return null;
   return {
-    icon: 'Materials',
     text: 'Build an ore mine',
     sub: 'Materials every sol',
     do: `open|map|${site.id}`,
@@ -82,7 +78,6 @@ export function digQuarry({ state, basic, materials }) {
   const isTimely = basic.wait && state.canBuild && state.sol > FIRST_QUARRY_SOL && count < wanted;
   if (!isTimely || isBeingBuilt(state, 'Quarry') || materials < blueprint(state, 'Quarry').cost) return null;
   return {
-    icon: 'Materials',
     text: count ? 'Dig another quarry' : 'Dig a quarry',
     sub: 'Materials every sol, at home',
     do: 'open|build|Quarry1',
@@ -95,10 +90,35 @@ export function upgradeWorkshop({ state, basic, materials, isBeforeContact, next
   if (!isTimely || !workshop || !state.canBuild) return null;
   if (materials < workshop.nextCost || isBeingWorkedOn(state, workshop.id)) return null;
   return {
-    icon: 'build',
     text: `Upgrade: ${workshop.next}`,
     sub: 'It makes materials',
     do: 'open|build|up:Workshop',
+  };
+}
+
+/** The late game: somewhere to spend what is left over. */
+export function foundCity({ state, materials, isMuted }) {
+  const { founded, whyNot, shares } = state.city;
+  if (founded || whyNot || isMuted('city')) return null;
+  if (materials < shares[0].materials + 40 || !hasStone(state, shares[0].stone)) return null;
+  return {
+    text: 'Found a city',
+    sub: 'Together with your trading partners',
+    opt: 'city',
+    do: 'open|city',
+  };
+}
+
+export function buildInCity({ state, materials, isMuted }) {
+  const { open, work, offers = [], name, places } = state.city;
+  const [next] = offers;
+  if (!open || work || !next || places.length > 1 || isMuted('city') || materials < next.cost + 40)
+    return null;
+  return {
+    text: `${name} needs a ${next.name.toLowerCase()}`,
+    sub: 'Your partners pay their part',
+    opt: 'city',
+    do: 'open|city',
   };
 }
 
@@ -109,8 +129,8 @@ export function visitStrangers({ state }) {
   if (!place || !canSetOut(state, place)) return null;
   const go = `open|map|${place.id}`;
   return place.kind === 'Box'
-    ? { icon: 'Materials', text: 'Open the strange box', sub: 'Nobody knows who left it', do: go }
-    : { icon: 'crew', text: 'Visit the small colony', sub: 'Somebody may be alive', do: go };
+    ? { text: 'Open the strange box', sub: 'Nobody knows who left it', do: go }
+    : { text: 'Visit the small colony', sub: 'Somebody may be alive', do: go };
 }
 
 export function buildSecondHome({ state, basic, materials }) {
@@ -120,7 +140,7 @@ export function buildSecondHome({ state, basic, materials }) {
     const plan = outpostPlan(state, name);
     const site = state.map.find((m) => m.reachable && m.outposts.includes(name));
     if (site && materials >= plan.cost + 10)
-      return { icon: 'bed', text, sub: `${plan.bunks} more bunks`, do: `open|map|${site.id}` };
+      return { text, sub: `${plan.bunks} more bunks`, do: `open|map|${site.id}` };
   }
   return null;
 }
@@ -129,7 +149,7 @@ export function buildSecondHome({ state, basic, materials }) {
 export function flyDrone({ state, power, isCalm, isMuted }) {
   const isTimely = state.sol - state.flown > 25 && state.drones.ready && !isMuted('drone');
   if (!isTimely || !isCalm || power < state.drones.power + 5) return null;
-  return { icon: 'drone', text: 'Fly the drone', sub: 'See what is out there', opt: 'drone', do: 'pilot' };
+  return { text: 'Fly the drone', sub: 'See what is out there', opt: 'drone', do: 'pilot' };
 }
 
 const canExpand = ({ state, isBeforeContact }) => state.canBuild && !isBeforeContact;
@@ -139,7 +159,6 @@ export function buildDronePad(context) {
   if (!canExpand(context) || state.drones.pads || isBeingBuilt(state, 'DronePad')) return null;
   if (materials < blueprint(state, 'DronePad').cost + 10) return null;
   return {
-    icon: 'drone',
     text: 'Build a drone pad',
     sub: 'Then fly it yourself',
     do: 'open|build|DronePad1',
@@ -153,7 +172,6 @@ export function buildLab(context) {
   if (!canExpand(context) || isMuted('lab') || !finds.length || lab) return null;
   if (isBeingBuilt(state, 'Laboratory') || materials < blueprint(state, 'Laboratory').cost) return null;
   return {
-    icon: 'flask',
     text: 'Build a lab',
     sub: `To study ${things[finds[0]]}`,
     opt: 'lab',
@@ -169,8 +187,8 @@ export function buildBreakthrough({ state, materials, isMuted }) {
   };
   const found = LAB_BREAKTHROUGHS.find(isAvailable);
   if (!found) return null;
-  const [kind, text, icon] = found;
-  return { icon, text, sub: 'Your lab made this possible', opt: 'new', do: `open|build|${kind}1` };
+  const [kind, text] = found;
+  return { text, sub: 'Your lab made this possible', opt: 'new', do: `open|build|${kind}1` };
 }
 
 /** Quiet and well stocked: make something better. */
@@ -192,7 +210,6 @@ export function upgradeAnything(context) {
     .sort((a, b) => a.tier - b.tier || a.nextCost - b.nextCost)[0];
   if (!cheapest) return null;
   return {
-    icon: 'build',
     text: `Upgrade: ${cheapest.next}`,
     sub: 'You have the materials',
     do: `open|build|up:${cheapest.kind}`,

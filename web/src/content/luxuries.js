@@ -3,16 +3,6 @@
 /** Not a mission, but it opens in the same place. */
 export const LUXURIES = -3;
 
-export const KIND_ICONS = {
-  Wine: 'wine',
-  Brandy: 'spirits',
-  Whisky: 'spirits',
-  Spirits: 'spirits',
-  Tobacco: 'tobacco',
-  Treats: 'heart',
-  Keepsakes: 'star',
-};
-
 export const RARITY_NAMES = ['', 'Fine', 'Rare', 'One of the last'];
 
 /** By id: [shape, colour of what is in it or of the box, story]. */
@@ -130,4 +120,36 @@ export const LUXURY_LOOKS = {
   basemodel: ['dome', '#d9b26a', 'Every dome is in the right place. Somebody counted.'],
   goldrifle: ['rifle', '#e0a93a', 'It fires. It would be a shame, though.'],
   goldrobot: ['robot', '#e8b23e', 'Your robot, in gold. It bows when somebody comes in.'],
+  goldring: ['ring', '#e2a93b', "Somebody's promise. It has a date inside, and no name."],
+  goldchain: ['chain', '#e2a93b', 'Outlaws like to wear what they earn.'],
+  cufflinks: ['coins', '#e6b24a', 'Struck from the first gold found in Martian rock.'],
+  goldwatch: ['watch', '#dba23a', 'It runs on Mars time: 39 minutes slower every day.'],
+  emeraldring: ['ring', '#1f9a5a', 'Green like nothing else on this planet.'],
+  rubypendant: ['pendant', '#c01a2a', 'It went missing on the second ship. So did the captain.'],
+  goldbars: ['bars', '#e6ac34', 'Five bars. The numbers have been filed off.'],
+  goldcrown: ['crown', '#ecc060', 'Made for the queen of a colony that never had one.'],
+  mintteagold: ['tin', '#3f6b3a', 'Poured from as high as your arm can reach.'],
+  yirgacheffe: ['tin', '#6b3a1e', 'Picked where coffee comes from. Jasmine and lemon.'],
+  boukha: ['flute', '#eef0e4', 'A whole basket of figs in a glass.'],
+  constantia: ['half', '#c98a2e', 'Napoleon had it sent to his island.'],
+  pinotage: ['burgundy', '#4a0c1c', 'Smoke, plums and a hot afternoon.'],
+  capebrandy: ['squat', '#8e4412', 'Dried peach, and a view of the sea.'],
+  retsina: ['slim', '#d9cf8a', 'Tastes of pine trees. You get used to it, then you miss it.'],
+  santorini: ['burgundy', '#d6c878', 'The vines grow in baskets, hiding from the wind.'],
+  commandaria: ['port', '#5e2410', 'Knights drank it at weddings, 800 years ago.'],
+  ouzo: ['flute', '#eef3f5', 'Add ice and watch it turn to cloud.'],
+  mastiha: ['round', '#eef1ea', 'From trees that cry resin on one island only.'],
+  metaxa: ['decanter', '#86400f', 'Rose petals and old oak.'],
+  darjeeling: ['chest', '#a8772a', 'Picked in the first two weeks of spring.'],
+  kesar: ['tin', '#d98a1c', 'Gone in a day. Two days, if you hide them.'],
+  amrut: ['square', '#a8541a', 'The heat ages it three times as fast.'],
+  oldmonk: ['squat', '#4a1c0c', 'Everybody has a story that starts with it.'],
+  feni: ['round', '#eff0e2', 'You smell it one room away.'],
+  sandal: ['tin', '#7a2f24', 'Sweet, slow, and strictly outdoors.'],
+  kona: ['tin', '#54301c', 'Grown on lava. They feel at home here.'],
+  manuka: ['jar', '#a8691c', 'Heals a cut and ruins a diet.'],
+  shiraz: ['bordeaux', '#2c0614', 'Vines older than flying.'],
+  sauvignon: ['burgundy', '#d3cf8c', 'Like biting into a green garden.'],
+  tasmalt: ['decanter', '#92481a', 'From the cleanest air left on Earth.'],
+  overproof: ['round', '#6e2f12', 'Gunpowder still burns when soaked in it.'],
 };

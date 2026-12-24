@@ -3,7 +3,7 @@
   position: absolute;
   top: calc(var(--t) + 64px);
   left: var(--l);
-  max-width: calc(100% - var(--l) - var(--r) - 54px);
+  max-width: calc(100% - var(--l) - var(--r) - 80px);
   display: grid;
   gap: 6px;
   justify-items: start;
@@ -18,7 +18,7 @@
   align-items: center;
   gap: 10px;
   min-height: 52px;
-  padding: 6px 12px 6px 6px;
+  padding: 6px 12px 6px 14px;
   border-radius: 14px;
   background: var(--hot);
   color: var(--hotink);
@@ -35,15 +35,6 @@
 .step small {
   color: #5a2204;
 }
-.step > i {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: #250d0222;
-  display: grid;
-  place-items: center;
-  flex: none;
-}
 .step:active {
   background: #ff9250;
 }
@@ -54,33 +45,12 @@
 .step.later small {
   color: var(--soft);
 }
-.step.later > i {
-  background: #ffffff14;
-}
 .step.bad {
   background: #c9311c;
   color: #fff;
 }
 .step.bad small {
   color: #ffd9cf;
-}
-.dots {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 10px;
-}
-.dots i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #0006;
-  border: 1.5px solid #fff9;
-}
-.dots .met {
-  background: var(--food);
-  border-color: var(--food);
 }
 .storm {
   background: #7a4a14f2;

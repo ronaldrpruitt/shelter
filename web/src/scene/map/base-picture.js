@@ -1,10 +1,9 @@
 // Their base as a scout photographed it from the hills.
 import * as THREE from 'three';
-import { TARGETS } from '../../content/targets.js';
 import { FULL_TURN } from '../maths.js';
 import { instanced, spawn, standing } from '../models/spawn.js';
 import { rng } from '../noise.js';
-import { PLOT } from '../outpost/plans.js';
+import { basePlan, PLOT } from '../outpost/plans.js';
 import { shared } from '../shared.js';
 import { photograph } from './picture.js';
 
@@ -78,12 +77,15 @@ function buildBase(buildings) {
     ),
     at = {};
   group.add(ground);
-  for (const { name, x, y } of buildings) {
-    const model = spawn(TARGETS[name].model);
-    model.position.set(x * PLOT, 0, y * PLOT);
-    model.rotation.y = (x * 7 + y * 3) % 6;
-    group.add(model, shadeUnder(x * PLOT, y * PLOT));
-    at[name] = model.position;
+  for (const [name, x, z, turn] of basePlan(buildings)) {
+    const model = spawn(name);
+    model.position.set(x, 0, z);
+    model.rotation.y = turn;
+    group.add(model);
+  }
+  for (const { name, x, y } of buildings.filter((building) => building.name !== 'Wall')) {
+    at[name] = new THREE.Vector3(x * PLOT, 0, y * PLOT);
+    group.add(shadeUnder(x * PLOT, y * PLOT));
   }
   addRocks(group, Object.values(at), buildings.length * 97 + 5);
   return { group, at };
@@ -96,7 +98,8 @@ export function basePicture(world, id, buildings) {
   const { group, at } = buildBase(buildings),
     spots = {};
   const frame = (camera) => {
-    camera.position.set(0, 100, 82);
+    if (buildings.some((building) => building.name === 'Wall')) camera.position.set(0, 132, 108);
+    else camera.position.set(0, 100, 82);
     camera.lookAt(0, 0, 3);
     camera.updateMatrixWorld();
     for (const [building, position] of Object.entries(at)) spots[building] = labelAt(position, camera);

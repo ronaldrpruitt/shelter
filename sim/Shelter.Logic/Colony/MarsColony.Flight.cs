@@ -58,7 +58,7 @@ namespace Shelter.Logic.Colony
             foreach (Rival rival in _rivals)
             {
                 LookAtRival(rival, flight, dt, seen);
-                DodgeBesiegers(rival, flight, dt);
+                DodgeShots(rival, flight, dt);
             }
             CheckForCrash(flight);
             return seen;

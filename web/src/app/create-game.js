@@ -1,17 +1,22 @@
 // Puts the game together: the world, the interface, and the commands that connect them.
 import { saves } from '../data/saves.js';
 import { sim } from '../data/sim.js';
-import { basePicture, picture, portrait } from '../scene/map.js';
+import { clunkerPicture } from '../scene/city/clunkers.js';
+import { basePicture, picture } from '../scene/map.js';
 import { World } from '../scene/world.js';
 import { UI } from '../view/ui.js';
 import { buildingCommands } from './commands/building.js';
+import { cityCommands } from './commands/city.js';
 import { flyingCommands } from './commands/flying.js';
-import { leaderCommands } from './commands/leaders.js';
+import { gunCommands } from './commands/guns.js';
 import { menuCommands } from './commands/menu.js';
 import { banditCommands } from './commands/bandits.js';
-import { missionCommands, neighbourCommands } from './commands/neighbours.js';
+import { missionCommands } from './commands/missions.js';
+import { neighbourCommands } from './commands/neighbours.js';
+import { unionCommands } from './commands/union.js';
 import { peopleCommands } from './commands/people.js';
 import { raidCommands } from './commands/raids.js';
+import { readyMadeCommands } from './commands/ready-made.js';
 import { selectionCommands } from './commands/selection.js';
 import { settingsCommands } from './commands/settings.js';
 import { shootoutCommands } from './commands/shootout.js';
@@ -29,14 +34,17 @@ const COMMAND_GROUPS = [
   selectionCommands,
   buildingCommands,
   neighbourCommands,
-  leaderCommands,
+  unionCommands,
   missionCommands,
   banditCommands,
   shootoutCommands,
+  gunCommands,
   travelCommands,
   flyingCommands,
+  cityCommands,
   raidCommands,
   settingsCommands,
+  readyMadeCommands,
   solCommands,
 ];
 const TITLE_SITE = 'utopia';
@@ -63,9 +71,10 @@ export function createGame(canvas, root) {
       forecast: sim.forecast,
       huntOdds: sim.huntOdds,
       teamWorth: sim.teamWorth,
+      planTrip: sim.planTrip,
       pictureOf: (name) => picture(world, name),
       basePictureOf: (id, buildings) => basePicture(world, id, buildings),
-      portraitOf: (colony) => portrait(world, colony),
+      clunkerPicture: (clunker) => clunkerPicture(world, clunker),
       shareExplored: () => world.map.known,
     },
     events: {
@@ -76,8 +85,9 @@ export function createGame(canvas, root) {
   });
   for (const group of COMMAND_GROUPS) Object.assign(commands, group(game, commands));
   world.onTap = (buildingId, person, x, y) => handleTap(game, commands, { buildingId, person, x, y });
+  world.onMapTap = (x, y) => game.ui.tapMap(world.map.nearest(x, y));
   world.onAim = (x, z) => game.placement.moveTo(x, z);
   showTitleScene(world);
-  game.ui.showTitle(saves.read(), sim.sites());
+  game.ui.showTitle(saves.read(), sim.sites(), saves.isReadyMade);
   return { game, commands };
 }

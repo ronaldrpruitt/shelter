@@ -44,16 +44,16 @@ export const BUILDING_TEXT = {
   ],
   DronePad: [
     'A drone you can fly yourself.',
-    'Find new places, check on far bases, and mark ground for a second one.',
+    'Find new places and check on far bases. Once anybody has a weapon, it carries a gun and four missiles.',
   ],
 };
 
 /** What a better one does that the numbers do not say. Keyed by kind and tier. */
 export const UPGRADE_TEXT = {
-  Habitat2: 'A real home instead of a tent.',
-  Habitat3: 'Three floors of flats with gardens on the terraces.',
+  Habitat2: 'A real home instead of a landing pod.',
+  Habitat3: 'Two floors of flats, with a garden under glass on top.',
   Greenhouse2: 'A glass dome with trees.',
-  Greenhouse3: 'A living forest under glass. Bees help the crops, and four people can live inside.',
+  Greenhouse3: 'Crops stacked up in rings under glass. Bees help the crops, and four people can live inside.',
   LifeSupport2: 'Loses half as much water.',
   Workshop2: 'Builds almost twice as fast, and makes materials out of Mars rock.',
   Laboratory2: 'Studies finds half as fast again.',
@@ -62,6 +62,7 @@ export const UPGRADE_TEXT = {
   Infirmary2: 'Wounds heal much faster.',
   RadiationShelter2: 'Three quarters less radiation, and tougher fighters.',
   StorageDepot2: 'Holds more than twice as much.',
+  StorageDepot3: 'Holds five times as much as the first one.',
   VehicleBay2: 'Your vehicle is ready sooner after each trip.',
   Generator2: 'More power, and batteries for the night.',
   CommsArray2: 'Hears further out.',
@@ -70,7 +71,7 @@ export const UPGRADE_TEXT = {
   Barricade2: 'Room for two guards.',
   Watchtower2: 'Radar sees raids 12 sols early and covers much more ground.',
   Quarry2: 'Almost twice the materials and twice the stone.',
-  Wall2: 'Fused rock, twice as thick. Cutting through takes twice as long.',
+  Wall2: 'Armour plates, twice as thick. Cutting through takes twice as long.',
   RobotBay2: 'Two storeys, chargers for ten, and repairs go faster.',
   Tunnels2: 'People live down there too: eight more bunks.',
   DronePad2: 'Longer flights, two drones, and they get shot down half as often.',
@@ -185,6 +186,7 @@ export const SHORT_NAMES = {
   Infirmary2: 'Hospital',
   RadiationShelter2: 'Deep bunker',
   StorageDepot2: 'Warehouse',
+  StorageDepot3: 'Great warehouse',
   VehicleBay2: 'Hangar',
   Barracks2: 'Garrison',
   Barricade2: 'Strong point',

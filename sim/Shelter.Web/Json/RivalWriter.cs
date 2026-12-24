@@ -31,23 +31,11 @@ internal static class RivalWriter
         json.WriteEndObject();
     }
 
-    public static void WriteReply(Utf8JsonWriter json, Reply reply)
-    {
-        json.WriteStartObject();
-        if (reply.Refusal != null) json.WriteString("why", Phrases.Sentence(reply.Refusal));
-        json.WriteString("reaction", reply.Reaction.ToString());
-        json.WriteNumber("materials", reply.Materials);
-        json.WriteEndObject();
-    }
-
-    private static void WriteLeader(Utf8JsonWriter json, MarsColony colony, Rival rival)
+    private static void WriteLeader(Utf8JsonWriter json, Rival rival)
     {
         json.WriteStartObject("leader");
         json.WriteNumber("number", rival.Leader);
         json.WriteString("character", rival.Character.ToString());
-        json.WriteString("subject", colony.SubjectWith(rival).ToString());
-        json.WriteString("why", Phrases.Sentence(colony.WhyNoAudience(rival)));
-        json.WriteBoolean("listens", colony.Sol < rival.ListensUntilSol);
         json.WriteEndObject();
     }
 
@@ -66,7 +54,7 @@ internal static class RivalWriter
         WriteOffers(json, colony, rival);
         WriteIntel(json, colony, rival);
         WriteMood(json, colony, rival);
-        WriteLeader(json, colony, rival);
+        WriteLeader(json, rival);
         WriteWar(json, colony, rival);
         json.WriteEndObject();
     }
@@ -75,6 +63,7 @@ internal static class RivalWriter
     {
         json.WriteNumber("relation", Math.Round(rival.Relation));
         json.WriteString("treaty", rival.Treaty.ToString());
+        json.WriteBoolean("grudge", rival.Grudge);
         if (rival.Treaty == Treaty.Peace) json.WriteNumber("peaceLeft", rival.TreatyEndSol - colony.Sol);
         if (rival.Treaty == Treaty.Allied) WriteAlliance(json, colony, rival);
     }
@@ -96,7 +85,7 @@ internal static class RivalWriter
     {
         json.WriteNumber("giftIn", Math.Max(0, rival.NextGiftSol - colony.Sol));
         json.WriteBoolean("bought", !rival.Stood && rival.Relation >= MarsColony.BoughtLimit - .5);
-        if (MarsColony.CanBeBought(rival)) json.WriteNumber("price", MarsColony.PriceOf(rival));
+        if (MarsColony.CanBeBought(rival)) WriteSale(json, colony, rival);
         if (MarsColony.IsUpForBids(rival)) WriteBidding(json, colony, rival);
         if (colony.WantsToJoin(rival)) json.WriteNumber("plea", rival.PleaUntilSol - colony.Sol);
         if (colony.IsAsking(rival))
@@ -110,6 +99,21 @@ internal static class RivalWriter
         LuxuryWriter.WriteCellar(json, colony, rival);
         json.WriteNumber("tradeIn", Math.Max(0, rival.NextTradeSol - colony.Sol));
         if (rival.DistressUntilSol > 0) WriteDistress(json, colony, rival);
+    }
+
+    /// <summary>Whether they would sell, and for how much once they have said so.</summary>
+    private static void WriteSale(Utf8JsonWriter json, MarsColony colony, Rival rival)
+    {
+        json.WriteStartObject("sale");
+        json.WriteString("why", Phrases.Sentence(colony.WhyNotAskToSell(rival)));
+        json.WriteNumber("odds", colony.OddsOfSelling(rival));
+        if (colony.HasPrice(rival))
+        {
+            json.WriteNumber("price", rival.AskingPrice);
+            json.WriteNumber("sols", rival.PriceUntilSol - colony.Sol);
+            json.WriteBoolean("last", rival.HasHaggled);
+        }
+        json.WriteEndObject();
     }
 
     private static void WriteDistress(Utf8JsonWriter json, MarsColony colony, Rival rival)
@@ -154,6 +158,7 @@ internal static class RivalWriter
         json.WriteNumber("talks", colony.TalksMood(rival));
         json.WriteString("noTalks", Phrases.Sentence(colony.WhyNoDiplomat(rival)));
         json.WriteString("diplomat", colony.Diplomat?.Name);
+        json.WriteString("diplomatId", colony.Diplomat?.Id);
         if (!colony.HasTerms(rival)) return;
         json.WriteStartObject("terms");
         json.WriteString("give", Phrases.NameOf(rival.Terms.Give));
@@ -212,7 +217,7 @@ internal static class RivalWriter
         json.WriteNumber("x", building.X);
         json.WriteNumber("y", building.Y);
         json.WriteNumber("watchers", building.Watchers);
-        if (colony.IsDown(rival, building.Name)) json.WriteNumber("down", rival.Down[building.Name] - colony.Sol);
+        if (colony.IsDown(rival, building.Name)) json.WriteNumber("down", colony.RepairedIn(rival, building.Name));
         json.WriteEndObject();
     }
 

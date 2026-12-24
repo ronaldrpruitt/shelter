@@ -119,9 +119,10 @@ namespace Shelter.Logic.Colony
             {
                 if (_rng.NextDouble() >= ChangeSidesOdds) continue;
                 Rival from = WhoIs(_prisoners[i]);
+                string where = (GangById(_prisoners[i]) != null ? "the " : "") + (from?.Name ?? "outside");
                 _prisoners.RemoveAt(i);
                 Welcome(1, from?.Name ?? "");
-                report.AddNews("join", "A prisoner from " + (from?.Name ?? "outside") + " wants to join you");
+                report.AddNews("join", "A prisoner from " + where + " wants to join you");
             }
         }
 

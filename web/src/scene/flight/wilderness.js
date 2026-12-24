@@ -3,23 +3,29 @@ import { crossHeights, lowestAround, SIX_ANGLES } from '../ground/footing.js';
 import { Astronaut } from '../crew.js';
 import { Firefight } from '../outpost/firefight.js';
 import { colonyPlan } from '../outpost/plans.js';
-import { LOOK, REACH, turnOf } from '../map/places.js';
+import { CITY, LOOK, REACH, turnOf } from '../map/places.js';
 import { FULL_TURN } from '../maths.js';
 import { models } from '../models/registry.js';
 import { instanced, spawn, standing } from '../models/spawn.js';
 import { rng } from '../noise.js';
+import { Settlement, collapse } from './settlement.js';
 
 const ROCK_SEED = 77,
   ROCK_LIMIT = 250; // metres from the base
 
+const modelSize = ({ model, kind }) => {
+  if (model) return CITY.size;
+  return kind === 'Rival' ? 1.8 : 1.4;
+};
+
 /** The model of a place, set down on the ground. Null when there is nothing to see there. */
 function placeModel(place, height) {
-  const look = LOOK[place.own && place.kind !== 'Rival' ? 'Own' : place.kind];
+  const look = place.model ? [place.model] : LOOK[place.own && place.kind !== 'Rival' ? 'Own' : place.kind];
   if (!look) return null;
   const [name] = look,
     x = place.x * REACH,
     z = -place.y * REACH,
-    size = place.kind === 'Rival' ? 1.8 : 1.4,
+    size = modelSize(place),
     model = spawn(name);
   model.scale.setScalar(size);
   model.position.set(x, lowestAround(height, x, z, models[name].scale * size * 0.5, SIX_ANGLES), z);
@@ -34,7 +40,7 @@ const PEOPLE_ABOUT = [
 ];
 
 /** Another colony as it really is: every building in its place, and people about. */
-function addColony(group, { x: east, y: north, base }, height) {
+function addColony(group, { x: east, y: north, base, ready }, height) {
   const x = east * REACH,
     z = -north * REACH;
   const pieces = [];
@@ -47,16 +53,22 @@ function addColony(group, { x: east, y: north, base }, height) {
     );
     model.rotation.y = turn;
     group.add(model);
-    if (base[i]) pieces.push({ building: base[i].name, model, x: x + dx, z: z + dz });
+    if (!base[i]) continue;
+    const piece = { building: base[i].name, model, x: x + dx, z: z + dz };
+    if (base[i].down) collapse(piece);
+    pieces.push(piece);
   }
-  for (const [dx, dz] of PEOPLE_ABOUT) {
+  const people = [];
+  // after an attack from the air they stay in cover
+  for (const [dx, dz] of ready ? [] : PEOPLE_ABOUT) {
     const figure = new Astronaut();
     figure.position.set(x + dx, height(x + dx, z + dz), z + dz);
     figure.rotation.y = dx * 2 + dz;
     figure.act('check', 0.1, 0);
     group.add(figure);
+    people.push({ figure, x: x + dx, y: figure.position.y, z: z + dz });
   }
-  return { x, y: height(x, z), z, pieces };
+  return { x, y: height(x, z), z, pieces, people };
 }
 
 /** The rocks near the base stop well short of where a drone can go, so it gets its own. */
@@ -90,11 +102,12 @@ function addPlace(group, place, height) {
 
 /**
  * Fills the group. Returns where each place is, by id, where the guns of unfriendly bases are,
- * and the fighting going on out there.
+ * the fighting going on out there, and the colonies that can be shot at.
  */
 export function buildWilderness(world, group, places, onKnown) {
   const { height } = world.ground,
     fights = [],
+    settlements = [],
     marks = new Map(),
     guns = [];
   for (const place of places) {
@@ -105,10 +118,11 @@ export function buildWilderness(world, group, places, onKnown) {
       const { pieces } = at;
       fights.push(new Firefight(world, group, { id: place.id, x, z, pieces, ...place.attack }));
     }
+    if (at.people && !place.own) settlements.push(new Settlement(group, at, place));
     if (place.known) onKnown(x, z);
     marks.set(place.id, [x, z]);
     if (place.kind === 'Rival' && !place.own) guns.push([x, y + 3, z]);
   }
   addRocks(group, height);
-  return { marks, guns, fights };
+  return { marks, guns, fights, settlements };
 }

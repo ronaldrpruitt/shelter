@@ -106,6 +106,96 @@ namespace Shelter.Logic.Tests
                     was.Key + " was shuffled between equivalent posts");
         }
 
+        private static int In(MarsColony c, string moduleId) { return c.ModuleById(moduleId).AssignedCrewIds.Count; }
+
+        [Test]
+        public void WithPlentyOfFood_EveryBuildingGetsOneBeforeAnyGetsTwo()
+        {
+            MarsColony c = Colony();
+            c.AddModule(new ModuleInstance("gh2", ModuleCatalog.GreenhouseT1));
+            c.AddModule(new ModuleInstance("radio", ModuleCatalog.CommsArrayT1));
+            foreach (string id in new[] { "c0", "c1" }) c.AssignCrewToModule(id, "gh", fromAutopilot: true);
+            foreach (string id in new[] { "c2", "c3" }) c.AssignCrewToModule(id, "gh2", fromAutopilot: true);
+            for (int i = 6; i < 8; i++) c.AddCrew(new CrewMember("c" + i, "Crew" + i, 3));
+            for (int i = 0; i < 6; i++) c.Tick();
+
+            Assert.That(c.Modules.Where(m => m.Definition.CrewSlots > 0 && m.AssignedCrewIds.Count == 0), Is.Empty);
+        }
+
+        [Test]
+        public void SomebodyPutOnRepairsCountsTowardsTheRepairCrew()
+        {
+            MarsColony c = Colony();
+            c.AddModule(new ModuleInstance("gh2", ModuleCatalog.GreenhouseT1));
+            c.AddModule(new ModuleInstance("radio", ModuleCatalog.CommsArrayT1));
+            c.AddCrew(new CrewMember("c6", "Crew6", 3));
+            c.CrewById("c6").SetStandingOrder(StandingOrder.Maintenance);
+            for (int i = 0; i < 4; i++) c.Tick();
+
+            Assert.That(c.Crew.Count(m => m.Assignment == AssignmentKind.Maintenance), Is.LessThanOrEqualTo(2),
+                "whoever the player picked, and nobody on top of what is needed");
+        }
+
+        [Test]
+        public void NoBuildingStandsEmptyWhileAnotherHasTwo()
+        {
+            MarsColony c = Colony();
+            c.AddModule(new ModuleInstance("biosphere", ModuleCatalog.GreenhouseT3));
+            c.Resources.Add(ResourceKind.Power, 1000);
+            c.Resources.Add(ResourceKind.Food, 300);
+            for (int i = 0; i < 6; i++)
+            {
+                c.Tick();
+                bool isAnyEmpty = c.Modules.Any(m => m.Definition.CrewSlots > 0 && m.AssignedCrewIds.Count == 0);
+                bool hasAnySpare = c.Modules.Any(m => m.AssignedCrewIds.Count > 1);
+                Assert.That(isAnyEmpty && hasAnySpare, Is.False, "sol " + c.Sol);
+            }
+        }
+
+        [Test]
+        public void ABuildingFinishedThisSolIsNotEmptyAtTheEndOfIt()
+        {
+            MarsColony c = Colony();
+            c.Resources.Add(ResourceKind.Power, 1000);
+            c.Resources.Add(ResourceKind.Food, 1000);
+            c.Tick();
+            c.AddCrew(new CrewMember("new", "Newcomer", 3));
+            c.Tick();
+            Assert.That(c.Crew.Any(m => m.Assignment == AssignmentKind.Idle), Is.False);
+        }
+
+        [Test]
+        public void SomebodyWithNothingToDoGoesToAnEmptyMine()
+        {
+            MarsColony c = Colony();
+            c.AddModule(new ModuleInstance("biosphere", ModuleCatalog.GreenhouseT3));
+            for (int i = 0; i < 2; i++) c.AddModule(new ModuleInstance("store" + i, ModuleCatalog.StorageDepotT1));
+            for (int i = 0; i < 4; i++) c.AddModule(new ModuleInstance("sun" + i, ModuleCatalog.GeneratorT1));
+            c.Resources.Add(ResourceKind.Power, 1000);
+            c.Resources.Add(ResourceKind.Food, 1000);
+            c.AddOutpost(new OutpostInstance("ice", OutpostCatalog.IceMine));
+            for (int i = 6; i < 12; i++) c.AddCrew(new CrewMember("c" + i, "Crew" + i, 3));
+            for (int i = 0; i < 3; i++) c.Tick();
+
+            Assert.That(c.Outposts[0].AssignedCrewIds, Is.Not.Empty);
+            Assert.That(c.CrewById(c.Outposts[0].AssignedCrewIds[0]).StandingOrder, Is.EqualTo(StandingOrder.OutpostDuty), "they stay with it");
+        }
+
+        [Test]
+        public void FillEveryPlace_MovesWhoeverWasPlacedByHand()
+        {
+            MarsColony c = Colony();
+            c.AssignCrewToModule("c0", "shop");
+            c.AssignCrewToModule("c1", "shop");
+            c.CrewById("c2").SetStandingOrder(StandingOrder.Guard);
+
+            Assert.That(c.FillEveryPlace(), Is.Null);
+            Assert.That(c.CrewById("c0").StandingOrder, Is.EqualTo(StandingOrder.Operations));
+            Assert.That(c.CrewById("c2").Assignment, Is.EqualTo(AssignmentKind.Security), "guards keep their job");
+            Assert.That(In(c, "gh"), Is.GreaterThan(0));
+            Assert.That(c.FillEveryPlace(), Is.Not.Null, "a second time there is nothing to do, and it says so");
+        }
+
         [Test]
         public void AnExplicitPostingIsNeverQuietlyUndone()
         {

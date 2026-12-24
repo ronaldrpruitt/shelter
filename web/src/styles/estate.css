@@ -1,0 +1,159 @@
+/* everything you own: what is being built, each colony, and who works where */
+.rising,
+.colony {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1px 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--pane2);
+  text-align: left;
+  line-height: 1.25;
+}
+.rising em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--hot);
+}
+.rising small,
+.colony small {
+  font-size: 14px;
+  color: var(--soft);
+}
+.rising small + small {
+  text-align: right;
+}
+.rising > i {
+  grid-column: 1 / -1;
+  height: 4px;
+  margin-top: 5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--hot) calc(var(--f) * 100%), #ffffff24 0);
+}
+.colony {
+  grid-template-columns: 1fr auto 17px;
+}
+.colony > b {
+  font-size: 17px;
+}
+.colony > small {
+  grid-column: 1;
+  grid-row: 2;
+}
+.colony > em {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--bad);
+}
+.colony > svg {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  width: 17px;
+  height: 17px;
+}
+.kinds {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+.kinds i {
+  font-style: normal;
+  font-size: 13.5px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: #ffffff14;
+}
+.autofill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 4px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--pane2);
+}
+.autofill p {
+  flex: 1;
+  margin: 0;
+  line-height: 1.25;
+}
+.autofill small {
+  display: block;
+  font-size: 14px;
+  color: var(--soft);
+}
+.autofill.short b {
+  color: var(--bad);
+}
+.autofill button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-weight: 700;
+  background: var(--hot);
+  color: var(--hotink);
+}
+
+.sign {
+  fill: currentColor;
+  fill-rule: evenodd;
+  stroke: none;
+}
+/* the season is behind a tap on a phone, or it runs into the sol */
+@media (max-width: 480px) {
+  .when small span {
+    display: none;
+  }
+}
+/* four buttons and the clock have to fit a small phone */
+.dock {
+  grid-template-columns: 1fr 1fr 1.25fr 1fr 2.3fr;
+  width: min(calc(100% - 12px), 600px);
+}
+.dock > button {
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .dock {
+    gap: 2px;
+  }
+  .dock > button {
+    font-size: 13.5px;
+  }
+}
+@media (max-width: 370px) {
+  .dock > button {
+    font-size: 12px;
+  }
+}
+
+/* a mine or a colony of yours: room for what can be built there */
+#sheet.visit {
+  max-height: 60%;
+}
+/* four colonies or more: names keep to one line, and the row scrolls */
+.tabs.cols:has(button:nth-child(4)) {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs.cols:has(button:nth-child(4)) button {
+  flex: 1 0 auto;
+  flex-wrap: nowrap;
+  padding: 0 13px;
+}
+
+/* windows hide what is behind them: notices and buttons used to shine through */
+#sheet {
+  background: #211410;
+}
+
+#sol {
+  white-space: nowrap;
+}

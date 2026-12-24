@@ -82,7 +82,7 @@ internal sealed class EventLog
     {
         if (report.ContactEstablished) Add("contact", "Earth is listening");
         if (report.SupplyDropLanded != null) Add("drop", report.SupplyDropLanded + " is down on the surface");
-        if (report.RivalClaimed != null) Add("fail", (report.ClaimedBy ?? "Someone else") + " claimed " + report.RivalClaimed);
+        if (report.RivalClaimed != null) Add("claim", (report.ClaimedBy ?? "Someone else") + " claimed " + report.RivalClaimed);
         if (report.DustDevilCleaned) Add("good", "A dust devil swept the panels clean");
     }
 

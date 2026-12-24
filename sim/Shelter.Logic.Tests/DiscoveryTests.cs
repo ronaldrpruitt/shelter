@@ -46,7 +46,7 @@ namespace Shelter.Logic.Tests
 
         [Test] public void TheLab_StudiesByItself_AndPeopleMakeItFaster()
         {
-            int Sols(bool lab, bool people) { MarsColony c = Colony(5, lab); c.RestoreScience(new[] { 0 }, null); if (people) foreach (string id in new[] { "c4", "c5" }) c.AssignCrewToModule(id, "lab"); for (int i = 1; i <= 40; i++) { Fill(c); if (c.Tick().News.Any(n => n.Kind == "science")) return i; } return 99; }
+            int Sols(bool lab, bool people) { MarsColony c = Colony(5, lab); c.RestoreScience(new[] { 0 }, null); c.AutopilotEnabled = false; if (people) foreach (string id in new[] { "c4", "c5" }) c.AssignCrewToModule(id, "lab"); for (int i = 1; i <= 40; i++) { Fill(c); if (c.Tick().News.Any(n => n.Kind == "science")) return i; } return 99; }
             int alone = Sols(true, false), staffed = Sols(true, true); Assert.That(Sols(false, false), Is.EqualTo(99)); Assert.That(alone, Is.InRange(14, 18)); Assert.That(staffed, Is.LessThan(alone / 2 + 1));
         }
 

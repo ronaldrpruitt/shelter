@@ -135,7 +135,7 @@ namespace Shelter.Logic.Colony
                 bool roomForPrisoner = PrisonerOf == null;
                 if (roomForPrisoner) TakePrisoner(sender);
                 report.AddNews(roomForPrisoner ? "prisoner" : "good",
-                    "Your guards caught a " + sender.Name + " saboteur at the " + building
+                    "Your guards caught " + WithArticle(sender.Name) + " saboteur at the " + building
                     + (roomForPrisoner ? "" : " and drove them off"));
                 return;
             }

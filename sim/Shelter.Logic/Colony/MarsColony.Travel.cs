@@ -105,26 +105,25 @@ namespace Shelter.Logic.Colony
         /// </summary>
         public Deployment LaunchDeployment(string siteId, IList<string> crewIds)
         {
-            List<CrewMember> team = PrepareTrip(siteId, crewIds);
-            return team == null ? null : MakeDeployment(Map.ById(siteId), team);
+            TripPlan plan = PlanTrip(siteId, crewIds ?? new List<string>());
+            if (plan.Refusal != null) return null;
+            List<CrewMember> team = PrepareTrip(crewIds, plan.Fuel);
+            if (team == null) return null;
+            Deployment trip = MakeDeployment(Map.ById(siteId), team);
+            _wayOf[trip] = plan.Way;
+            return trip;
         }
 
-        /// <summary>Checks everything, spends the fuel and pulls the team off their posts. Null when it cannot be done.</summary>
-        private List<CrewMember> PrepareTrip(string siteId, IList<string> crewIds, int escorts = 0)
-        {
-            MapSite site = Map.ById(siteId);
-            if (site == null || !site.IsAvailable) return null;
-            if (crewIds == null || crewIds.Count == 0) return null;
-            if ((!CanReach(site) && !CanFlyTo(site, crewIds)) || !HasSeatsFor(crewIds.Count, escorts)) return null;
+        /// <summary>How each of these teams went. They are never saved: they come back the same sol.</summary>
+        private readonly Dictionary<Deployment, TripWay> _wayOf = new Dictionary<Deployment, TripWay>();
 
+        /// <summary>Spends the fuel and pulls the team off their posts. Null when somebody cannot go.</summary>
+        private List<CrewMember> PrepareTrip(IList<string> crewIds, double fuel)
+        {
+            if (crewIds == null || crewIds.Count == 0) return null;
             List<CrewMember> team = crewIds.Select(CrewById).ToList();
             if (team.Any(member => member == null || !member.CanEva || IsAway(member) || IsOutThere(member))) return null;   // dose ceiling, injury, death
-            if (!IsWalk(site) && !GoesByJet(site, crewIds) && Sol < VehicleReadySol) return null;
-
-            double fuel = TripFuel(site, crewIds);
-            if (!Resources.Has(ResourceKind.Fuel, fuel)) return null;
             Resources.Consume(ResourceKind.Fuel, fuel);
-
             foreach (CrewMember member in team) LeavePostFor(member, AssignmentKind.Deployment);
             return team;
         }
@@ -138,21 +137,8 @@ namespace Shelter.Logic.Colony
         /// </summary>
         public static bool IsWalk(MapSite site) { return site.Ring <= WalkingRing && !site.RequiresFlight; }
 
+        /// <summary>What the map shows before anybody is picked.</summary>
         public double TripFuel(MapSite site) { return IsWalk(site) ? 0.0 : Vehicle.FuelCostFor(site.Ring); }
-
-        /// <summary>
-        /// Network reach, not raw vehicle range — a depot out there is what lets
-        /// you go further than the rover could carry fuel for.
-        /// </summary>
-        private bool CanReach(MapSite site)
-        {
-            return site.Ring <= EffectiveReach && (!site.RequiresFlight || Vehicle.CanFly);
-        }
-
-        private bool HasSeatsFor(int people, int escorts)
-        {
-            return people - escorts <= Vehicle.CrewCapacity && escorts <= EscortSeats && escorts < people;
-        }
 
         /// <summary>
         /// Off their post and out of the door, remembering what they did before.
@@ -225,8 +211,11 @@ namespace Shelter.Logic.Colony
             if (deployment.State == DeploymentState.InProgress)
                 throw new InvalidOperationException("That team is still out there.");
 
+            _wayOf.TryGetValue(deployment, out TripWay way);
+            _wayOf.Remove(deployment);
             return Bank(deployment.Target, new Expedition
             {
+                Way = way,
                 SiteId = deployment.Target.Id,
                 CrewIds = deployment.CrewIds.ToList(),
                 Haul = deployment.Haul.ToDictionary(entry => entry.Key, entry => entry.Value),
@@ -243,8 +232,7 @@ namespace Shelter.Logic.Colony
             StoreHaul(trip.Haul, outcome);
 
             Scrap = ScrapFromATrip;
-            if (!IsWalk(site) && !trip.ByJet)
-                VehicleReadySol = Sol + 1 + (BestTier(ModuleType.VehicleBay) > 1 ? site.Ring / 2 : site.Ring);
+            ServiceAfter(trip.Way, site);
 
             List<CrewMember> team = AliveAmong(trip.CrewIds);
             foreach (CrewMember member in team) BringHome(member, trip, outcome);

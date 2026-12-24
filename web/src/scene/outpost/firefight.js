@@ -1,7 +1,7 @@
 // Two lines of people shooting at each other at the edge of somebody's base. Only for show: the rules decide how it ends.
 import { Astronaut } from '../crew.js';
 import { jitter } from '../maths.js';
-import { mats } from '../models/materials.js';
+import { isNear, wreckAt } from '../flight/settlement.js';
 import { Gunfire } from '../raid/gunfire.js';
 import { PLOT } from './plans.js';
 
@@ -68,20 +68,21 @@ export class Firefight {
   }
 
   /** Everybody and everything within `radius` of where a missile came down. Knocks them over. */
-  hitBy({ x, z }, radius) {
-    const isNear = (thing, size = 0) => Math.hypot(thing.x - x, thing.z - z) < radius + size,
-      hit = this.fighters.filter((fighter) => !fighter.isDown && isNear(fighter)),
-      piece = this.pieces.find((candidate) => !candidate.isWrecked && isNear(candidate, -1));
+  hitBy(spot, radius) {
+    const hit = this.fighters.filter((fighter) => !fighter.isDown && isNear(fighter, spot, radius));
     for (const fighter of hit) fighter.isDown = true;
-    if (piece) this.wreck(piece);
     const defenders = hit.filter((fighter) => fighter.ours).length;
-    return { attackers: hit.length - defenders, defenders, building: piece?.building || '' };
+    return { attackers: hit.length - defenders, defenders, building: wreckAt(this.pieces, spot, radius - 1) };
   }
 
-  wreck(piece) {
-    piece.isWrecked = true;
-    piece.model.scale.y *= 0.55;
-    piece.model.solid.material = mats.dead;
+  /** An attacker the gun of a drone could hit. */
+  victimAt(spot, radius) {
+    return this.fighters.find((fighter) => !fighter.ours && !fighter.isDown && isNear(fighter, spot, radius));
+  }
+
+  shootDown(fighter) {
+    fighter.isDown = true;
+    return { attackers: 1, defenders: 0, building: '' };
   }
 
   /** Whoever is left of the attackers makes off. */

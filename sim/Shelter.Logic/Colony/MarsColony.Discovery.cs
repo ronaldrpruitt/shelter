@@ -164,9 +164,9 @@ namespace Shelter.Logic.Colony
             {
                 if (Testing) return StudyWork;
                 int tier = BestTier(ModuleType.Laboratory);
-                if (tier == 0 || Resources.AmountOf(ResourceKind.Power) <= 0.0) return 0.0;
+                if (tier == 0 || Resources.AmountOf(ResourceKind.Power) <= 0.0) return StudyElsewhere;
                 int people = WorkingModules(ModuleType.Laboratory).Sum(m => m.AssignedCrewIds.Count);
-                return (1.0 + .75 * Math.Min(4, people)) * (tier > 1 ? 1.5 : 1.0);
+                return (1.0 + .75 * Math.Min(4, people)) * (tier > 1 ? 1.5 : 1.0) + StudyElsewhere;
             }
         }
 

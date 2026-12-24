@@ -31,10 +31,19 @@ namespace Shelter.Logic.Colony
         /// <summary>What people call an outpost.</summary>
         public string Called(OutpostInstance outpost)
         {
-            if (outpost.Definition == OutpostCatalog.CapturedBase)
-                return "The old " + (RivalById(outpost.SiteId)?.Name ?? "rival") + " base";
+            if (IsWonBase(outpost)) return "The " + LowerFirst(TitleOf(outpost));
             return "The " + outpost.Definition.DisplayName.ToLowerInvariant();
         }
+
+        /// <summary>The same on a sign: "Ice Mine", "Old Vostok base".</summary>
+        public string TitleOf(OutpostInstance outpost)
+        {
+            if (!IsWonBase(outpost)) return outpost.Definition.DisplayName;
+            return "Old " + (RivalById(outpost.SiteId)?.Name ?? "rival") + " base";
+        }
+
+        /// <summary>A Vostok, an Ironwood.</summary>
+        private static string WithArticle(string name) { return ("AEIOU".Contains(name[0].ToString()) ? "an " : "a ") + name; }
 
         private static string LowerFirst(string text) { return char.ToLowerInvariant(text[0]) + text.Substring(1); }
 
@@ -97,7 +106,7 @@ namespace Shelter.Logic.Colony
             string guards = NamesOf(GuardsAt(target));
             if (HoldOutpost(target, raiders, report))
             {
-                report.AddNews("good", guards + " drove " + foe.Name + " raiders off from " + LowerFirst(Called(target)));
+                report.AddNews("good", (guards == "" ? "Their old guns" : guards) + " drove " + foe.Name + " raiders off from " + LowerFirst(Called(target)));
                 return;
             }
             GoQuiet(target);

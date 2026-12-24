@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Shelter.Logic.Resources;
 
 namespace Shelter.Logic.Conflict
 {
@@ -20,6 +21,25 @@ namespace Shelter.Logic.Conflict
         public const string Dome = "Dome", Greenhouse = "Greenhouse", Reactor = "Reactor", Institute = "Institute",
             Barracks = "Barracks", Turret = "Gun turret", HopperPad = "Hopper pad";
 
+        /// <summary>What a base of theirs does for you once it is yours. The first in the list gets the first worker.</summary>
+        public static readonly IReadOnlyList<KeyValuePair<string, ResourceKind?>> Works = new[]
+        {
+            new KeyValuePair<string, ResourceKind?>(Greenhouse, ResourceKind.Food),
+            new KeyValuePair<string, ResourceKind?>(Reactor, ResourceKind.Fuel),
+            new KeyValuePair<string, ResourceKind?>(Dome, ResourceKind.Materials),
+            new KeyValuePair<string, ResourceKind?>(Institute, null), // helps in the lab
+        };
+
+        /// <summary>What you can add yourself, once a colony is yours.</summary>
+        public const string SolarField = "Solar field", Workshop = "Workshop", Homes = "Homes", Wall = "Wall", Rail = "Rail line";
+
+        /// <summary>Power each of them takes from the grid every sol while it works.</summary>
+        public static readonly IReadOnlyDictionary<string, double> PowerUse = new Dictionary<string, double>
+        {
+            { Dome, 2 }, { Greenhouse, 3 }, { Reactor, 3 }, { Institute, 3 }, { Barracks, 1 }, { Turret, 1 },
+            { HopperPad, 1 }, { Workshop, 3 }, { Homes, 2 }, { Rail, 2 },
+        };
+
         /// <summary>A guard sees this far.</summary>
         private const double Sight = 2.1;
 
@@ -28,6 +48,25 @@ namespace Shelter.Logic.Conflict
             new[] { -1.7, -.9 }, new[] { 1.7, -1.0 }, new[] { -1.6, 1.1 },
             new[] { 1.8, 1.0 }, new[] { .1, -2.0 }, new[] { 0.0, 2.0 },
         };
+
+        /// <summary>Further out, for what is added later. The wall goes round everything.</summary>
+        private static readonly double[][] OuterPlots =
+        {
+            new[] { 3.3, .1 }, new[] { -3.3, .2 }, new[] { -2.0, -2.9 }, new[] { 2.0, 2.9 },
+            new[] { 2.1, -2.9 }, new[] { -2.0, 3.0 },
+        };
+
+        /// <summary>Where the things stand that were added, in the order they were built.</summary>
+        public static List<RivalBuilding> LayOutAdded(IEnumerable<string> added)
+        {
+            var buildings = new List<RivalBuilding>();
+            foreach (string name in added.Where(name => name != Rail))
+            {
+                double[] plot = name == Wall ? new[] { 0.0, 0.0 } : OuterPlots[buildings.Count(b => b.Name != Wall) % OuterPlots.Length];
+                buildings.Add(new RivalBuilding { Name = name, X = plot[0], Y = plot[1] });
+            }
+            return buildings;
+        }
 
         public static IEnumerable<string> BuildingsWith(int strength)
         {

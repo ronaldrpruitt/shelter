@@ -9,12 +9,12 @@ namespace Shelter.Logic.Colony
 {
     /// <summary>
     /// THANKS (asked for, 2026-12-23: "I keep sending these colonies things and I'm really not getting anything in
-    /// return"). Whoever was helped sends something back some sols later. Not every leader does, and one who
-    /// keeps taking can be told so to their face.
+    /// return"). Whoever was helped sends something back some sols later. Not every leader does at once, but
+    /// nobody takes more than twice without giving.
     /// </summary>
     public sealed partial class MarsColony
     {
-        /// <summary>Times somebody can take without giving before you have a point.</summary>
+        /// <summary>By the time they were helped this often, anybody gives something back.</summary>
         public const int EnoughFavours = 2;
 
         private const int SoonestThanks = 3, ThanksWithin = 5;
@@ -26,13 +26,12 @@ namespace Shelter.Logic.Colony
         /// <summary>How likely each character is to send something back. In the order of Character.</summary>
         private static readonly double[] Gratitude = { .6, .9, .95, .85, .35, .95 };
 
-        public static bool OwesAFavour(Rival rival) { return rival.Unreturned >= EnoughFavours && !rival.AtWar; }
-
         /// <summary>You helped them. Whether they mean to give something back is up to who they are.</summary>
         private void Remember(Rival rival, bool savedLives)
         {
             rival.Unreturned++;
-            if (!savedLives && _rng.NextDouble() >= Gratitude[(int)rival.Character]) return;
+            bool isGrateful = savedLives || _rng.NextDouble() < Gratitude[(int)rival.Character];
+            if (!isGrateful && rival.Unreturned < EnoughFavours) return;
             rival.ThanksForLives |= savedLives;
             if (rival.ThanksSol == 0) rival.ThanksSol = Sol + SoonestThanks + _rng.NextInt(0, ThanksWithin);
         }
@@ -92,7 +91,7 @@ namespace Shelter.Logic.Colony
 
         private string SendALuxury(Rival rival, bool best)
         {
-            IEnumerable<Luxury> theirs = LuxuryCatalog.From(rival.Id);
+            IEnumerable<Luxury> theirs = TheyWouldPartWith(rival);
             Luxury gift = best
                 ? theirs.Where(l => l.Rarity == Rarest).OrderBy(_ => _rng.NextDouble()).First()
                 : theirs.OrderByDescending(l => _rng.NextDouble() / l.Rarity).First();
@@ -104,22 +103,5 @@ namespace Shelter.Logic.Colony
         {
             "Friend of the Colony", "Good Neighbour of Mars", "Order of the Red Star", "Heart of the Valley", "Honorary Citizen",
         };
-
-        /// <summary>What they give when you say it is their turn.</summary>
-        private Reply ReturnTheFavour(Rival rival, Approach approach, double score)
-        {
-            if (approach == Approach.Threat && score < HalfLands) return CallYourBluff(rival);
-            if (score < Insult)
-            {
-                Warm(rival, -WordsHurt);
-                return new Reply { Reaction = Reaction.Offended };
-            }
-            if (score < Lands - .1) return new Reply { Reaction = Reaction.Denies };
-            bool isGenerous = score >= Lands + .15;
-            double amount = ToTens(Thanks * rival.Unreturned * (isGenerous ? 1.0 : .5));
-            Resources.Add(ResourceKind.Materials, amount);
-            rival.Unreturned = 0;
-            return new Reply { Reaction = isGenerous ? Reaction.PaysAll : Reaction.PaysSome, Materials = amount };
-        }
     }
 }

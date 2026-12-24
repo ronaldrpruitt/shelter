@@ -33,4 +33,4 @@ Each person can learn three. A robot too.
 | Evasion | Gets away when spotted |
 | Surveillance | Learns twice as much on a visit |
 | Electronic warfare | Blinds turrets. Nobody can hack your robots |
-| Jiu-jitsu | Takes people alive and gets hurt less |
+| Close combat | Takes people alive and gets hurt less |

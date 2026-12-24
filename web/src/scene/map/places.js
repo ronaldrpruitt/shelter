@@ -32,5 +32,8 @@ export const LOOK = {
   Gang: ['Lost', 2.2],
 };
 
+/** How a city is drawn, and the level ground it needs in metres. */
+export const CITY = { size: 0.8, radius: 20 };
+
 /** Every place is turned a little differently, always the same way. */
 export const turnOf = (x, z) => x * 1.7 + z;

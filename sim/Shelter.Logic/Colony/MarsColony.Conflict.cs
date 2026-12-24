@@ -33,6 +33,7 @@ namespace Shelter.Logic.Colony
             bool isFromBeforeAurora = hasNeighbours && _rivals.Concat(_strangers).All(r => r.Id != RivalIds.Aurora);
             if (!hasNeighbours) ExpectNeighbours(rng.NextDouble() * FullCircle, rng);
             ExpectBandits(rng);
+            ExpectEnemies();
             if (isFromBeforeAurora) _rivals.Add(Aurora(_rivals[0].Angle));
         }
 
@@ -47,7 +48,7 @@ namespace Shelter.Logic.Colony
         /// <summary>Sols of warning: somebody on watch, or a recent look at them, buys time to get ready.</summary>
         public int RaidWarning(Rival rival)
         {
-            return (Knows(Science.LostTech) ? 4 : 0) + WarningFromWatch(rival);
+            return (Knows(Science.LostTech) ? 4 : 0) + 2 * (int)ClunkersAt(ClunkerJob.Lookout) + WarningFromWatch(rival);
         }
 
         private int WarningFromWatch(Rival rival)
@@ -62,8 +63,10 @@ namespace Shelter.Logic.Colony
         {
             if (PendingRaid != null) ResolveRaid(FightAlone(), report);
             AdvanceTreaties(report);
+            AdvanceEnemies(report);
             foreach (Rival rival in _rivals)
             {
+                AdvanceRepairs(rival, report);
                 if (!rival.Beaten) AdvanceRival(rival, report);
             }
             foreach (Operation mission in _missions.Where(m => m.ReturnSol <= Sol).ToList())
@@ -71,6 +74,7 @@ namespace Shelter.Logic.Colony
                 _missions.Remove(mission);
                 if (mission.Kind == MissionKind.Defend) FinishDefence(mission, report);
                 else if (mission.Kind == MissionKind.Hunt) FinishHunt(mission, report);
+                else if (mission.Kind == MissionKind.Manhunt) FinishManhunt(mission, report);
                 else FinishMission(mission, report);
             }
         }
@@ -80,6 +84,8 @@ namespace Shelter.Logic.Colony
             rival.Alert = Math.Max(0.0, rival.Alert - .25);
             // They live by the same limit as you: six soldiers. Losses come back slowly.
             if (Sol % 40 == 0 && CanGrow(rival)) rival.Strength = Math.Min(rival.Nature == Nature.Kind ? 4 : MostGuards, rival.Strength + 1);
+            rival.Peak = Math.Max(rival.Peak, rival.Strength);
+            AdvanceGrudge(rival, report);
             AdvanceWeariness(rival, report);
             AdvanceNeeds(rival, report);
             AdvanceThanks(rival, report);
@@ -88,7 +94,6 @@ namespace Shelter.Logic.Colony
             AdvanceTempers(rival, report);
             AdvanceUnrest(rival, report);
             AdvancePleas(rival, report);
-            AdvanceThreats(rival, report);
             AdvanceBidding(rival, report);
             if (rival.Beaten) return;
             if (!rival.AtWar) return;
@@ -113,7 +118,7 @@ namespace Shelter.Logic.Colony
                 Quality = Math.Max(0, Math.Min(MostQuality, Math.Max(0, Sol - rival.ResearchLost) / 80) - sabotaged),
             };
             rival.Disarmed = false;
-            rival.NextRaidSol = Sol + 60 + _rng.NextInt(0, 14) - (int)(rival.Alert / 5.0);
+            rival.NextRaidSol = Sol + (rival.Grudge ? 34 : 60) + _rng.NextInt(0, 14) - (int)(rival.Alert / 5.0);
         }
 
         /// <summary>

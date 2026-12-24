@@ -1,22 +1,20 @@
 import { sols, wholeNumber } from '../../viewmodel/format.js';
-import { blocked, each, esc, icon, placeIcon, primary, tabBar, tag, when } from '../html.js';
+import { blocked, each, esc, placeIcon, primary, tabBar, tag, when } from '../html.js';
 import { guardPostView, teamView } from './shared.js';
 
 const under = (...parts) => (parts.some(Boolean) ? `<div class="under">${parts.join('')}</div>` : '');
 const fuelTag = (amount) => tag('Fuel', wholeNumber(amount), { kind: 'Fuel', label: 'fuel' });
-const teamButton = (isPicking) =>
-  `<button data-do="pickTeam">${icon('crew')}${isPicking ? 'Done' : 'Change'}</button>`;
+const teamButton = (isPicking) => `<button data-do="pickTeam">${isPicking ? 'Done' : 'Change'}</button>`;
 
 const outputView = (output = []) =>
   when(
     output.length,
-    `<p class="line">${each(output, ({ kind, amount }) => tag(kind, `+${amount}`, { kind }))} a sol</p>`,
+    `<p class="line">${each(output, ({ kind, amount }) => tag(kind, `${amount < 0 ? '−' : '+'}${Math.abs(amount)}`, { kind }))} a sol</p>`,
   );
 
-function headerView({ picture, title, name, text, alarm, isFilmed, output }, pictureOf) {
-  const image = picture
-    ? `<img src="${pictureOf(picture)}" alt="">`
-    : `<div class="q">${placeIcon('Unknown')}</div>`;
+function headerView({ id, base, picture, title, name, text, alarm, isFilmed, output }, queries) {
+  const url = base ? queries.basePictureOf(id, base).url : picture && queries.pictureOf(picture);
+  const image = url ? `<img src="${url}" alt="">` : `<div class="q">${placeIcon('Unknown')}</div>`;
   const words = [
     when(alarm, `<b class="bad">${alarm}</b>`),
     text || '',
@@ -42,7 +40,7 @@ function pickerView({ isPickingGuards, most, candidates }, seats) {
 function droneView(drone, siteId) {
   if (!drone) return '';
   if (drone.solsLeft != null) return `<span class="sub">Drone: ${sols(drone.solsLeft)}</span>`;
-  return `<button data-do="fly|${siteId}" ${drone.isReady ? '' : 'disabled'}>${icon('drone')}Send a drone</button>`;
+  return `<button data-do="fly|${siteId}" ${drone.isReady ? '' : 'disabled'}>Send a drone</button>`;
 }
 
 function tripView({ action, id, isPicking }) {
@@ -50,8 +48,9 @@ function tripView({ action, id, isPicking }) {
   return [
     primary(esc(plan.label), `launch|${id}`, plan.disabled),
     under(
-      plan.isWalk ? tag('crew', 'On foot') : fuelTag(plan.fuel),
-      when(plan.isGuarded, `<span class="good">${icon('shield')} Guarded</span>`),
+      plan.way ? `<span>${plan.way.text}, ${plan.way.sols}</span>` : '',
+      when(plan.fuel > 0, fuelTag(plan.fuel)),
+      when(plan.isGuarded, `<span class="good">Guarded</span>`),
       when(plan.storesAreFull, '<span class="warn">Stores full</span>'),
       when(plan.canChangeTeam, teamButton(isPicking)),
     ),
@@ -83,8 +82,8 @@ function offersView({ action: { offers }, id }) {
   const offer = ({ name, cost, slots, bunks, text, disabled }) => {
     const price = [
       tag('Materials', cost, { kind: 'Materials' }),
-      when(slots, tag('crew', slots)),
-      when(bunks, tag('bed', bunks)),
+      when(slots, tag('crew', slots, { label: 'to run it' })),
+      when(bunks, tag('bed', bunks, { label: 'bunks' })),
     ].join('');
     return `<button data-do="outpost|${id}|${esc(name)}" ${disabled ? 'disabled' : ''}><b>${esc(name)}</b><small>${text}</small><span class="line">${price}</span></button>`;
   };
@@ -108,11 +107,11 @@ const ACTION_VIEWS = {
     blocked(solsLeft == null ? 'Waiting for builders' : `Ready in ${sols(solsLeft)}`),
 };
 
-export function placeView(place, pictureOf) {
+export function placeView(place, queries) {
   const { picker, seats, guardPost, action } = place;
   return {
     title: '',
-    body: `${headerView(place, pictureOf)}${picker ? pickerView(picker, seats) : ''}${guardPostView(guardPost)}`,
+    body: `${headerView(place, queries)}${picker ? pickerView(picker, seats) : ''}${guardPostView(guardPost)}`,
     foot: ACTION_VIEWS[action.type](place),
   };
 }

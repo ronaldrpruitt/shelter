@@ -189,10 +189,13 @@ namespace Shelter.Logic.Outposts
             capacityAdded: new Dictionary<ResourceKind, double> { { ResourceKind.Food, 100 }, { ResourceKind.LifeSupport, 100 } },
             reachExtension: 1, bunks: 6);
 
-        /// <summary>A colony that is part of yours now, whether it was beaten or agreed to join.</summary>
+        /// <summary>
+        /// A colony that is part of yours now, whether it was beaten or agreed to join. What it makes comes from its
+        /// buildings, one worker in each. See RivalBase.Works.
+        /// </summary>
         public static readonly OutpostDefinition CapturedBase = new OutpostDefinition(
-            "Captured Base", new Dictionary<ResourceKind, double> { { ResourceKind.Materials, 6.0 }, { ResourceKind.Fuel, 4.0 } },
-            crewSlots: 2, range: 4, buildCostMaterials: 1,
+            "Captured Base", new Dictionary<ResourceKind, double> { { ResourceKind.Food, 6.0 }, { ResourceKind.Fuel, 4.0 }, { ResourceKind.Materials, 6.0 } },
+            crewSlots: 4, range: 4, buildCostMaterials: 1,
             capacityAdded: new Dictionary<ResourceKind, double> { { ResourceKind.Materials, 100 }, { ResourceKind.Fuel, 60 } },
             bunks: 6);
 

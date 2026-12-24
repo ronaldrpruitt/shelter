@@ -4,9 +4,11 @@ import { crossHeights } from '../ground/footing.js';
 import { mats, solidMaterial } from '../models/materials.js';
 import { modelNameOf } from '../models/registry.js';
 import { spawn } from '../models/spawn.js';
-import { headingAt, sizeOf } from './layout.js';
+import { headingAt, isDefence, sizeOf } from './layout.js';
 
-const PROXY_HEIGHT = 3.6;
+const PROXY_HEIGHT = 3.6,
+  UNEVEN = 0.2, // metres a plot may slope
+  SAME_LEVEL = 1.6; // metres above or below the middle of the base that are dug away or filled up
 let proxyGeometry = null;
 
 /** What should be standing: { buildings by id, wall }. `progress` is set on whatever is still going up. */
@@ -63,8 +65,9 @@ export class Buildings {
       this.takeDown(id);
       isChanged = true;
     }
+    for (const building of wanted.values()) plan.settle(building);
+    this.levelPlots(wanted);
     for (const building of wanted.values()) {
-      plan.settle(building);
       if (!items.has(building.id)) {
         items.set(building.id, this.raise(building));
         isChanged = true;
@@ -72,6 +75,23 @@ export class Buildings {
       this.update(items.get(building.id), building);
     }
     return isChanged;
+  }
+
+  /** Digs a level plot out of any slope before something goes up on it. */
+  levelPlots(wanted) {
+    const { items, plan, ground } = this.world,
+      plots = [];
+    for (const { id, kind } of wanted.values()) {
+      if (items.has(id) || isDefence(kind)) continue;
+      const { x, z } = plan.place(id),
+        radius = sizeOf(kind) + 1,
+        heights = crossHeights(ground.height, x, z, radius),
+        [low, high] = [Math.min(...heights), Math.max(...heights)];
+      if (Math.max(high, -low) < UNEVEN) continue;
+      const middle = (low + high) / 2;
+      plots.push({ x, z, radius, isAtHome: true, h: Math.abs(middle) < SAME_LEVEL ? 0 : middle });
+    }
+    ground.level(plots);
   }
 
   takeDown(id) {

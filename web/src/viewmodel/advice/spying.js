@@ -9,7 +9,6 @@ const TRAINED = 3;
 const mostHostile = (rivals) => [...rivals].sort((a, b) => a.relation - b.relation)[0];
 
 const spyHint = (rival, text, sub) => ({
-  icon: 'eye',
   text,
   sub,
   opt: `spy:${rival.id}`,
@@ -47,7 +46,6 @@ export function guardMine({ state, isMuted, freeGuards }) {
   );
   if (!unguarded) return null;
   return {
-    icon: 'shield',
     text: `Guard the ${unguarded.name.toLowerCase()}`,
     sub: 'Anyone could rob it',
     opt: 'ward',

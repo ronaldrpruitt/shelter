@@ -17,13 +17,13 @@ export const SKILLS = [
   ['Spying', 'eye'],
 ];
 
-/** What somebody in security can be taught, by the number the rules use: key, name, icon, what it does. */
+/** What somebody in security can be taught, by the number the rules use: key, name, what it does. */
 export const TALENTS = [
-  ['Tracking', 'Tracking', 'map', 'Finds hidden outlaw camps'],
-  ['Evasion', 'Evasion', 'fast', 'Gets away when spotted'],
-  ['Surveillance', 'Surveillance', 'eye', 'Learns twice as much on a visit'],
-  ['ElectronicWarfare', 'Electronic warfare', 'Power', 'Blinds turrets. Nobody can hack your robots'],
-  ['JiuJitsu', 'Jiu-jitsu', 'shield', 'Takes people alive and gets hurt less'],
+  ['Tracking', 'Tracking', 'Finds hidden outlaw camps'],
+  ['Evasion', 'Evasion', 'Gets away when spotted'],
+  ['Surveillance', 'Surveillance', 'Learns twice as much on a visit'],
+  ['ElectronicWarfare', 'Electronic warfare', 'Blinds turrets. Nobody can hack your robots'],
+  ['JiuJitsu', 'Close combat', 'Takes people alive and gets hurt less'],
 ];
 export const MOST_TALENTS = 3;
 

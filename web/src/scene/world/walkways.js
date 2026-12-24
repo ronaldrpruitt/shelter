@@ -1,9 +1,11 @@
 // Joins each building to the ones nearer the middle: a walkway between two that hold air, a cable otherwise.
 import * as THREE from 'three';
+import { lerp } from '../maths.js';
 import { isSealed } from './layout.js';
 
 const EAST = new THREE.Vector3(1, 0, 0);
 
+const heightOf = (item) => item.group.position.y;
 const distanceBetween = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function nearestInside(list, item, clear) {
@@ -35,7 +37,11 @@ function layTube(from, to) {
   return Array.from({ length: count }, (_, i) => {
     const along = start + (length * i) / count;
     return new THREE.Matrix4().compose(
-      new THREE.Vector3(from.x + (dx / distance) * along, 0, from.z + (dz / distance) * along),
+      new THREE.Vector3(
+        from.x + (dx / distance) * along,
+        lerp(heightOf(from), heightOf(to), along / distance),
+        from.z + (dz / distance) * along,
+      ),
       turn,
       new THREE.Vector3(length / count, 1, 1),
     );

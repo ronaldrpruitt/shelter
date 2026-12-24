@@ -1,6 +1,6 @@
 // Defences come last: staying alive and reaching Earth matter more, until somebody really means to attack.
 import { ORDER, SKILL } from '../../content/people.js';
-import { buildingsOf, guards, hasWorking } from '../colony.js';
+import { buildingsOf, guards, hasWorking, teamsAway } from '../colony.js';
 import { sols } from '../format.js';
 import { blueprint, hasStone, isBeingWorkedOn } from './context.js';
 
@@ -25,7 +25,7 @@ const isAtWar = (state) => state.rivals.some((r) => !r.beaten && r.war);
 function addGuard({ state, isAlarm }) {
   const spare = state.crew.filter((c) => c.free && !c.infirm && c.order === ORDER.auto);
   const someoneIsIdle = spare.some((c) => /Maintenance|Idle/.test(c.doing));
-  if (!guards(state).length && !state.missions.length && (someoneIsIdle || (isAlarm && spare.length)))
+  if (!guards(state).length && !teamsAway(state).length && (someoneIsIdle || (isAlarm && spare.length)))
     return ['Put someone in security', 'staff|7'];
   const wanted = Math.min(state.mostGuards, 1 + Math.floor(state.crew.length / 5));
   const canGrow = state.sol > SETTLED_SOL && spare.length > 4;
@@ -86,8 +86,10 @@ function betterGear({ state, materials }) {
   ];
 }
 
+/** Enough while they are only angry. */
+const BASICS = [addGuard, digForStone, buildTurret];
 /** People first, then guns, then bigger ones, then what the people carry. */
-const MEASURES = [addGuard, digForStone, buildTurret, upgradeTurret, buildWall, buildBarracks, betterGear];
+const MEASURES = [...BASICS, upgradeTurret, buildWall, buildBarracks, betterGear];
 
 function isWorthPreparing({ state, isBeforeContact, basic, nextGoal }) {
   if (isBeforeContact || basic.bad) return false;
@@ -102,12 +104,13 @@ export function prepareForRaid(context) {
   if (!isWorthPreparing(context)) return null;
   const raidIn = nextRaidIn(context.state);
   const isAlarm = raidIn != null && raidIn < ALARM_SOLS;
-  for (const measure of MEASURES) {
+  // a war without a date can last for ever, and the goals have to go on
+  for (const measure of raidIn != null ? MEASURES : BASICS) {
     const step = measure({ ...context, isAlarm });
     if (!step) continue;
     const [text, go] = step;
     const sub = raidIn != null ? `Raid in ${sols(raidIn)}` : 'They are getting ready for war';
-    return { icon: 'shield', text, sub, do: go, bad: isAlarm };
+    return { text, sub, do: go, bad: isAlarm };
   }
   return null;
 }

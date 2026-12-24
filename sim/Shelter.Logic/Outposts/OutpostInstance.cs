@@ -35,6 +35,26 @@ namespace Shelter.Logic.Outposts
         /// <summary>Somebody or something has been to look.</summary>
         public bool Seen { get; internal set; }
         public OutpostDefinition Definition { get; }
+
+        /// <summary>How strong the colony was that lived here, which says what they built. Zero for anything of our own.</summary>
+        public int Size { get; internal set; }
+
+        /// <summary>People of that colony who stayed, and go on working where they always did.</summary>
+        public int Locals { get; internal set; }
+
+        /// <summary>What we built there ourselves, on top of what they left us. See WonWorks.</summary>
+        public List<string> Added { get; } = new List<string>();
+
+        /// <summary>What is being built there now, or null, and when it is done.</summary>
+        public string Work { get; internal set; }
+        public int WorkDueSol { get; internal set; }
+
+        /// <summary>Places for people of ours.</summary>
+        public int OpenSlots { get { return Math.Max(_assignedCrewIds.Count, Definition.CrewSlots - Locals); } }
+
+        /// <summary>Everybody at work, theirs and ours.</summary>
+        public int Workers { get { return Silent ? 0 : Math.Min(Definition.CrewSlots, _assignedCrewIds.Count + Locals); } }
+
         public IReadOnlyList<string> AssignedCrewIds { get { return _assignedCrewIds; } }
 
         /// <summary>Staffing level, 0..1. Output scales linearly.</summary>
@@ -46,14 +66,14 @@ namespace Shelter.Logic.Outposts
                 // An unmanned installation is always "fully staffed" — there is nobody
                 // to be missing. A mine with no crew produces nothing; a relay works.
                 if (Definition.CrewSlots <= 0) return 1.0;
-                double ratio = (double)_assignedCrewIds.Count / Definition.CrewSlots;
+                double ratio = (double)Workers / Definition.CrewSlots;
                 return ratio > 1.0 ? 1.0 : ratio;
             }
         }
 
         public bool AssignCrew(string crewId)
         {
-            if (_assignedCrewIds.Count >= Definition.CrewSlots) return false;
+            if (_assignedCrewIds.Count >= OpenSlots) return false;
             if (_assignedCrewIds.Contains(crewId)) return false;
             _assignedCrewIds.Add(crewId);
             return true;

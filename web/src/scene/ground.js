@@ -1,15 +1,23 @@
 // Mars itself: terrain, scattered rock, and a painted layer for tracks and pools of light.
 import * as THREE from 'three';
 import { GroundPainter } from './ground/painter.js';
-import { Relief } from './ground/relief.js';
+import { clearRocks, isOnSite, LevelledSites, reshape } from './ground/levelled.js';
+import { Relief, wildness } from './ground/relief.js';
 import { obstacles, placeCrags, scatterRocks } from './ground/rocks.js';
 import { LOOKS } from './ground/sites.js';
 import { terrainGeometry, terrainMaterial } from './ground/terrain.js';
-import { instanced } from './models.js';
+import { instanced, models } from './models.js';
 import { rng } from './noise.js';
 import { shared } from './shared.js';
 
 export { PAINT } from './shared.js';
+
+/** Where a rock from `obstacles` lies and how big it is, as [x, z, size]. */
+function placeOf({ x, z, r, model, matrix }) {
+  if (!model) return [x, z, r];
+  const { elements } = matrix;
+  return [elements[12], elements[14], models[model].scale * Math.hypot(elements[0], elements[2])];
+}
 
 export class Ground {
   constructor(scene) {
@@ -28,10 +36,28 @@ export class Ground {
     const look = LOOKS[siteId] || LOOKS.utopia,
       random = rng(seed),
       relief = new Relief(siteId, look, random);
-    this.height = (x, z) => relief.height(x, z);
+    this.levelled = new LevelledSites((x, z) => relief.height(x, z), wildness);
+    this.height = (x, z) => this.levelled.height(x, z);
     this.uTint.value.set(...look.tint);
     this.addTerrain();
     this.addRocks(relief, look.rocks, random);
+  }
+
+  /**
+   * Makes the ground level for building on: [{ x, z, radius, h, isAtHome }] in metres. What is level already
+   * costs nothing. Without `h` it is the average of what is there; `isAtHome` is for plots at the main base.
+   */
+  level(sites) {
+    const { levelled } = this,
+      old = new LevelledSites(levelled.natural, levelled.wildness);
+    old.sites = [...levelled.sites];
+    const added = levelled.add(sites);
+    if (!added.length) return;
+    reshape(this.mesh.geometry, this.height, added);
+    this.blocks = this.blocks.filter((block) => !isOnSite(added, ...placeOf(block)));
+    const before = (x, z) => old.height(x, z);
+    for (const child of this.group.children)
+      if (child.isInstancedMesh) clearRocks(child, before, this.height, added);
   }
 
   clear() {

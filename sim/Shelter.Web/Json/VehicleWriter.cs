@@ -16,7 +16,7 @@ internal static class VehicleWriter
         json.WriteNumber("fuelPerRing", vehicle.FuelCostFor(1));
         json.WriteBoolean("bay", colony.HasOperationalVehicleBay);
         json.WriteNumber("readyIn", Math.Max(0, colony.VehicleReadySol - colony.Sol));
-        json.WriteBoolean("out", colony.Driving != null);
+        json.WriteBoolean("out", colony.InVehicle(colony.Vehicle.CanFly ? TripWay.Hopper : TripWay.Rover) != null);
         if (vehicle.Tier < VehicleTier.Lander)
         {
             VehicleDefinition next = VehicleCatalog.For(vehicle.Tier + 1);

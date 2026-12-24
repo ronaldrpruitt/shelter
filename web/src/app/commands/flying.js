@@ -1,10 +1,12 @@
 // The player takes the stick of the drone. Time on the ground waits for them.
+import { inText } from '../../viewmodel/outposts.js';
 import { sim } from '../../data/sim.js';
 import { Flight } from '../../scene/flight.js';
 import { REACH } from '../../scene/map.js';
 import * as flightHud from '../../view/flight-hud.js';
 import { clearOverlay } from '../../view/overlays.js';
 import { outpostAt, rivalById } from '../../viewmodel/colony.js';
+import { placesOnMap } from '../../viewmodel/map-places.js';
 import { attackOn } from '../../viewmodel/siege.js';
 import { outpostAlert } from '../../viewmodel/news.js';
 
@@ -43,18 +45,20 @@ const flightEvents = (game, commands) => ({
     const kind = /raider|soldiers/.test(place.text) ? 'raid' : 'drone';
     game.ui.say(kind, place.text, { go: `open|map|${place.id}` });
   },
-  /** A missile landed. Answers whether the attackers gave up. */
-  struck(friendId, attackers, defenders, building) {
-    const { seen, ...state } = sim.strike(friendId, attackers, defenders, building);
+  /** A shot hit something, or a missile landed. Answers whether the attackers gave up. */
+  struck(colonyId, { attackers, defenders, building }, isMissile) {
+    const { seen, ...state } = sim.strike(colonyId, attackers, defenders, building, isMissile);
     game.flight.state = { ...game.flight.state, ...state };
-    for (const { id: kind, text } of seen) game.ui.say(kind, text, { go: `open|map|${friendId}` });
-    if (!seen.length) game.ui.say('note', 'It hit nothing');
+    for (const { id: kind, text } of seen)
+      game.ui.say(kind, text, { go: colonyId && `open|map|${colonyId}` });
+    if (isMissile && !seen.length) game.ui.say('note', 'It hit nothing');
     return seen.some(({ id: kind }) => kind === 'relief');
   },
   tick(flight) {
     rememberGround(game.meta, flight);
     flightHud.drawFlightGauges(flight);
   },
+  frame: flightHud.drawFlightNames,
   low: () => game.ui.say('short', 'Battery low. Flying itself home', { go: '' }),
   view: () => commands.view(),
   tag: () => commands.tag(),
@@ -87,7 +91,25 @@ function headFor({ state, flight }, siteId) {
     ? outpostAt(state, siteId)
     : state.outposts.find((o) => o.silent && o.raiders == null);
   if (outpost && flight.aimAt(outpost.site, outpost.name))
-    flightHud.showFlightTarget(`the ${outpost.name.toLowerCase()}`);
+    flightHud.showFlightTarget(`the ${inText(outpost)}`);
+}
+
+/** What stands out there. Colonies and the city have a name over them. */
+function everythingBelow(state) {
+  const named = new Map(placesOnMap(state).map((place) => [place.id, place]));
+  const nameOf = ({ id }) => {
+    const { name, mood } = named.get(id) || {};
+    return { name, mood };
+  };
+  const city = [...named.values()].filter(({ kind }) => kind === 'City');
+  return [
+    ...sim.below().map((place) => ({
+      ...place,
+      ...(place.kind === 'Rival' ? nameOf(place) : {}),
+      attack: attackOn(state, place.id),
+    })),
+    ...city.map(({ id, kind, name, model, x, y }) => ({ id, kind, name, model, x, y, mood: 'friend' })),
+  ];
 }
 
 function takeOff(game, commands) {
@@ -97,8 +119,7 @@ function takeOff(game, commands) {
   game.showBar();
   game.isPaused = true;
   game.meta.flown = game.state.sol;
-  const below = sim.below().map((place) => ({ ...place, attack: attackOn(game.state, place.id) }));
-  game.flight = new Flight(world, below, sim.fly, flightEvents(game, commands));
+  game.flight = new Flight(world, everythingBelow(game.state), sim.fly, flightEvents(game, commands));
   game.flight.found = [];
   ui.root.classList.add('flying');
   flightHud.openFlightHud(game.flight);
@@ -120,7 +141,6 @@ export const flyingCommands = (game, commands) => ({
     game.flight.first = !game.flight.first;
   },
   fireMissile: () => game.flight.missiles.fire(),
-  armDrones: () => game.attempt(sim.armDrones(), 'Your drones carry missiles now'),
   flyHome() {
     game.flight.home = !game.flight.home;
     flightHud.drawFlightGauges(game.flight);

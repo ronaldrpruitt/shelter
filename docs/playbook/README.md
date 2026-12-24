@@ -15,6 +15,7 @@ How the game works today, in plain words. Numbers come from the rules in `sim/Sh
 | [9. Test mode](9-test-mode.md) | Seeing everything without waiting |
 | [10. Discoveries](10-discoveries.md) | Finds, the lab, breakthroughs |
 | [11. Outlaws](11-outlaws.md) | Gangs, rewards, and the shootout |
+| [12. Your city](12-city.md) | Founding it, credits, the market, the bar and the card table |
 | [Feedback log](feedback.md) | Everything asked for, and where it stands |
 
 The orange button at the top of the screen always names one thing worth doing next.

@@ -1,6 +1,7 @@
 // What every piece of advice needs to know, worked out once.
 import { amountOf, bestAgent, resource } from '../colony.js';
 import { ORDER } from '../../content/people.js';
+import { isResting } from './fatigue.js';
 
 const READY_TO_DISCOVER = 'Detected';
 
@@ -18,7 +19,8 @@ export function adviceContext(state) {
     /** The best person for quiet work, if anybody is free. */
     agent: bestAgent(state),
     /** The player asked not to hear about this again. */
-    isMuted: (topic) => state.hints === 'few' || (state.muted || []).includes(topic),
+    isMuted: (topic) =>
+      state.hints === 'few' || (state.muted || []).includes(topic) || isResting(state, topic),
   };
 }
 
@@ -47,7 +49,7 @@ export const canTravel = (state) => !state.trips.length && state.crew.some((c) =
 
 /** Near places are walked to; the others need the vehicle at home and fuel in the tank. */
 export const canSetOut = (state, place) =>
-  place.walk || (!state.vehicle.readyIn && place.fuel <= amountOf(state, 'Fuel'));
+  place.walk || place.ring <= 2 || (!state.vehicle.readyIn && place.fuel <= amountOf(state, 'Fuel'));
 
 /** Enough stone in store for something that may need none. */
 export const hasStone = (state, stone = 0) => amountOf(state, 'Stone') >= stone;

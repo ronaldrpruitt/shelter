@@ -14,7 +14,8 @@ People who left their colonies and live by stealing. They need no war to rob you
 - **Find them.** Follow their tracks after a robbery, fly a drone, or have a tracker in security. Known camps are on the map.
 - **Go after them.** Up to four from security, two sols away.
 - **Pay** for whoever they hold.
-- **Offer a home.** A gang of one or two may take it, if you have beds and 30 materials for each.
+- **Offer a home.** Only for one or two hungry thieves nobody has a price on yet. It takes beds and 30 materials for each.
+  Anybody with a bounty, a name or a hunter after them gets hunted instead.
 - **Put up a reward.** The map's **Wanted** tab lists every gang and the price on it. Colonies add to it when they are robbed. The bigger the reward, the more hunters go after them, and whoever brings them in is paid. That can be you.
 
 ## The shootout

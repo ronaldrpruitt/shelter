@@ -41,6 +41,9 @@ namespace Shelter.Logic.Crew
         /// <summary>The colony, gang or place they came from. Empty for whoever landed with you.</summary>
         public string From { get; internal set; } = "";
 
+        /// <summary>A gun from the collection that they carry, or null for whatever the barracks gave them.</summary>
+        public string Gun { get; internal set; }
+
         /// <summary>A robot in the shape of a person. It learns like one, and lives on power alone.</summary>
         public bool IsHumanoid { get; }
 

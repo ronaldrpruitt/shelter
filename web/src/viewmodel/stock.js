@@ -23,7 +23,6 @@ function build(state, kind, store, title) {
   const item = state.catalog.find((i) => i.kind === kind && i.tier === 1);
   return {
     go: `open|build|${blueprintKey(item)}`,
-    icon: store,
     title,
     note: item.makes[store] ? gain(store, item.makes[store]) : '',
   };
@@ -36,13 +35,12 @@ function upgrade(state, kind, store, title, note) {
   const more = building.nextMakes[store];
   return {
     go: `open|build|up:${kind}`,
-    icon: store,
     title,
     note: note || `${building.makes[store] || 0} → ${more} each`,
   };
 }
 
-const onTheMap = (title, note, go = PLACES) => ({ go, icon: 'map', title, note });
+const onTheMap = (title, note, go = PLACES) => ({ go, title, note });
 
 function findIce(state) {
   const ice = state.map.find(
@@ -82,12 +80,23 @@ const WAYS = {
   ],
 };
 
-const MORE_ROOM = {
-  go: 'open|build|StorageDepot1',
-  icon: 'build',
-  title: 'Build storage',
-  note: 'Holds more',
-};
+/** More room: a new building, or a bigger one in place of what stands there. */
+function moreRoom(state, store) {
+  const next = state.catalog.find((i) => i.kind === 'StorageDepot' && i.tier === 1);
+  const small = state.modules.find((m) => m.kind === 'StorageDepot' && m.next);
+  return [
+    small && {
+      go: `open|module|${small.id}`,
+      title: 'Bigger storage',
+      note: `Your ${small.name.toLowerCase()} becomes a ${small.next.toLowerCase()}`,
+    },
+    {
+      go: `open|build|${blueprintKey(next)}`,
+      title: 'Build storage',
+      note: `Holds more ${store.toLowerCase()}`,
+    },
+  ];
+}
 
 /** Stone stands with the materials: the two pay for buildings together. */
 function stoneLine(state) {
@@ -95,11 +104,10 @@ function stoneLine(state) {
   return stone
     ? {
         go: 'open|stock|Stone',
-        icon: 'Stone',
         title: `Stone: ${shownAmount(stone.amount)}`,
         note: ABOUT.Stone,
       }
-    : { go: 'open|build|Quarry1', icon: 'Stone', title: 'Stone: none', note: 'It comes from a quarry' };
+    : { go: 'open|build|Quarry1', title: 'Stone: none', note: 'It comes from a quarry' };
 }
 
 const NEXT_SEASON = { Spring: 'Summer', Summer: 'Autumn', Autumn: 'Winter', Winter: 'Spring' };
@@ -117,7 +125,7 @@ function seasonLine({ weather: { season, seasonLeft, temp } }) {
 export function stockScreen(state, name) {
   const stock = resource(state, name);
   const isFull = stock.cap > 0 && stock.amount >= stock.cap * FULL_SHARE;
-  const storageHelps = isFull && /Materials|Food/.test(name);
+  const storageHelps = /Materials|Food/.test(name);
   return {
     name,
     about: name === 'Power' ? `${seasonLine(state)} ${ABOUT.Power}` : ABOUT[name],
@@ -129,6 +137,6 @@ export function stockScreen(state, name) {
     solsLeft: stock.sols,
     isUrgent: stock.sols != null && stock.sols < RUNNING_OUT_SOLS,
     isFull,
-    ways: [...WAYS[name](state), storageHelps && MORE_ROOM].filter(Boolean),
+    ways: [...WAYS[name](state), ...(storageHelps ? moreRoom(state, name) : [])].filter(Boolean),
   };
 }

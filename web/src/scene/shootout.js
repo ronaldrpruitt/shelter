@@ -4,7 +4,9 @@ import * as THREE from 'three';
 import { buildCamp, EYE, findStand } from './shootout/camp.js';
 import { Feet } from './shootout/feet.js';
 import { Hands } from './shootout/hands.js';
-import { Outlaw } from './shootout/outlaw.js';
+import { ELBOW_ROOM, Outlaw } from './shootout/outlaw.js';
+import { Paths } from './shootout/paths.js';
+import { statsOf } from './shootout/stats.js';
 import { Tracers } from './shootout/tracers.js';
 import { air } from './air.js';
 import { Astronaut } from './crew.js';
@@ -21,15 +23,7 @@ const DUSK = 0.88, // how much of the day is gone
   MOST_AT_ONCE = 4,
   LONGEST_SHOT = 60,
   NEARLY = 0.075, // radians: this close to somebody the aim slows down
-  END_SECONDS = 1.7,
-  RELOAD_SECONDS = 1.7;
-/** By gear: how hard it hits, seconds between shots, and shots in a magazine. */
-const GUNS = [
-  { damage: 1, pause: 0.2, magazine: 12 },
-  { damage: 1.2, pause: 0.17, magazine: 16 },
-  { damage: 1.6, pause: 0.15, magazine: 20 },
-  { damage: 3, pause: 0.24, magazine: 24 },
-];
+  END_SECONDS = 2.6; // long enough to see the last one fall
 const COMBAT = 3; // which of somebody's skills
 const MATE_SPOTS = [
   [1.6, -3.4],
@@ -48,13 +42,15 @@ export class Shootout {
     world.time = this.hour;
     world.daylight.placeSun(false, false, DUSK);
     this.stand = findStand(this.height, gang.x * REACH, -gang.y * REACH, air.uSunDir.value);
-    const { cover, low } = buildCamp(this.group, this.height, this.stand);
+    const { cover, low, scenery } = buildCamp(this.group, this.height, this.stand);
     this.cover = cover;
     this.rocks = [...cover, ...low];
+    this.solids = [...this.rocks, ...scenery];
+    this.paths = new Paths(this.solids, ELBOW_ROOM);
     /** Where the player is now. `stand` stays where it all began. */
     this.feet = new Feet(this.stand, this.rocks);
     this.tracers = new Tracers(this.group, world.puffs);
-    this.gun = GUNS[Math.min(3, shooter.weapon || 0)];
+    this.gun = statsOf(shooter);
     this.level = shooter.levels[COMBAT];
     this.most = this.health = 5 + (shooter.armour || 0) * 2;
     this.ammo = this.gun.magazine;
@@ -102,6 +98,7 @@ export class Shootout {
       { heading } = this.stand,
       x = this.stand.x + Math.cos(heading) * ahead - Math.sin(heading) * right,
       z = this.stand.z + Math.sin(heading) * ahead + Math.cos(heading) * right;
+    figure.carry(mate.gun);
     figure.scale.setScalar(1.3);
     figure.position.set(x, this.height(x, z), z);
     this.group.add(figure);
@@ -161,8 +158,8 @@ export class Shootout {
       turn: this.turned.yaw,
       tilt: this.turned.pitch,
       isDucked: this.isDucked,
-      reload: this.reloading > 0 ? 1 - this.reloading / RELOAD_SECONDS : 0,
-      ammo: this.ammo,
+      reload: this.reloading > 0 && !this.gun.cools ? 1 - this.reloading / this.gun.reload : 0,
+      ammo: Math.floor(this.ammo),
     });
     this.sendOutlaws(dt);
     for (const outlaw of this.outlaws) outlaw.step(dt);
@@ -223,7 +220,7 @@ export class Shootout {
       { x, y, z } = foe.targets[1],
       to = new THREE.Vector3(x + (isHit ? 0 : jitter(2)), y + (isHit ? 0 : jitter(0.8)), z);
     this.tracers.shoot(from, to, { isOurs: true, isHit });
-    if (isHit) this.strike(foe, 1);
+    if (isHit) this.strike(foe, 1, { direction: to.sub(from).normalize() });
   }
 
   // ------------------------------------------------------------ shooting ---
@@ -232,7 +229,9 @@ export class Shootout {
   }
 
   reload() {
-    if (this.reloading <= 0 && this.ammo < this.gun.magazine) this.reloading = RELOAD_SECONDS;
+    const { magazine, reload, cools } = this.gun;
+    if (this.reloading > 0 || this.ammo >= magazine || (cools && this.ammo >= 1)) return;
+    this.reloading = reload;
   }
 
   useGun(dt) {
@@ -242,16 +241,36 @@ export class Shootout {
       if (this.reloading <= 0) this.ammo = this.gun.magazine;
       return;
     }
-    if (!this.isFiring || this.isDucked || this.untilShot > 0) return;
+    if (!this.isFiring || this.isDucked || this.untilShot > 0) {
+      this.coolDown(dt);
+      return;
+    }
     this.untilShot = this.gun.pause;
     this.fire();
     this.ammo--;
-    if (!this.ammo) this.reload();
+    if (this.ammo < 1) this.reload();
+  }
+
+  /** An energy gun fills itself while it rests. */
+  coolDown(dt) {
+    const { cools, magazine } = this.gun;
+    if (cools && !this.isFiring) this.ammo = Math.min(magazine, this.ammo + cools * dt);
   }
 
   fire() {
-    const from = this.world.camera.position,
-      direction = this.direction(0.012 * (1 - this.level / 7)),
+    const { pellets = 1 } = this.gun,
+      before = this.down;
+    let hasHit = false;
+    for (let i = 0; i < pellets; i++) hasHit = this.fireOne() || hasHit;
+    this.kickBack();
+    if (hasHit) this.on.hit(this.down > before);
+  }
+
+  /** Answers whether it hit somebody. */
+  fireOne() {
+    const { spread = 0, steady = 1, damage } = this.gun,
+      from = this.world.camera.position,
+      direction = this.direction(0.012 * (1 - this.level / 7) * steady + spread),
       hit = this.firstHit(from, direction),
       reach = hit?.distance ?? this.groundAlong(from, direction),
       end = direction.clone().multiplyScalar(reach).add(from);
@@ -260,23 +279,23 @@ export class Shootout {
       isHit: Boolean(hit),
       isMine: true,
     });
-    this.kickBack();
-    if (!hit) return;
-    this.strike(hit.outlaw, this.gun.damage * hit.damage);
-    this.on.hit(hit.outlaw.isDown);
+    if (hit) this.strike(hit.outlaw, damage * hit.damage, { direction, isHead: hit.damage > 1 });
+    return Boolean(hit);
   }
 
   /** The gun jumps and the view with it. Somebody trained holds it down. */
   kickBack() {
-    const strength = (0.8 + this.gun.damage * 0.25) * (1.2 - this.level * 0.09);
+    const { damage, pellets = 1 } = this.gun,
+      strength = (0.8 + Math.min(5, damage * pellets) * 0.25) * (1.2 - this.level * 0.09);
     this.hands.fire(strength);
     this.climb += 0.017 * strength;
     this.input.yaw += jitter(0.012) * strength;
     this.shake = 0.004 * strength;
   }
 
-  strike(outlaw, damage) {
-    outlaw.hurt(damage);
+  strike(outlaw, damage, { direction, isHead = false }) {
+    if (outlaw.isDown) return; // the rest of the same shot
+    outlaw.hurt(damage, direction, isHead);
     if (outlaw.isDown) this.down++;
   }
 
@@ -289,7 +308,12 @@ export class Shootout {
         toTarget.set(target.x, target.y, target.z).sub(from);
         const distance = toTarget.dot(direction),
           aside = Math.sqrt(Math.max(0, toTarget.lengthSq() - distance * distance));
-        if (aside > target.radius || distance < 0 || distance > (best?.distance ?? LONGEST_SHOT)) continue;
+        if (
+          aside > target.radius ||
+          distance < 0 ||
+          distance > (best?.distance ?? this.gun.reach ?? LONGEST_SHOT)
+        )
+          continue;
         best = { outlaw, distance, damage: target.damage };
       }
     }

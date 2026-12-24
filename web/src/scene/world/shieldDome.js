@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { SHIELD_DOME_FRAGMENT, SHIELD_DOME_VERTEX } from '../shaders/shieldDome.glsl.js';
 import { shared } from '../shared.js';
 
-function makeDome() {
+/** In metres. */
+export function makeShield(radius, height) {
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(1, 64, 20, 0, Math.PI * 2, 0, Math.PI / 2),
     new THREE.ShaderMaterial({
@@ -16,7 +17,7 @@ function makeDome() {
       fragmentShader: SHIELD_DOME_FRAGMENT,
     }),
   );
-  dome.scale.set(40, 14, 40);
+  dome.scale.set(radius, height, radius);
   dome.renderOrder = 4;
   return dome;
 }
@@ -29,7 +30,7 @@ export class ShieldDome {
 
   show(isOn) {
     if (isOn && !this.dome) {
-      this.dome = makeDome();
+      this.dome = makeShield(40, 14);
       this.base.add(this.dome);
     }
     if (this.dome) this.dome.visible = isOn;

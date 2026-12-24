@@ -47,3 +47,8 @@ button.person.hurt .who small {
 .who p .role {
   margin-left: 0;
 }
+
+/* Something they have already: no button to press. */
+.outs .owned {
+  margin: 6px 0;
+}

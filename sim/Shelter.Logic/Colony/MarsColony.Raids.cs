@@ -57,7 +57,7 @@ namespace Shelter.Logic.Colony
         /// <summary>Who turns out for a raid: security, and the humanoids on auto. Whoever is at home, that is.</summary>
         public IEnumerable<CrewMember> Defenders()
         {
-            return LivingCrew.Where(c => CanDefend(c) && (c.StandingOrder == StandingOrder.Guard || LendsAHand(c)));
+            return LivingCrew.Where(c => (CanDefend(c) || ComesByRail(c)) && (c.StandingOrder == StandingOrder.Guard || LendsAHand(c)));
         }
 
         /// <summary>A humanoid with no job of its own drops its tools when there is trouble.</summary>
@@ -86,10 +86,10 @@ namespace Shelter.Logic.Colony
                 + (HasBasalt ? 25 : 0);
             fighter.Hp += toughness;
             fighter.MaxHp += toughness;
-            bool isUnarmed = member.IsHumanoid && member.Weapon == 0;
+            bool isUnarmed = member.IsHumanoid && member.Weapon == 0 && member.Gun == null;
             if (isUnarmed) return fighter;
-            fighter.Damage += (WeaponTier + member.Weapon) * 4;
-            fighter.Aim += (WeaponTier + member.Weapon) * .05;
+            fighter.Damage += (WeaponTier + FirepowerOf(member)) * 4;
+            fighter.Aim += (WeaponTier + FirepowerOf(member)) * .05;
             return fighter;
         }
 

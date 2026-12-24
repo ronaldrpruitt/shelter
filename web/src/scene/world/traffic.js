@@ -21,17 +21,17 @@ export class Traffic {
   }
 
   // ----------------------------------------------------------- our own ---
-  /** Our vehicle leaves or comes back while the base carries on. Nobody has to watch. */
-  travel(isLeaving, after) {
+  /** A vehicle leaves or comes back while the base carries on. Nobody has to watch. */
+  travel(isLeaving, way, after) {
     const { world } = this,
-      { vehicle } = world.streets;
+      vehicle = world.streets.vehicles[way];
     if (!vehicle) {
       after?.();
       return;
     }
     world.trip?.done();
     vehicle.visible = true;
-    const isFlying = !!world.lander;
+    const isFlying = way === 'Hopper';
     const trip = {
       progress: 0,
       seconds: isFlying ? FLIGHT_SECONDS : DRIVE_SECONDS,

@@ -39,6 +39,7 @@ function report(game, events, before) {
     ui.say(event.kind, event.text, {
       go: news.linkFor(event, game.state, event.kind === 'home' ? homeFrom.shift() : null),
       fx: isFirstNews ? relationChanges(before, game.state, rival.id) : [],
+      isReport: true,
       isQuiet: event.kind === 'death' || (event.kind === 'level' && game.speed > 1),
     });
     showInTheSky(world, event);
@@ -60,11 +61,15 @@ const tripWithInjuries = () => sim.lastTrips().find((trip) => trip.hurt.length);
 
 const NEIGHBOUR_ALERTS = {
   absorb: news.absorbedAlert,
+  turned: news.turnedAlert,
   plea: news.pleaAlert,
   bids: news.biddingAlert,
-  call: news.callAlert,
+  price: news.priceAlert,
   hello: news.helloAlert,
   camp: news.campAlert,
+  haul: news.haulAlert,
+  sighted: news.foundAlert,
+  broke: news.brokeAlert,
   kidnap: news.kidnapAlert,
   help: news.helpAlert,
   morehelp: news.moreHelpAlert,
@@ -74,7 +79,23 @@ const NEIGHBOUR_ALERTS = {
   revolt: news.revoltAlert,
   terms: news.termsAlert,
   outpost: news.outpostAlert,
+  city: news.cityAlert,
+  spy: news.spyAlert,
+  fail: news.spyAlert,
 };
+const ALERT_KINDS = Object.keys(NEIGHBOUR_ALERTS);
+
+/** One window at a time: the most pressing thing that has something to say. The rest is in the log. */
+function neighbourAlert(events, state) {
+  const told = events
+    .filter((e) => NEIGHBOUR_ALERTS[e.kind])
+    .sort((a, b) => ALERT_KINDS.indexOf(a.kind) - ALERT_KINDS.indexOf(b.kind));
+  for (const event of told) {
+    const alert = NEIGHBOUR_ALERTS[event.kind](event, state);
+    if (alert) return alert;
+  }
+  return null;
+}
 
 /** Good news that waits for a sol without anything more urgent: who moved in, and what was discovered. */
 function savedNews({ state, newcomers, breakthroughs }) {
@@ -91,8 +112,8 @@ function mostImportantAlert(game, events) {
   const stillNeeded = find('morehelp'); // says who was killed as well
   if (stillNeeded) return news.moreHelpAlert(stillNeeded, state);
   if (deaths.length) return news.deathAlert(deaths);
-  const fromNeighbour = events.find((e) => NEIGHBOUR_ALERTS[e.kind]);
-  if (fromNeighbour) return NEIGHBOUR_ALERTS[fromNeighbour.kind](fromNeighbour, state);
+  const fromNeighbour = neighbourAlert(events, state);
+  if (fromNeighbour) return fromNeighbour;
   const shortage = nextShortage(game);
   if (shortage) return shortage;
   const saved = savedNews(game);
@@ -132,11 +153,7 @@ function tellPlayer(game, events, before) {
   else if (hurtTrip) showHurtTeam(game, hurtTrip, tripTo(before, hurtTrip.site)?.team || []);
 }
 
-function welcomeHome(world, { ids, walk }) {
-  const arrive = () => world.crew.returned(ids);
-  if (walk) arrive();
-  else world.travel(false, arrive);
-}
+const welcomeHome = (world, { ids, way }) => world.travel(false, way, () => world.crew.returned(ids));
 
 function passSol(game, commands) {
   const before = game.state;
@@ -150,12 +167,14 @@ function passSol(game, commands) {
   lookAfterItself(game, commands, new Set(before.outposts.map((o) => o.id)));
   report(game, events, before);
   if (before.missions.some((m) => m.hopper) && !game.state.missions.some((m) => m.hopper))
-    game.world.travel(false);
+    game.world.travel(false, 'Hopper');
   for (const trip of before.trips) if (!tripTo(game.state, trip.site)) welcomeHome(game.world, trip);
   game.save();
   if (game.state.over) return;
-  if (game.state.raid) commands.alarm();
-  else if (!celebrate(game)) tellPlayer(game, events, before);
+  if (game.state.raid) {
+    game.untold.push(...events);
+    commands.alarm();
+  } else if (!celebrate(game)) tellPlayer(game, [...game.untold.splice(0), ...events], before);
 }
 
 export const solCommands = (game, commands) => ({

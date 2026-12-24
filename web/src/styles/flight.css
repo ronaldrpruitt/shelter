@@ -128,10 +128,6 @@
   background: var(--ink);
   color: #2b160d;
 }
-.flyhint.over-fire {
-  bottom: calc(var(--b) + 268px);
-  padding: 0 14px;
-}
 .flyhint {
   position: absolute;
   left: 0;
@@ -141,6 +137,15 @@
   font-size: 18px;
   font-weight: 600;
   text-shadow: 0 1px 6px #000;
+}
+/* next to the triggers, clear of the drone */
+.flyhint.over-fire {
+  right: calc(var(--r) + 180px);
+  bottom: calc(var(--b) + 186px);
+  padding-left: calc(var(--l) + 4px);
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: left;
 }
 #sheet.map {
   max-height: 62%;
@@ -158,24 +163,66 @@
 }
 
 /* over the thumb of the hand that is not steering */
-.firekey {
+.guns {
   position: absolute;
   right: var(--r);
-  bottom: calc(var(--b) + 190px);
-  width: 162px;
-  height: 66px;
+  bottom: calc(var(--b) + 186px);
+  display: grid;
+  grid-template-columns: 76px 76px;
+  gap: 10px;
+}
+.guns[hidden] {
+  display: none;
+}
+.guns button {
+  height: 72px;
   border-radius: 14px;
-  background: var(--bad);
+  background: #b8351f;
   color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 19px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  font-size: 15px;
   font-weight: 600;
-  pointer-events: auto;
   touch-action: none;
 }
-.firekey[hidden] {
-  display: none;
+.guns button:active:not(:disabled) {
+  background: var(--ink);
+  color: #2b160d;
+}
+.guns button:disabled {
+  background: #5a4038;
+  color: #c9b3a8;
+}
+
+/* names over the colonies */
+.fly > .flynames {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none !important;
+}
+.flyname {
+  --c: var(--ink);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 14px;
+  background: #170b07b3;
+  color: var(--c);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  will-change: transform;
+}
+.flyname.friend {
+  --c: var(--food);
+}
+.flyname.foe {
+  --c: #ff7a5c;
 }

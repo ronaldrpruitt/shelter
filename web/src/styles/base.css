@@ -241,29 +241,31 @@ small {
   margin: auto;
 }
 .stores button {
-  background: none;
-  border: 0;
   padding: 0;
   text-align: left;
   min-height: 44px;
   pointer-events: auto;
   display: grid;
   grid-template-columns: auto 1fr;
-  column-gap: 4px;
-  align-items: center;
+  column-gap: 3px;
+  align-items: baseline;
   color: var(--c);
 }
+.stores span {
+  grid-column: 1/-1;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.2;
+}
 .stores b {
-  font-size: 19px;
-  line-height: 1.1;
+  font-size: 17px;
+  line-height: 1.2;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .stores small {
-  grid-column: 1/-1;
-  font-size: 13px;
+  font-size: 12px;
   white-space: nowrap;
-  order: 3;
 }
 .stores i,
 .jobs i {

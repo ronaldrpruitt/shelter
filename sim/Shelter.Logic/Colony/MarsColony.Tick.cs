@@ -108,11 +108,14 @@ namespace Shelter.Logic.Colony
             AdvanceDrones(report);
             AdvanceHazards(report);
             AdvanceContact(report);
+            AdvanceWonBases(report);
             AdvancePrisoners(report);
             AdvanceApproval(report);
             LetPeopleJoin(report);
             AdvanceWaiting(report);
             AdvanceDiscovery(report);
+            AdvanceCity(report);
+            PutIdleHandsToWork();
             WriteDownWhatWeSee();
         }
     }

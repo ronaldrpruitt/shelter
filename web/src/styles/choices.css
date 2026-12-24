@@ -7,27 +7,14 @@
 }
 .outs button {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1px 9px;
+  gap: 1px;
   align-items: center;
   align-content: center;
   min-height: 56px;
   line-height: 1.15;
 }
-.outs button > svg {
-  grid-row: span 2;
-  width: 24px;
-  height: 24px;
-}
 .outs b {
   font-weight: 600;
-}
-.outs button > b:first-child,
-.outs button > b:first-child ~ * {
-  grid-column: 1/-1;
-}
-.outs .res {
-  grid-column: 2;
 }
 .trust {
   height: 7px;

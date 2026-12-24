@@ -26,6 +26,7 @@ namespace Shelter.Logic.Colony
             report.SolarEfficiency = solarYield;
             foreach (ModuleInstance module in working.Where(m => m.Definition.Type == ModuleType.Generator))
                 ProduceFrom(module, solarYield, report);
+            Store(ResourceKind.Power, _outposts.Sum(o => WonSolar(o)) * solarYield, report);
             foreach (ModuleInstance module in working.Where(m => IsSteadyPower(m.Definition.Type)))
                 ProduceFrom(module, 1.0, report);
         }
@@ -39,7 +40,7 @@ namespace Shelter.Logic.Colony
         private double PowerSatisfactionFor(List<ModuleInstance> consumers)
         {
             double demand = consumers.Sum(m => Upkeep(m, ResourceKind.Power)) + HeatingPower
-                + ConstructionPowerDraw + HumanoidDemand;
+                + ConstructionPowerDraw + HumanoidDemand + ClunkerDemand + WonBasePower;
             double available = Resources.AmountOf(ResourceKind.Power);
             return demand <= 0.0 ? 1.0 : Math.Min(1.0, available / demand);
         }
@@ -61,16 +62,15 @@ namespace Shelter.Logic.Colony
 
         /// <summary>
         /// Outposts run on their own power, so base brownouts do not stop them — but they
-        /// need crew standing in the radiation.
+        /// need crew standing in the radiation. A colony you took over is on your grid.
         /// </summary>
         private void ProduceAtOutposts(TickReport report)
         {
             foreach (OutpostInstance outpost in _outposts)
             {
-                double staffing = outpost.StaffingFraction;
-                if (staffing <= 0.0) continue;
-                foreach (KeyValuePair<ResourceKind, double> entry in outpost.Definition.ProductionPerSol)
-                    Store(entry.Key, entry.Value * staffing, report);
+                if (outpost.StaffingFraction <= 0.0) continue;
+                foreach (ResourceKind kind in outpost.Definition.ProductionPerSol.Keys)
+                    Store(kind, MakesNow(outpost, kind) * (IsWonBase(outpost) ? report.PowerSatisfaction : HaulingHelps), report);
             }
         }
 
@@ -84,7 +84,7 @@ namespace Shelter.Logic.Colony
                     Draw(entry.Key, entry.Value * satisfaction, report);
                 }
             }
-            Draw(ResourceKind.Power, (HumanoidDemand + HeatingPower) * report.PowerSatisfaction, report);
+            Draw(ResourceKind.Power, (HumanoidDemand + ClunkerDemand + HeatingPower + WonBasePower) * report.PowerSatisfaction, report);
         }
 
         /// <summary>What it takes to keep every building warm, on top of what it runs on.</summary>
@@ -99,7 +99,7 @@ namespace Shelter.Logic.Colony
 
         private void FeedCrew(TickReport report)
         {
-            Draw(ResourceKind.Food, People.Count() * CrewNeeds.FoodPerSol, report);
+            Draw(ResourceKind.Food, (People.Count() + LocalsToFeed) * CrewNeeds.FoodPerSol, report);
         }
 
         /// <summary>

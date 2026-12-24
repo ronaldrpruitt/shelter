@@ -98,11 +98,6 @@
   align-items: center;
   gap: 6px;
 }
-.outlaws svg {
-  width: 24px;
-  height: 24px;
-  color: #ff6a4a;
-}
 .pullback {
   position: absolute;
   right: var(--r);

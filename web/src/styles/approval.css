@@ -9,12 +9,16 @@
   border-radius: 12px;
   background: rgb(255 255 255 / 0.06);
 }
+.mood {
+  --mood: #e0b060;
+  color: var(--mood);
+}
 .approval.good,
-.heart.good {
+.mood.good {
   --mood: #8fcf6a;
 }
 .approval.bad,
-.heart.bad {
+.mood.bad {
   --mood: #e8573a;
 }
 .approval > div {
@@ -24,23 +28,9 @@
   margin: 1px 0 7px;
   opacity: 0.8;
 }
-.approval > svg {
-  width: 28px;
-  height: 28px;
-  color: var(--mood);
-  fill: var(--mood);
-}
 .approval i {
   display: block;
   height: 5px;
   border-radius: 3px;
   background: linear-gradient(90deg, var(--mood) calc(var(--f) * 100%), rgb(255 255 255 / 0.14) 0);
-}
-.heart {
-  --mood: #e0b060;
-  display: contents;
-}
-.heart svg {
-  color: var(--mood);
-  fill: var(--mood);
 }

@@ -7,6 +7,8 @@ import { isIdle, outputOf } from './outposts.js';
 
 const CROWD_WIDTH = 44;
 const CROWD_HEIGHT = 46;
+/** A city is drawn wider than the rest, and pins on its houses would take its taps. */
+const CITY_CROWD = 1.6;
 /** Pins this important always show, however close they stand. */
 const ALWAYS_SHOWN = 2;
 
@@ -14,7 +16,8 @@ const ON_THE_MOVE = /Raiders|Team/;
 
 /** How far you have got with a place: 'unseen', 'ready' to build on, or nothing for the rest. */
 function progressOf(place) {
-  if (place.state === 'Exploited' || /Rival|Gang/.test(place.kind) || ON_THE_MOVE.test(place.kind)) return '';
+  if (place.state === 'Exploited' || /Rival|Gang|City/.test(place.kind) || ON_THE_MOVE.test(place.kind))
+    return '';
   if (place.outposts.length) return 'ready';
   return place.state === 'Detected' ? 'unseen' : '';
 }
@@ -24,7 +27,7 @@ function outpostCaption(outpost) {
   if (outpost.heldBy) return `Held by ${outpost.heldBy}`;
   if (outpost.silent) return 'No contact';
   if (isIdle(outpost)) return 'No workers';
-  const output = outputOf(outpost);
+  const output = outpost.buildings ? [] : outputOf(outpost);
   return output.length === 1 ? `+${output[0].amount}` : '';
 }
 
@@ -35,7 +38,7 @@ function captionOf(place, { isSelected, isBuilding, outpost, trip }) {
   if (isBuilding) return 'Being built';
   const news = outpost && outpostCaption(outpost);
   if (news) return news;
-  if (/Rival|Gang/.test(place.kind) && place.state !== 'Exploited') return place.name;
+  if (/Rival|Gang|City/.test(place.kind)) return place.name;
   if (ON_THE_MOVE.test(place.kind)) return PLACE_NAMES[place.kind];
   if (progressOf(place) === 'ready') return 'Build here';
   if (!isSelected || place.kind === 'Unknown') return '';
@@ -96,7 +99,7 @@ export function nearbyPlaces(state, ids, currentId) {
 function rankOf(place, { isSelected, trip }) {
   if (isSelected) return 0;
   if (trip || ON_THE_MOVE.test(place.kind)) return 1;
-  if (/Rival|Gang/.test(place.kind)) return 2;
+  if (/Rival|Gang|City/.test(place.kind)) return 2;
   if (place.state === 'Exploited') return 3;
   if (place.deposit || place.kind === 'SupplyDrop') return 4;
   if (!place.reachable) return 9;
@@ -115,9 +118,13 @@ export function groupCrowdedPins(points) {
   for (const point of points.filter(({ id }) => id !== 'base').sort((a, b) => a.rank - b.rank)) {
     const leader =
       point.rank > ALWAYS_SHOWN &&
-      standing.find(
-        (other) => Math.abs(other.x - point.x) < CROWD_WIDTH && Math.abs(other.y - point.y) < CROWD_HEIGHT,
-      );
+      standing.find((other) => {
+        const reach = other.kind === 'City' ? CITY_CROWD : 1;
+        return (
+          Math.abs(other.x - point.x) < CROWD_WIDTH * reach &&
+          Math.abs(other.y - point.y) < CROWD_HEIGHT * reach
+        );
+      });
     if (!leader) {
       standing.push(point);
       continue;

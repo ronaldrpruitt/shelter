@@ -1,6 +1,7 @@
 // A drone with the player at the stick. The rules (battery, what it sees, being shot at) are in the
 // simulation; this file only knows about hills, the camera and the controls.
 import * as THREE from 'three';
+import { makeArmament } from './flight/armament.js';
 import { foundBeacon, targetBeacon } from './flight/beacons.js';
 import { ChaseCamera } from './flight/chaseCamera.js';
 import { FlightKeys } from './flight/controls.js';
@@ -44,10 +45,18 @@ export class Flight {
     this.group = new THREE.Group();
     const wilderness = buildWilderness(world, this.group, below, (x, z) => this.light(x, z));
     this.fights = wilderness.fights;
+    this.settlements = wilderness.settlements;
+    /** What has a name out there: [{ id, name, mood, at }]. */
+    this.named = below
+      .filter(({ id, name }) => name && wilderness.marks.has(id))
+      .map((place) => ({ place, id: place.id, at: wilderness.marks.get(place.id) }));
     this.marks = wilderness.marks;
     this.guns = wilderness.guns;
-    this.missiles = new Missiles(this, (fight, ...hits) => this.landed(fight, hits));
+    this.missiles = new Missiles(this, (...hit) => this.landed(...hit));
     this.drone = spawn('Drone');
+    this.armament = makeArmament();
+    this.armament.group.visible = false;
+    this.drone.add(this.armament.group);
     this.group.add(this.drone);
     world.scene.add(this.group);
     this.keys = new FlightKeys({
@@ -55,6 +64,7 @@ export class Flight {
       tag: () => on.tag(),
       view: () => on.view(),
       fire: () => this.missiles.fire(),
+      gun: (isHeld) => (this.missiles.isShooting = isHeld),
     });
     this.takeView();
   }
@@ -131,10 +141,12 @@ export class Flight {
     if (this.beacon && this.aim) this.beacon.material.opacity = BEACON * clamp(this.toAim / 45 - 0.5, 0, 1);
     if (this.falling) this.fall(dt);
     else this.climb(dt);
-    for (const fight of this.fights) fight.step(dt);
+    for (const place of [...this.fights, ...this.settlements]) place.step(dt, this.world.puffs);
     this.missiles.step(dt);
     this.poseDrone();
     this.chase.step(this, this.world.ground.height, dt);
+    this.world.camera.updateMatrixWorld();
+    this.on.frame(this);
     this.world.controls.target.set(this.x, 0, this.z);
     this.world.shadowsDirty = true;
     if (this.falling) this.waitForCrash(dt);
@@ -254,6 +266,8 @@ export class Flight {
     const before = this.state,
       now = this.fly(this.since, this.x / REACH, -this.z / REACH, Math.abs(this.v) / CRUISE);
     this.state = now;
+    this.armament.group.visible = now.armed;
+    this.armament.show(now.missiles);
     this.since = 0;
     if (now.hull < before.hull && this.guns.length) this.drawShots();
     for (const place of now.seen) this.notice(place);
@@ -262,10 +276,17 @@ export class Flight {
     this.on.tick(this);
   }
 
-  /** One of its missiles came down. */
-  landed(fight, hits) {
-    const isWon = this.on.struck(fight.id, ...hits);
-    if (isWon) fight.rout();
+  /** A shot hit something, or a missile came down. */
+  landed(target, hits, isMissile) {
+    const isWon = this.on.struck(target?.id || '', hits, isMissile);
+    if (isWon) target.rout?.();
+    // they know who did it
+    if (target?.place && (hits.defenders || hits.building)) target.place.mood = 'foe';
+  }
+
+  /** Metres to a named place. */
+  awayFrom([x, z]) {
+    return Math.hypot(x - this.x, z - this.z);
   }
 
   /** Two shots from the nearest unfriendly base, more or less at the drone. */

@@ -5,6 +5,7 @@ import { listenToKeys } from '../../view/shootout-keys.js';
 import { drawShootout, openShootoutHud, showHit, showHurt } from '../../view/shootout-hud.js';
 import { clearOverlay } from '../../view/overlays.js';
 import { campBeingWatched } from '../../viewmodel/gangs.js';
+import { haulAlert } from '../../viewmodel/news.js';
 
 export const shootoutCommands = (game) => {
   const { ui, world } = game;
@@ -23,14 +24,26 @@ export const shootoutCommands = (game) => {
 
   function finish({ gang, shooter }, hasWon, down) {
     const isHurt = game.flight.health <= 0;
-    sim.finishShootout(gang.id, shooter.id, down, isHurt);
+    const events = sim.finishShootout(gang.id, shooter.id, down, isHurt);
     close();
+    for (const event of events) if (event.kind !== 'haul') ui.say(event.kind, event.text);
     game.save();
-    if (hasWon)
-      game.stop('The camp is yours', [`${shooter.name} and the team are on their way home with everything.`]);
+    const haul = events.find((event) => event.kind === 'haul');
+    if (hasWon && haul) showHaul(haul);
     else if (isHurt)
-      game.stop(`${shooter.name} was hit`, ['The team pulled back. They are bringing them home.']);
-    else ui.say('note', 'The team pulled back');
+      game.stop(`${shooter.name} was hit`, [
+        gang.hunt
+          ? 'They got away, and are on the way home.'
+          : 'The team pulled back. They are bringing them home.',
+      ]);
+    else ui.say('note', gang.hunt ? `${gang.leader} got away` : 'The team pulled back');
+  }
+
+  /** What they had on them, piece by piece. */
+  function showHaul(haul) {
+    const { title, lines, buttons } = haulAlert(haul, game.state);
+    ui.say(haul.kind, haul.text);
+    game.stop(title, lines, buttons);
   }
 
   return {

@@ -1,6 +1,5 @@
 // The bars round the edge of the screen: stores, weather, and everything that is under way.
 import { approvalCard } from './approval.js';
-import { OUTPOST_ICONS } from '../content/places.js';
 import { perSol } from './colony.js';
 import { listOf, shownAmount, signed, sols, wholeNumber } from './format.js';
 
@@ -35,39 +34,41 @@ function weatherWarning({ flare, flareIn, storm, left, warning }) {
   return warning > 0 ? `Dust storm in ${sols(warning)}` : '';
 }
 
-const chip = (go, icon, label, text) => ({ go, icon, label, text });
+const chip = (go, label, text = label) => ({ go, label, text });
 
 const tripChips = ({ trips }) =>
   trips.map((trip) => {
     const arrival = `${trip.phase === 'Outbound' ? 'there' : 'home'} in ${sols(trip.sols)}`;
-    return chip(`open|map|${trip.site}`, 'map', `${listOf(trip.team)}: ${arrival}`, trip.sols);
+    return chip(`open|map|${trip.site}`, `${listOf(trip.team)}: ${arrival}`, `Team ${arrival}`);
   });
 
 const missionChips = ({ missions }) =>
   missions
     .filter((m) => m.sols != null)
-    .map((m) => chip(`open|map|${m.rival}`, 'eye', `${listOf(m.team)}: back in ${sols(m.sols)}`, m.sols));
+    .map((m) =>
+      chip(`open|map|${m.rival}`, `${listOf(m.team)}: back in ${sols(m.sols)}`, `Mission: ${sols(m.sols)}`),
+    );
 
 const droneChips = ({ drones }) =>
   Object.entries(drones.out)
     .filter(([target]) => target !== 'charging')
     .map(([target, solsLeft]) =>
       target === 'rebuilding'
-        ? chip('open|build|DronePad1', 'drone', `New drone: ${sols(solsLeft)}`, solsLeft)
-        : chip(`open|map|${target}`, 'drone', `Drone: ${sols(solsLeft)}`, solsLeft),
+        ? chip('open|build|DronePad1', `New drone: ${sols(solsLeft)}`)
+        : chip(`open|map|${target}`, `Drone: ${sols(solsLeft)}`),
     );
 
 function labChips({ science }) {
   if (!science.finds.length || !science.lab) return [];
   const label = `The lab is studying ${science.things[science.finds[0]]}`;
-  return [chip('open|science', 'flask', label, science.sols > 0 ? science.sols : '!')];
+  return [chip('open|science', label, science.sols > 0 ? `Lab: ${sols(science.sols)}` : 'Lab has no power')];
 }
 
 const outpostChips = ({ outposts }) =>
   outposts
     .filter((o) => o.site && !o.silent)
     .slice(0, MOST_OUTPOST_CHIPS)
-    .map((o) => chip(`visit|${o.site}`, OUTPOST_ICONS[o.name] || 'home', o.name, o.name));
+    .map((o) => chip(`visit|${o.site}`, o.name));
 
 export const storeGauges = (state) => state.resources.map(storeGauge);
 

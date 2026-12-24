@@ -45,9 +45,7 @@ namespace Shelter.Logic.Tests
         public void AfterATrip_TheVehicleNeedsTime_AndTheTeamDoesNot()
         {
             MarsColony c = Colony(out SeededRandom rng);
-            List<MapSite> far = c.Map.Candidates
-                .Where(s => s.Ring <= c.EffectiveReach && !s.RequiresFlight && !MarsColony.IsWalk(s)).ToList();
-            string first = far[0].Id, second = far[1].Id;
+            string first = FarSite.AddTo(c, "far1"), second = FarSite.AddTo(c, "far2");
             Deployment d = c.LaunchDeployment(first, new[] { "c0", "c1" });
             d.Abort(); c.RecoverDeployment(d);
 

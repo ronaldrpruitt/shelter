@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Shelter.Logic.Conflict;
 using Shelter.Logic.Crew;
 using Shelter.Logic.Modules;
 using Shelter.Logic.Resources;
@@ -52,6 +53,7 @@ namespace Shelter.Logic.Colony
         private void RunMaintenanceRepairs(TickReport report)
         {
             int hands = MaintenanceCrewCount;
+            if (hands > 0) hands += (int)ClunkersAt(ClunkerJob.Welder); // it holds things, and somebody has to show it which
             if (hands <= 0) return;
 
             List<ModuleInstance> broken = _modules

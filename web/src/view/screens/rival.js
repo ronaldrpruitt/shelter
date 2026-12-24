@@ -1,6 +1,6 @@
 import { attackerView } from './siege.js';
 import { sols } from '../../viewmodel/format.js';
-import { changeChips, choices, each, esc, icon, primary, tabBar, tag, when } from '../html.js';
+import { changeChips, choices, each, esc, primary, tabBar, tag, when } from '../html.js';
 import { candidatesView, rivalTabsView, teamView } from './shared.js';
 
 const PARTS = [
@@ -11,8 +11,8 @@ const PARTS = [
 ];
 
 function aboutView({ facts, advice }) {
-  const fact = ({ icon: iconName, label, value }) =>
-    `<div class="${value == null ? 'dim' : ''}">${icon(iconName)}<span>${label}</span><b>${value ?? '?'}</b></div>`;
+  const fact = ({ label, value }) =>
+    `<div class="${value == null ? 'dim' : ''}"><span>${label}</span><b>${value ?? '?'}</b></div>`;
   return `<div class="facts">${each(facts, fact)}</div><p class="hint">${advice}</p>`;
 }
 
@@ -53,7 +53,7 @@ function standingView({ mood, isAtWar, warning, trust, revoltLeft }) {
 }
 
 const answerView = ({ text, changes }) =>
-  `<p class="answer" role="status">${icon('check')}<span>${esc(text)}${changeChips(changes)}</span></p>`;
+  `<p class="answer" role="status"><span>${esc(text)}${changeChips(changes)}</span></p>`;
 
 const distressView = ({ solsLeft, attacker, choices: list }) =>
   `<p class="last bad">Under attack. Help within ${sols(solsLeft)}.</p>${attackerView(attacker)}${choices(list)}`;
@@ -65,7 +65,7 @@ export function rivalView(rival, answer) {
     body: [
       rivalTabsView(rival.tabs, 'site'),
       standingView(rival),
-      tabBar('rivalPart', PARTS, rival.part, 'parts'),
+      tabBar('showPart', PARTS, rival.part, 'parts'),
       answer ? answerView(answer) : '',
       rival.distress ? distressView(rival.distress) : '',
       PART_VIEWS[rival.part](rival.content),

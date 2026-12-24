@@ -8,7 +8,7 @@ namespace Shelter.Logic.Colony
 {
     /// <summary>
     /// A colony that cannot go on, often because of what was done to it, looks for somebody to take it in. Everybody
-    /// may bid once and the best offer wins. A friendly one can also simply be bought (asked for, 2026-12-23).
+    /// may bid once and the best offer wins (asked for, 2026-12-23).
     /// </summary>
     public sealed partial class MarsColony
     {
@@ -16,7 +16,7 @@ namespace Shelter.Logic.Colony
         private const double DesperateOdds = .04, HalfGone = .5;
         private const double MostTrustCounts = 60.0, TrustPerShare = 150.0;
         private const double OthersBid = .6, LowestBid = .5, BidSpread = .8;
-        private const double BuyingCosts = 2.5, CalmAfterBidding = 25.0;
+        private const double CalmAfterBidding = 25.0;
 
         /// <summary>Small, fair and generous, as shares of what a colony is worth.</summary>
         private static readonly double[] BidSizes = { .6, 1.0, 1.4 };
@@ -117,30 +117,6 @@ namespace Shelter.Logic.Colony
         {
             rival.Unrest = Math.Min(rival.Unrest, CalmAfterBidding);
             report.AddNews("talk", "Nobody took " + rival.Name + " in. They carry on alone");
-        }
-
-        // -------------------------------------------------------------- buying ---
-
-        /// <summary>Much more than an ally asks for, but they do not say no.</summary>
-        public static double PriceOf(Rival rival) { return ToTens(UnionCost(rival) * BuyingCosts); }
-
-        /// <summary>Whether they would think of selling at all.</summary>
-        public static bool CanBeBought(Rival rival)
-        {
-            bool isFree = !rival.Beaten && !rival.AtWar && rival.Treaty != Treaty.Allied && !IsUpForBids(rival);
-            return isFree && rival.Trading && rival.Relation >= FriendlyAt;
-        }
-
-        public string Buy(string rivalId)
-        {
-            Rival rival = RivalById(rivalId);
-            if (rival == null || !CanBeBought(rival)) return "they are not for sale";
-            double price = PriceOf(rival);
-            if (!Resources.Has(ResourceKind.Materials, price)) return "needs " + price.ToString("F0") + " materials";
-            Resources.Consume(ResourceKind.Materials, price);
-            rival.Strength = 0;
-            Absorb(rival, WorkersInPeace, 1.0);
-            return null;
         }
     }
 }

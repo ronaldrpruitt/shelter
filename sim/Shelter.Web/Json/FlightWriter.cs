@@ -20,6 +20,7 @@ internal static class FlightWriter
         json.WriteNumber("hull", flight?.Hull ?? 0);
         json.WriteBoolean("down", flight == null || flight.Down);
         json.WriteBoolean("home", colony.CanLand);
+        json.WriteBoolean("armed", colony.DronesArmed);
         json.WriteNumber("missiles", flight?.Missiles ?? 0);
         if (flight?.Why != null) json.WriteString("why", flight.Why);
         json.WriteStartArray("seen");
@@ -71,7 +72,12 @@ internal static class FlightWriter
         json.WriteNumber("y", y);
         json.WriteBoolean("known", known);
         json.WriteBoolean("own", own);
-        if (rival != null) RivalWriter.WriteBaseFromAbove(json, "base", colony, rival);
+        if (rival != null)
+        {
+            json.WriteBoolean("ready", colony.IsReadyForDrones(rival));
+            json.WriteBoolean("shielded", colony.HasShield(rival));
+            RivalWriter.WriteBaseFromAbove(json, "base", colony, rival);
+        }
         json.WriteEndObject();
     }
 

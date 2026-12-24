@@ -19,7 +19,7 @@ export const travelCommands = (game) => {
       ui.close();
       game.refresh();
       const trip = tripTo(game.state, siteId);
-      if (!trip.walk && !trip.jet) world.travel(true);
+      world.travel(true, trip.way);
       ui.say('note', `They will be there in ${sols(trip.sols)}`);
       game.save();
     },

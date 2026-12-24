@@ -1,5 +1,5 @@
 // Who is listening for an order, and who the player just looked up.
-import { drawFound, drawSquad } from '../view/hud.js';
+import { drawFound, drawSquad, drawVisiting } from '../view/hud.js';
 import { whereabouts } from '../viewmodel/people.js';
 
 export class Selection {
@@ -67,8 +67,12 @@ export class Selection {
   }
 
   showBar() {
-    const { state, raid } = this.#game;
+    const { state, raid, world } = this.#game;
     if (!state) return;
+    if (world.visit) {
+      drawVisiting(world.visit);
+      return;
+    }
     const lookedUp = state.crew.find((c) => c.id === this.#lookedUpId);
     if (lookedUp && !raid && this.isEmpty) {
       drawFound(lookedUp, whereabouts(state, lookedUp));

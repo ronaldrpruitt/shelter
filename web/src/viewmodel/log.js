@@ -2,10 +2,10 @@
 import { COLONY_NAMES } from '../content/rivals.js';
 
 const FIGHT_KINDS = /^(raid|prisoner|death|theft|kidnap|bandits)$/;
-const COLONY_KINDS = /^(spy|talk|revolt|hello)$/;
+const COLONY_KINDS = /^(spy|talk|revolt|hello|city)$/;
 const PEOPLE_KINDS = /^(join|level|crew|contact)$/;
-const BAD_KINDS = /^(raid|fail|death|theft|kidnap|quiet|short|flare|meteor|quake)$/;
-const GOOD_KINDS = /^(good|join|built|level|found|home|drop|contact|revolt|science|absorb)$/;
+const BAD_KINDS = /^(raid|fail|claim|death|theft|kidnap|quiet|short|flare|meteor|quake)$/;
+const GOOD_KINDS = /^(good|join|built|level|found|home|drop|contact|revolt|science|absorb|city)$/;
 
 export function pageOf({ kind, text, fx }) {
   if (FIGHT_KINDS.test(kind) || /raid|wounded|beat |took over|took back|driven off/.test(text)) return 'war';
@@ -14,7 +14,8 @@ export function pageOf({ kind, text, fx }) {
 }
 
 export function toneOf({ kind, text }) {
-  if (BAD_KINDS.test(kind) || /wounded|was hurt|took over|driven off/.test(text)) return 'worse';
+  if (BAD_KINDS.test(kind) || /wounded|was hurt|took over|driven off|lights are going out/.test(text))
+    return 'worse';
   return GOOD_KINDS.test(kind) ? 'better' : '';
 }
 

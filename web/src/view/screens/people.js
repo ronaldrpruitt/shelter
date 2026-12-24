@@ -21,19 +21,19 @@ function securitySkills(person) {
   return `<div class="fields two">${meter(SKILL.combat)}${meter(SKILL.spying)}</div>`;
 }
 
-const badge = (iconName, label) => `<em class="role">${icon(iconName)}${label}</em>`;
+const badge = (label) => `<em class="role">${label}</em>`;
 
 const badges = ({ humanoid }, inSecurity) =>
-  when(humanoid, badge('robot', 'Robot')) + when(inSecurity, badge('shield', 'Security'));
+  when(humanoid, badge('Robot')) + when(inSecurity, badge('Security'));
 
 /** A person in a list: the whole row opens everything about them. */
 const personRow = (person) =>
   `<button class="person${person.infirm ? ' hurt' : ''}" data-do="open|member|${person.id}">
-    <span class="who"><b>${esc(person.name)}${badges(person, person.inSecurity)}</b><small>${esc(person.status)}</small></span>${icon('right')}
+    <span class="who"><b>${esc(person.name)}${badges(person, person.inSecurity)}${when(person.isUnassigned, '<em class="role free">Unassigned</em>')}</b><small>${esc(person.isUnassigned ? 'Starts work next sol' : person.status)}</small></span>${icon('right')}
     ${skillMeters(person, SKILLS)}</button>`;
 
 const approvalView = ({ word, mood, line, share }) =>
-  `<div class="approval ${mood}">${icon('heart')}<div><b>${word}</b><p>${esc(line)}</p><i style="--f:${share}"></i></div></div>`;
+  `<div class="approval ${mood}"><div><b>${word}</b><p>${esc(line)}</p><i style="--f:${share}"></i></div></div>`;
 
 export function crewView({ summary, approval, humanoids, skills, people }) {
   const key = each(skills, ([name, iconName]) => `<span>${icon(iconName)}${name}</span>`);
@@ -44,16 +44,16 @@ export function crewView({ summary, approval, humanoids, skills, people }) {
 }
 
 const securityRow = (person) =>
-  `<div class="person${person.infirm ? ' hurt' : ''}"><button class="who" data-do="open|member|${person.id}"><b>${esc(person.name)}</b>${when(person.humanoid, `<p>${badge('robot', 'Robot')}</p>`)}<p>${esc(person.status)}</p></button>${standDownButton(person)}${securitySkills(person)}</div>`;
+  `<div class="person${person.infirm ? ' hurt' : ''}"><button class="who" data-do="open|member|${person.id}"><b>${esc(person.name)}</b>${when(person.humanoid, `<p>${badge('Robot')}</p>`)}<p>${esc(person.status)}</p></button>${standDownButton(person)}${securitySkills(person)}</div>`;
 
 const standDownButton = ({ id, doing }) =>
   `<button class="off" data-do="standDown|${id}" ${doing === 'Captive' ? 'disabled' : ''}>Stand down</button>`;
 
 const prisonersView = ({ count, earns, what }) =>
-  `<div class="ship">${icon('lock')}<div><b>${count} prisoner${count > 1 ? 's' : ''}</b><p>+${earns} ${what} every sol</p></div></div>`;
+  `<div class="ship"><div><b>${count} prisoner${count > 1 ? 's' : ''}</b><p>+${earns} ${what} every sol</p></div></div>`;
 
 export function securityView(security) {
-  const { safety, prisoners, mostGuards, guards, candidates } = security;
+  const { safety, prisoners, mostGuards, guards, candidates, guns } = security;
   const guardList = each(guards, securityRow);
   return {
     title: 'Crew',
@@ -62,32 +62,36 @@ export function securityView(security) {
       ${when(safety.hint, `<p class="hint">${safety.hint}</p>`)}
       ${when(prisoners.count, prisonersView(prisoners))}
       <h3>Security ${guards.length} of ${mostGuards}</h3>${guardList || '<p class="hint">Nobody yet.</p>'}
+      ${choices([guns])}
       ${candidates ? candidatesView(candidates, 'Add someone') : ''}`,
   };
 }
 
 /** Something to buy for a person, with its price. */
-const offer = ({ go, icon: iconName = 'shield', title, note, cost, disabled }) =>
-  `<button data-do="${go || ''}" ${disabled ? 'disabled' : ''}>${icon(iconName)}<b>${title}</b><small>${note}</small>${cost ? tag('Materials', cost, { kind: 'Materials' }) : ''}</button>`;
+const offer = ({ go, title, note, cost, disabled, isOwned }) =>
+  isOwned
+    ? `<p class="line owned"><b>${title}</b> ${note}</p>`
+    : `<button data-do="${go || ''}" ${disabled ? 'disabled' : ''}><b>${title}</b><small>${note}</small>${cost ? tag('Materials', cost, { kind: 'Materials' }) : ''}</button>`;
 
-const offers = (heading, list) => `<h3>${heading}</h3><div class="outs">${each(list, offer)}</div>`;
+const offers = (heading, list, why = '') =>
+  `<h3>${heading}</h3>${when(why, `<p class="warn">${why}</p>`)}<div class="outs">${each(list, offer)}</div>`;
 
-const talentView = ({ title, icon: iconName, note }) =>
-  `<p class="line">${icon(iconName)} <b>${title}</b> ${note}</p>`;
+const talentView = ({ title, note }) => `<p class="line"><b>${title}</b> ${note}</p>`;
 
 const ACTIONS_BY_ROLE = {
   captive: () => '<p>They are being held. Somebody in security could break them out.</p>',
-  security: ({ posts, training, talents, lessons }) =>
+  security: ({ posts, training, talents, lessons, noLesson }) =>
     [
       when(posts.length, `<h3>Send them</h3>${choices(posts)}`),
       when(talents.length, `<h3>Skills</h3>${each(talents, talentView)}`),
-      when(lessons.length, offers(talents.length ? 'Teach them more' : 'Teach them', lessons)),
       offers('Gear', training),
+      when(lessons.length, offers(talents.length ? 'Teach them more' : 'Teach them', lessons, noLesson)),
     ].join(''),
-  worker: ({ assignments, training }) =>
-    assignments
+  worker: ({ home, assignments, training }) =>
+    (home ? choices([home]) : '') +
+    (assignments
       ? `<h3>Assigned to</h3>${choices(assignments)}${when(training.length, offers('Gear', training))}`
-      : '',
+      : ''),
 };
 
 export function personView(screen) {

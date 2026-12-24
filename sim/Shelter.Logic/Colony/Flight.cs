@@ -10,6 +10,10 @@ namespace Shelter.Logic.Colony
         public string Why;
         public int Missiles;
         public bool HasFired;
+        /// <summary>Ids of the colonies it shot at.</summary>
+        public HashSet<string> Attacked = new HashSet<string>();
+        /// <summary>Those of them that did not see it coming.</summary>
+        public HashSet<string> Surprised = new HashSet<string>();
         public List<string> Tagged = new List<string>();
     }
 }

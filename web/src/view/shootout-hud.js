@@ -1,5 +1,5 @@
 // The screen in a shootout: a ring to aim with, what you have left, and two buttons for the thumbs.
-import { $, each, icon } from './html.js';
+import { $, each } from './html.js';
 
 const TURN_PER_PIXEL = 0.0042;
 const HIT_MS = 130;
@@ -9,13 +9,13 @@ const isTouchScreen = () => matchMedia('(pointer: coarse)').matches;
 const view = (most) => `<section class="shoot" id="shoot">
     <div class="ring" id="ring"><i></i><i></i><i></i><i></i></div>
     <div class="struck" id="struck"></div>
-    <div class="shotbar"><span class="lives" id="lives">${each(Array.from({ length: most }), () => '<i></i>')}</span><span class="outlaws">${icon('skull')}<b id="outlaws"></b></span></div>
+    <div class="shotbar"><span class="lives" id="lives">${each(Array.from({ length: most }), () => '<i></i>')}</span><span class="outlaws">Outlaws <b id="outlaws"></b></span></div>
     <button class="pullback" data-do="pullBack">Leave</button>
     <p class="flyhint" id="shoothint">${isTouchScreen() ? 'Left thumb moves, right thumb aims' : 'WASD to move, mouse to aim and fire. R reloads, C ducks, Esc frees the mouse'}</p>
     <div class="stick" id="stick"><i></i></div>
-    <button class="duck" id="duck">${icon('shield')}Duck</button>
-    <button class="reload" id="reload">${icon('reload')}Reload</button>
-    <button class="shootkey" id="shootkey">${icon('aim')}<span><b id="ammo"></b><small id="ammoOf"></small></span></button></section>`;
+    <button class="duck" id="duck">Duck</button>
+    <button class="reload" id="reload">Reload</button>
+    <button class="shootkey" id="shootkey"><span><b id="ammo"></b><small id="ammoOf"></small></span></button></section>`;
 
 /** How far this finger moved since last time. */
 function dragOf({ pointerId, clientX, clientY }, last) {
@@ -93,9 +93,10 @@ export function drawShootout(fight) {
   [...$('#lives').children].forEach((bar, i) => bar.classList.toggle('gone', i >= fight.health));
   $('#outlaws').textContent = fight.left + fight.standing().length;
   const isReloading = fight.reloading > 0;
-  $('#ammo').textContent = isReloading ? '…' : fight.ammo;
+  $('#ammo').textContent = isReloading ? '…' : Math.floor(fight.ammo);
   $('#ammoOf').textContent = `/${fight.gun.magazine}`;
   $('#reload').classList.toggle('low', !isReloading && fight.ammo <= fight.gun.magazine / 4);
+  $('#reload').hidden = Boolean(fight.gun.cools);
   $('#reload').disabled = isReloading || fight.ammo === fight.gun.magazine;
   $('#duck').setAttribute('aria-pressed', fight.isDucked);
   $('#ring').classList.toggle('on', fight.nearestAngle() < 0.035);

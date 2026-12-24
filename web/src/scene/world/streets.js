@@ -51,9 +51,9 @@ export class Streets {
     this.cone = new THREE.ConeGeometry(1, 1, 24, 1, true).translate(0, -0.5, 0);
   }
 
-  /** Our own vehicle: a hopper once there is one, a rover until then. */
-  get vehicle() {
-    return this.world.lander ? this.hopper : this.rover;
+  /** Our own vehicles, by how a team travels. */
+  get vehicles() {
+    return { Rover: this.rover, Hopper: this.hopper };
   }
 
   lay() {

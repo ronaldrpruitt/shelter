@@ -58,14 +58,14 @@ A colony goes to war only when it really hates you (trust below -50). Then the f
 - *They agree to join.* They must be your ally, you must have helped them once when they were in need, and they must trust you a lot. Asking costs materials, more for a bigger colony, and only if they say yes. They may say no: hostile colonies often do, and struggling ones seldom do. Ask again 20 sols later. You get their base, four people and all their supplies.
 - *They ask you.* A colony that likes you may ask to join when it is in trouble, or after a revolt has thrown out its leaders. You have 10 sols to say yes. You get their base and four people, but only a quarter of the supplies.
 - *You win the bidding.* A colony that has lost half its soldiers, or whose people are close to revolt, may look for somebody to take it in. Sabotage, assassinations and unrest get it there sooner. You have 6 sols to make one offer: small, fair or generous. Other colonies bid too. The best offer wins, and trust counts for or against you. If you lose, you get your materials back and the winner grows stronger. If nobody bids, they carry on.
-- *You buy them.* A friendly colony that trades with you will sell for two and a half times what an ally would ask, and never says no.
+- *You buy them.* Send a diplomat to ask. They name a price, and you haggle: offer it, or less, and they come down, stand firm or walk away. It is never cheap.
 - *You beat them.* You get their base, three people, and half their supplies. The rest is lost in the fighting. Anybody of yours they were holding comes home.
 
 **A trade agreement** opens swaps under Talk. Nothing is sent by itself: you tap a swap, both sides hand over what it says, and their next convoy comes 6 sols later. Every swap adds a little trust. A trading partner stops robbing your mines and sneaking in, but can still raid you until you make peace.
 
-**Talk to their leader** face to face, once every 12 sols. You can be kind, plain or threatening. Every colony has another kind of leader each game: one loves praise, one will not be pushed, one says what they think, one scares easily, one only cares about the deal, one looks up to you. Listen to how they talk. Scouting them four times tells you outright. Kind words win a little trust, up to 12. Plain words make them hear your diplomat out for 15 sols. A threat can get you materials, or start a war, and it works better the more soldiers you have. If you confront somebody who robbed you, they may pay it all back, pay half, or say they know nothing about it. If a commander is killed or leaders are thrown out, you deal with somebody new.
+**Some colonies hate you.** One lands hating you, or one you know turns against you. They refuse trade, gifts and treaties, and they attack every month or so. In a new game the first attack comes around sol 70. They only listen once the fighting has cost them about a third of their strength, or if you stand by them when somebody else attacks them, or if you send a peace pipe.
 
-**Pick what to sabotage.** After three scouting trips you get a picture of their base, and tap the building to wreck. It stays down for 30 sols. Greenhouse: less food, more unrest, no growth. Reactor: the next raid is 15 sols later and sneaking in is easier. Institute: their weapons fall 80 sols behind. Barracks: no new soldiers, and a weaker raid. Gun turret: an attack is easier. Hopper pad: the next raid is 40 sols later. Anything close to a turret or a barracks is harder to get at. Without a picture, sabotage only hits their weapons.
+**Pick what to sabotage.** After three scouting trips you get a picture of their base, and tap the building to wreck. It stays down until they repair it: 20 sols of work, one building at a time. Greenhouse: less food, more unrest, no growth. Reactor: the next raid is 15 sols later and sneaking in is easier. Institute: their weapons fall 80 sols behind. Barracks: no new soldiers, and a weaker raid. Gun turret: an attack is easier. Hopper pad: the next raid is 40 sols later. Anything close to a turret or a barracks is harder to get at. Without a picture, sabotage only hits their weapons.
 
 **If somebody jumps your team or robs a mine**, they owe you. Under Talk, send a diplomat to ask them to pay. If they refuse, declaring war on them costs you no trust with the others. Colonies that like you leave you alone.
 
@@ -77,8 +77,27 @@ A colony goes to war only when it really hates you (trust below -50). Then the f
 
 Their screen says who attacks, how many, and how long you have. You can look with a drone, send security by land, or fly them there: the hopper sets them down and they are in the fight the next sol. Afterwards you hear how it went, who was hurt, and whether they need more.
 
-**Thanks.** Most leaders you help send something back a few sols later: a bottle, a medal, a party in your name, what they know, or somebody to live with you. A few only take. After two favours with nothing back you can say so to their leader.
+**Thanks.** Most leaders you help send something back a few sols later: a bottle, a medal, a party in your name, what they know, or somebody to live with you. A few only take. 
 
 **Share a discovery or a person.** Both are big gifts, and it works both ways.
 
 **A swap must suit both.** No colony trades away what it needs to live, so you cannot trade a friend to death.
+
+## A colony that is yours
+
+It keeps its buildings, and each one works for you: food, fuel, materials, research. What they use comes out of your stores: about 14 power a sol, and food for the people who stayed. A place that uses more than it makes costs you until you do something about it.
+
+Go to it from the map or from **Yours**. Under **Build here**:
+
+| What | For |
+|---|---|
+| Wall, gun turret, barracks | Keeps raiders out. All three make it a fortress |
+| Solar field | 16 power a sol in full sun |
+| Workshop | 5 materials a sol |
+| Homes | 4 beds |
+| Hopper pad | Travel further |
+| Rail line | 200 to 300 materials and about two weeks, more the further away it is |
+
+**A rail line** is a floating train between the two. Places near that colony are then a short trip without fuel, and the rover and hopper stay free. Guards at either end reach the other in time for a fight.
+
+**Going on from there.** Places close to a colony of yours are within reach even when they are too far from home.

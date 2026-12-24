@@ -19,7 +19,7 @@ export function targetScreen({ id, name, base }) {
       .filter((building) => TARGETS[building.name].about)
       .map((building) => ({
         ...building,
-        note: building.down ? `Wrecked, ${sols(building.down)}` : guardedText(building.watchers),
+        note: building.down ? `Wrecked. Repaired in ${sols(building.down)}` : guardedText(building.watchers),
         mood: building.watchers ? 'bad' : 'good',
         disabled: Boolean(building.down),
       })),

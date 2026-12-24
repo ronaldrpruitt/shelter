@@ -10,7 +10,7 @@ import { afford, buildStep, driveTo, upgradeStep, waitFor } from './steps.js';
 const ENOUGH_GREENHOUSES = 3;
 const FIRST_SOLS = 3;
 
-export const sendMiners = { icon: 'crew', text: 'Send people to run the outpost', do: 'staff|4' };
+export const sendMiners = { text: 'Send people to run the outpost', do: 'staff|4' };
 
 /** Told to go, but kept in by the weather: asking again changes nothing. */
 export const minersAreKeptIn = (state) =>
@@ -20,7 +20,7 @@ export const isFlareNear = ({ weather }) => Boolean(weather.flare || weather.fla
 
 export const staffGreenhouse = (state) =>
   possibleFarmers(state).length
-    ? { icon: 'crew', text: 'Put people in the greenhouse', do: 'staff|1' }
+    ? { text: 'Put people in the greenhouse', do: 'staff|1' }
     : waitFor('Waiting for the crops');
 
 function waterProject(state) {
@@ -32,7 +32,7 @@ function buildIceMine(state) {
   const ice = state.map.find((m) => m.kind === 'Ice' && m.deposit);
   const plan = outpostPlan(state, 'Ice Mine');
   if (!ice || !plan) return null;
-  const step = { icon: 'Water', text: 'Build an ice mine', do: `open|map|${ice.id}` };
+  const step = { text: 'Build an ice mine', do: `open|map|${ice.id}` };
   return afford(state, plan.cost, 'an ice mine', step);
 }
 
@@ -40,7 +40,7 @@ function betterRecyclerOrIce(state) {
   const upgrade = () => upgradeStep(state, 'LifeSupport', 'Upgrade the water recycler');
   const recycler = state.modules.find((m) => m.kind === 'LifeSupport' && m.next);
   if (recycler && resource(state, 'Materials').amount >= recycler.nextCost) return upgrade();
-  const search = driveTo(state, nearestPlace(state, 'Ice', 'Unknown'), 'Look for ice', 'Water');
+  const search = driveTo(state, nearestPlace(state, 'Ice', 'Unknown'), 'Look for ice');
   return search || upgrade() || waitFor('Scanning for ice');
 }
 
@@ -80,7 +80,7 @@ function dirtyPanels(state) {
   if (state.dust <= 0.3 || state.crew.some((c) => c.order === ORDER.repairs)) return null;
   const isFarming = ({ name }) => buildingsOf(state, 'Greenhouse').some((m) => m.staff.includes(name));
   const someoneCould = state.crew.some((c) => c.order === ORDER.auto && c.free && !c.infirm && !isFarming(c));
-  return someoneCould ? { icon: 'Power', text: 'Clean the solar panels', do: 'staff|2' } : null;
+  return someoneCould ? { text: 'Clean the solar panels', do: 'staff|2' } : null;
 }
 
 function emptyOutposts(state) {

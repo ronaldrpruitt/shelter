@@ -29,10 +29,18 @@ internal static class CrewWriter
         json.WriteBoolean("free", colony.CanDefend(member));
         json.WriteNumber("weapon", member.Weapon);
         json.WriteNumber("armour", member.Armour);
+        if (member.Gun != null)
+        {
+            json.WritePropertyName("gun");
+            LuxuryWriter.WriteItem(json, member.Gun);
+        }
         if (member.From != "") json.WriteString("from", member.From);
         if (member.HasJetpack) json.WriteBoolean("jet", true);
         json.WriteNumbers("talents", member.Talents.Select(talent => (int)talent));
-        json.WriteNumber("trainIn", Math.Max(0, member.TrainedSol - colony.Sol));
+        json.WriteString("noLesson", Phrases.Sentence(colony.WhyNoLesson(member)));
+        json.WriteNumber("experience", member.OverallExperience);
+        if (colony.CanTalk(member)) json.WriteBoolean("canTalk", true);
+        if (colony.CanMoveAway(member)) json.WriteBoolean("canMove", true);
         json.WriteNumber("dose", Math.Round(member.CumulativeDoseMSv));
         json.WriteNumber("infirm", member.SolsInfirm);
         json.WriteNumber("order", (int)MarsColony.RoleOf(member));

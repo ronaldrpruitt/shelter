@@ -1,6 +1,6 @@
 // The one thing worth doing next, in the fewest words, and the tap that does it.
 //
-// A hint is { icon, text, sub, do } where `do` is a command, plus:
+// A hint is { text, sub, do } where `do` is a command, plus:
 //   bad    somebody is in danger        wait   nothing to do but let time pass
 //   opt    the topic, when the player may ask not to hear about it again
 import { adviceContext } from './context.js';
@@ -15,6 +15,7 @@ import { rushOffer } from '../rush.js';
 
 /** Good to do even while the colony has a next step of its own. */
 const OPPORTUNITIES = [
+  neighbours.bidForColony,
   prepareForRaid,
   neighbours.meetTerms,
   neighbours.settleWithTired,
@@ -33,6 +34,8 @@ const WHILE_WAITING = [
   growth.buildOreMine,
   neighbours.tradeForGoods,
   neighbours.keepTrading,
+  growth.foundCity,
+  growth.buildInCity,
   growth.digQuarry,
   growth.upgradeWorkshop,
   growth.buildSecondHome,
@@ -68,7 +71,6 @@ function bestHint(state) {
 function goalReminder(state) {
   const goal = state.objectives.find((g) => !g.met);
   return {
-    icon: 'star',
     text: goal ? goal.title : 'Your goals',
     sub: goal ? 'Next goal' : '',
     do: 'open|goals',

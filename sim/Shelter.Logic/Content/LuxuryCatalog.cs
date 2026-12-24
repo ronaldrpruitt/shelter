@@ -3,11 +3,9 @@ using System.Linq;
 
 namespace Shelter.Logic.Content
 {
-    /// <summary>Everything there is. Each colony brought ten of its own from Earth.</summary>
+    /// <summary>Everything there is. Most colonies brought ten of their own from Earth.</summary>
     public static class LuxuryCatalog
     {
-        public const int Kinds = 7;
-
         /// <summary>Homes that are not colonies: found on trips, and made by your own people.</summary>
         public const string Mars = "mars", Workshop = "workshop";
 
@@ -137,14 +135,43 @@ namespace Shelter.Logic.Content
             Item("workshop", "basemodel", "Model of your base", LuxuryKind.Keepsakes, 1),
             Item("workshop", "goldrifle", "Gold-plated rifle", LuxuryKind.Keepsakes, 2),
             Item("workshop", "goldrobot", "Gold-plated robot", LuxuryKind.Keepsakes, 3),
+
+            Item("harmattan", "mintteagold", "Gunpowder tea with mint", LuxuryKind.Treats, 1),
+            Item("harmattan", "yirgacheffe", "Wild forest coffee", LuxuryKind.Treats, 2),
+            Item("harmattan", "boukha", "Fig spirit from Tunis", LuxuryKind.Spirits, 1),
+            Item("harmattan", "constantia", "Sweet wine of Constantia", LuxuryKind.Wine, 3),
+            Item("harmattan", "pinotage", "Pinotage, old bush vines", LuxuryKind.Wine, 1),
+            Item("harmattan", "capebrandy", "Cape brandy, 20 years", LuxuryKind.Brandy, 2),
+            Item("olympia", "retsina", "Retsina from the barrel", LuxuryKind.Wine, 1),
+            Item("olympia", "santorini", "White wine from a volcano", LuxuryKind.Wine, 2),
+            Item("olympia", "commandaria", "Commandaria, 30 years", LuxuryKind.Wine, 3),
+            Item("olympia", "ouzo", "Ouzo from Lesbos", LuxuryKind.Spirits, 1),
+            Item("olympia", "mastiha", "Mastic liqueur", LuxuryKind.Spirits, 2),
+            Item("olympia", "metaxa", "Greek brandy, 40 years", LuxuryKind.Brandy, 3),
+            Item("lakshmi", "darjeeling", "First flush Darjeeling", LuxuryKind.Treats, 2),
+            Item("lakshmi", "kesar", "Saffron sweets", LuxuryKind.Treats, 1),
+            Item("lakshmi", "amrut", "Indian single malt", LuxuryKind.Whisky, 2),
+            Item("lakshmi", "oldmonk", "Dark rum, 18 years", LuxuryKind.Spirits, 1),
+            Item("lakshmi", "feni", "Cashew feni", LuxuryKind.Spirits, 2),
+            Item("lakshmi", "sandal", "Sandalwood tobacco", LuxuryKind.Tobacco, 2),
+            Item("pacifica", "kona", "Coffee from a volcano slope", LuxuryKind.Treats, 2),
+            Item("pacifica", "manuka", "Manuka honey", LuxuryKind.Treats, 1),
+            Item("pacifica", "shiraz", "Barossa shiraz, 1998", LuxuryKind.Wine, 3),
+            Item("pacifica", "sauvignon", "Sauvignon from Marlborough", LuxuryKind.Wine, 1),
+            Item("pacifica", "tasmalt", "Tasmanian single malt", LuxuryKind.Whisky, 3),
+            Item("pacifica", "overproof", "Overproof navy rum", LuxuryKind.Spirits, 2),
         };
 
-        private static readonly Dictionary<string, Luxury> ById = All.ToDictionary(luxury => luxury.Id);
+        private static readonly Dictionary<string, Luxury> ById =
+            All.Concat(TreasureCatalog.Guns).Concat(TreasureCatalog.Jewellery).ToDictionary(luxury => luxury.Id);
+
+        /// <summary>Guns and jewellery too.</summary>
+        public static IEnumerable<Luxury> Everything { get { return ById.Values; } }
 
         /// <summary>Null for something that is no longer in the game.</summary>
         public static Luxury Find(string id) { return id != null && ById.TryGetValue(id, out Luxury found) ? found : null; }
 
-        public static IEnumerable<Luxury> From(string colonyId) { return All.Where(luxury => luxury.Home == colonyId); }
+        public static IEnumerable<Luxury> From(string colonyId) { return Everything.Where(luxury => luxury.Home == colonyId); }
 
         private static Luxury Item(string home, string id, string name, LuxuryKind kind, int rarity)
         {

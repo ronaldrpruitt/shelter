@@ -48,6 +48,26 @@ namespace Shelter.Logic.Colony
             }
         }
 
+        public const int MostNeighbours = 10;
+        private const int SolsUntilInvitedLand = 2;
+
+        /// <summary>Colonies on this map that still stand, and ships on their way.</summary>
+        public int Neighbours { get { return _rivals.Count(r => !r.Beaten) + _strangers.Count; } }
+
+        /// <summary>One more colony for a game that is under way (asked for, 2026-12-23). Null, or why not.</summary>
+        public string InviteColony()
+        {
+            if (Neighbours >= MostNeighbours) return "there is no room for more colonies around here";
+            List<ColonyProfile> unused = ColonyRoster.Others.Concat(ColonyRoster.Latecomers)
+                .Where(p => _rivals.Concat(_strangers).All(r => r.Id != p.Id))
+                .ToList();
+            if (unused.Count == 0) return "every colony there is has landed already";
+            Settle(unused[_rng.NextInt(0, unused.Count)], Sol + SolsUntilInvitedLand, lands: true);
+            ElectLeaders(_rng);
+            StockCellars(_rng);
+            return null;
+        }
+
         private void Settle(ColonyProfile profile, int meetSol, bool lands)
         {
             double angle = WidestGap();
@@ -57,6 +77,7 @@ namespace Shelter.Logic.Colony
                 Relation = profile.Relation,
                 MeetSol = meetSol,
                 Lands = lands,
+                Grudge = profile.Hates,
                 // further out to the north and south only: a phone held upright has no room at the sides
                 Distance = Math.Abs(Math.Sin(angle)) > .7 ? Rival.Far : Rival.Near,
             });

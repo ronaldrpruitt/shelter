@@ -15,7 +15,12 @@ export class Astronaut extends Figure {
     suit ??= rigSuit();
     if (enemy) enemySuit ??= dyeSuit(suit, RED);
     this.setBody(enemy ? enemySuit : suit, mats.live);
-    this.setGun(makeRifle(enemy));
+    this.isEnemy = enemy;
+    this.setGun(this.issuedGun());
+  }
+
+  issuedGun() {
+    return makeRifle(this.isEnemy);
   }
 
   /** Dressed in the colours of another colony. */

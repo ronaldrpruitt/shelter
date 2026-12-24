@@ -1,12 +1,13 @@
 // Your mines and other bases away from home.
 import { ORDER } from '../content/people.js';
-import { OUTPOST_ICONS, OUTPOST_TEXT } from '../content/places.js';
+import { OUTPOST_TEXT } from '../content/places.js';
+import { TARGETS } from '../content/targets.js';
 import { guards, outpostAt } from './colony.js';
-import { listOf } from './format.js';
+import { listOf, sols } from './format.js';
 
 /** Who looks after a place, and what can be done about it. Nothing for places that need no guard. */
 export function guardPost(state, outpost) {
-  if (!outpost.slots || outpost.silent) return null;
+  if ((!outpost.slots && !outpost.buildings) || outpost.silent) return null;
   const isGuarded = outpost.guards.length > 0;
   const ours = guards(state);
   return {
@@ -25,33 +26,90 @@ const amounts = (makes, share) =>
     amount: Math.round(amount * share * 10) / 10,
   }));
 
+const asProducts = (buildings) =>
+  amounts(
+    buildings.reduce((sum, { kind, perSol }) => ({ ...sum, [kind]: (sum[kind] || 0) + perSol }), {}),
+    1,
+  );
+
+const madeIn = (buildings) => asProducts(buildings.filter((b) => b.kind));
+
+/** Everybody at work there. In a base that joined you that is mostly the people who always lived in it. */
+export const workersAt = ({ staff, locals = 0 }) => staff.length + locals;
+
 /** What is dug or grown there with the people it has, as [{ kind, amount }]. */
-export const outputOf = ({ makes, slots, staff }) => amounts(makes, slots ? staff.length / slots : 1);
+export const outputOf = ({ makes, slots, staff, buildings }) =>
+  buildings ? madeIn(buildings.filter((b) => b.works)) : amounts(makes, slots ? staff.length / slots : 1);
+
+/** What is left of that once the place has fed and powered itself. Below zero it comes out of your stores. */
+export function leftOver(outpost) {
+  const net = Object.fromEntries(outputOf(outpost).map(({ kind, amount }) => [kind, amount]));
+  for (const [kind, used] of [
+    ['Food', outpost.usesFood],
+    ['Power', outpost.usesPower],
+  ])
+    if (used) net[kind] = (net[kind] || 0) - used;
+  return amounts(net, 1);
+}
 
 /** What one more person there brings in. */
-export const perWorker = ({ makes, slots }) => amounts(makes, 1 / Math.max(1, slots));
+export const perWorker = ({ makes, slots, buildings }) =>
+  buildings
+    ? madeIn(buildings.filter((b) => b.job && !b.works && !b.down).slice(0, 1))
+    : amounts(makes, 1 / Math.max(1, slots));
 
 /** Nobody is there to do the work, so nothing comes of it. */
-export const isIdle = ({ slots, staff }) => slots > 0 && !staff.length;
+export const isIdle = (outpost) => outpost.slots > 0 && !workersAt(outpost);
+
+/** Its name inside a sentence: "ice mine", "old Vostok base". */
+export const inText = ({ name, buildings }) => (buildings ? name.replace(/^Old/, 'old') : name.toLowerCase());
 
 const standingOutposts = (state) => state.outposts.filter((o) => o.site);
+
+/** Names of yours, and how many of the people who lived there before. */
+function whoWorksAt({ staff, locals }) {
+  const theirs = locals ? [`${locals} of their people`] : [];
+  return listOf([...staff, ...theirs]);
+}
 
 function staffStatus(outpost) {
   if (outpost.heldBy) return { status: `Held by ${outpost.heldBy}`, isBad: true };
   if (outpost.silent) return { status: 'No contact', isBad: true };
-  if (!outpost.slots) return { status: OUTPOST_TEXT[outpost.name] || '', isBad: false };
-  if (!outpost.staff.length) return { status: 'Nobody works here', isBad: true };
-  return { status: listOf(outpost.staff), isBad: false };
+  if (!outpost.slots && !outpost.buildings) return { status: OUTPOST_TEXT[outpost.name] || '', isBad: false };
+  if (isIdle(outpost)) return { status: 'Nobody works here', isBad: true };
+  return { status: whoWorksAt(outpost), isBad: false };
 }
 
 export const ownPlaces = (state) =>
   standingOutposts(state).map((outpost) => ({
     go: `${outpost.silent ? 'site' : 'visit'}|${outpost.site}`,
-    icon: OUTPOST_ICONS[outpost.name] || 'home',
     name: outpost.name,
-    makes: outpost.silent || isIdle(outpost) ? [] : outputOf(outpost),
+    makes: outpost.silent || isIdle(outpost) ? [] : leftOver(outpost),
     ...staffStatus(outpost),
   }));
+
+/** Building by building, what a base that used to be theirs does for you. */
+function buildingRow({ name, kind, perSol, works, down }) {
+  const [product] = kind ? asProducts([{ kind, perSol }]) : [];
+  let trouble = '';
+  if (!works) trouble = down ? 'Damaged in the fighting' : 'Nobody works here';
+  return { name: name, product, does: TARGETS[name].forYou, trouble };
+}
+
+/** What can be put up there, and what is being built now. */
+function worksAt({ id, offers, work, workLeft, workSols, rail }) {
+  if (!offers) return { offers: [], work: null, hasRail: false };
+  return {
+    hasRail: rail,
+    work: work && { name: work, left: sols(workLeft), share: 1 - workLeft / workSols },
+    offers: offers.map(({ name, cost, sols: takes, why }) => ({
+      go: `buildAt|${id}|${name}`,
+      title: name,
+      note: `${(why || TARGETS[name].forYou).replace(/\.$/, '')}. ${cost} materials, ${sols(takes)}`,
+      disabled: Boolean(why),
+    })),
+  };
+}
 
 /** Standing at one of your other places. */
 export function visitScreen(state, siteId) {
@@ -62,19 +120,41 @@ export function visitScreen(state, siteId) {
   const worksSomewhere = (person) => state.outposts.some((o) => o.staff.includes(person.name));
   const onTheWay = state.crew.find((c) => c.order === ORDER.outpost && !worksSomewhere(c));
   let staff = 'Nobody here';
-  if (outpost.staff.length) staff = listOf(outpost.staff);
+  if (workersAt(outpost)) staff = whoWorksAt(outpost);
   else if (onTheWay) staff = `${onTheWay.name} is on the way`;
   const needsStaff = outpost.slots > outpost.staff.length && !onTheWay;
   return {
     name: outpost.name,
-    text: OUTPOST_TEXT[outpost.name],
-    makes: outputOf(outpost),
-    staff: outpost.slots ? staff : '',
+    text: outpost.buildings ? OUTPOST_TEXT.Won : OUTPOST_TEXT[outpost.name],
+    buildings: outpost.buildings?.map(buildingRow),
+    ...worksAt(outpost),
+    people: state.crew.filter((c) => outpost.staff.includes(c.name)).map(({ id, name }) => ({ id, name })),
+    makes: leftOver(outpost),
+    staff: outpost.slots || outpost.buildings ? staff : '',
     outpostId: outpost.id,
     oneMore: needsStaff ? perWorker(outpost) : [],
     needsStaff,
-    isIdle: needsStaff && !outpost.staff.length,
+    isIdle: needsStaff && isIdle(outpost),
     guardPost: guardPost(state, outpost),
     nextSite: others.length > 1 ? nextPlace.site : null,
   };
 }
+
+/** Rail lines to colonies of ours, and how much of each is there: 1 once trains run. */
+const RAIL = 'Rail';
+/** Metres from the middle of the city to where its line ends. */
+const CITY_EDGE = 19;
+
+function cityRail({ city }) {
+  if (city.places?.includes(RAIL)) return [{ id: city.id, share: 1, clear: CITY_EDGE }];
+  return city.work?.name === RAIL
+    ? [{ id: city.id, share: 1 - city.work.left / city.work.sols, clear: CITY_EDGE }]
+    : [];
+}
+
+export const railLines = (state) => [
+  ...state.outposts
+    .filter((o) => o.rail || o.work === 'Rail line')
+    .map((o) => ({ id: o.site, share: o.rail ? 1 : 1 - o.workLeft / o.workSols })),
+  ...cityRail(state),
+];

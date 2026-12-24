@@ -50,8 +50,10 @@ const rivalColonies = (state) =>
       name: rival.name,
       kind: 'Rival',
       won: rival.beaten,
+      // known once it is yours, or once a scout has been there
+      buildings: outpostAt(state, rival.id)?.buildings || rival.base,
       unrest: unrestOf(rival),
-      mood: stance(rival),
+      mood: rival.beaten ? 'friend' : stance(rival),
       state: rival.beaten ? 'Exploited' : 'Detected',
       reachable: true,
       ring: 9,
@@ -82,13 +84,28 @@ const outlawCamps = (state) =>
       ...onBearing(angle, distance),
     }));
 
+/** What it is drawn as, by how much of it stands. */
+const cityOnMap = ({ city }) =>
+  city.founded
+    ? [
+        {
+          ...ALWAYS_NEAR,
+          id: city.id,
+          name: city.name,
+          kind: 'City',
+          model: city.open ? `City${city.places.length + 1}` : 'City0',
+          ...onBearing(city.angle, city.distance),
+        },
+      ]
+    : [];
+
 const whoIs = (state, id) => rivalById(state, id) || gangById(state, id);
 
 /** Missions that are drawn as people on the road. */
 export const missionsOnTheRoad = (state) =>
   state.missions.filter((m) => m.sols != null && m.kind !== MISSION.fight && whoIs(state, m.rival));
 
-const TRIP_SOLS = { [MISSION.scout]: 3, [MISSION.talks]: 3, [MISSION.hunt]: 2 };
+const TRIP_SOLS = { [MISSION.scout]: 3, [MISSION.talks]: 3, [MISSION.hunt]: 2, [MISSION.manhunt]: 2 };
 
 /** 0 at your gate, 1 at theirs. */
 function shareOfTheWay({ kind, sols }) {
@@ -114,6 +131,7 @@ export const placesOnMap = (state) => [
   ...state.map,
   ...rivalColonies(state),
   ...outlawCamps(state),
+  ...cityOnMap(state),
   ...raidersOnTheRoad(state),
   ...teamsOnTheRoad(state),
 ];

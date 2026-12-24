@@ -8,11 +8,6 @@
   background: #1f3f4c;
   line-height: 1.2;
 }
-.ship > svg {
-  width: 28px;
-  height: 28px;
-  color: #bfe6ff;
-}
 .ship > div {
   flex: 1;
 }

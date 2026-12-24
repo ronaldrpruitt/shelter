@@ -37,11 +37,6 @@
   gap: 5px;
   font-size: 15px;
 }
-.newcomers span svg {
-  width: 17px;
-  height: 17px;
-  color: var(--food);
-}
 .newcomers button > svg {
   position: absolute;
   right: 12px;
@@ -53,20 +48,18 @@
 .clock .when {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 8px;
   width: 100%;
   height: 20px;
+  padding: 0 10px;
   color: inherit;
 }
 .when small {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   font-size: 14px;
+  white-space: nowrap;
   color: var(--soft);
-}
-.when small svg {
-  width: 14px;
-  height: 14px;
 }

@@ -14,14 +14,44 @@ namespace Shelter.Logic.Colony
     {
         /// <summary>How much a spy has to know before there is a choice.</summary>
         public const int IntelForTargets = 3;
-        public const int SolsWrecked = 30;
+        /// <summary>One crew does it, one building after another.</summary>
+        public const int WreckRepairSols = 20;
         private const double PerWatcher = .12, HelpInTheDark = .1, HelpWithoutTurret = .12;
         private const double FoodLost = 50.0, Hunger = 14.0;
         private const int ResearchLost = 80, DarkSols = 15, GroundedSols = 40;
 
         public bool IsDown(Rival rival, string building)
         {
-            return rival.Down.TryGetValue(building, out int until) && Sol < until;
+            return rival.Down.ContainsKey(building);
+        }
+
+        /// <summary>How long until it stands again, with everything they repair before it.</summary>
+        public int RepairedIn(Rival rival, string building)
+        {
+            return RepairQueue(rival).TakeWhile(name => name != building).Append(building).Sum(name => rival.Down[name]);
+        }
+
+        /// <summary>What needs the least work comes first.</summary>
+        private static IEnumerable<string> RepairQueue(Rival rival)
+        {
+            return rival.Down.OrderBy(d => d.Value).ThenBy(d => d.Key, StringComparer.Ordinal).Select(d => d.Key);
+        }
+
+        /// <summary>Wrecked stays wrecked until somebody repairs it (asked for, 2026-12-23).</summary>
+        private void AdvanceRepairs(Rival rival, TickReport report)
+        {
+            if (rival.Down.Count == 0 || !HasHandsFree(rival)) return;
+            string building = RepairQueue(rival).First();
+            if (--rival.Down[building] > 0) return;
+            rival.Down.Remove(building);
+            if (rival.Beaten) report.AddNews("built", "The " + building.ToLowerInvariant() + " at " + rival.Name + " is repaired");
+        }
+
+        /// <summary>Nobody repairs anything under fire or in a revolt. At a base of yours it takes somebody who works there.</summary>
+        private bool HasHandsFree(Rival rival)
+        {
+            if (rival.Beaten) return _outposts.Any(o => o.SiteId == rival.Id && !o.Silent && o.Workers > 0);
+            return rival.DistressUntilSol <= Sol && rival.RevoltUntilSol <= Sol;
         }
 
         public List<RivalBuilding> BaseOf(Rival rival)
@@ -58,7 +88,7 @@ namespace Shelter.Logic.Colony
             if (string.IsNullOrEmpty(building) || building == RivalBase.Barracks) WreckWeapons(rival);
             else Stir(rival, 6.0);
             if (string.IsNullOrEmpty(building)) return "weapons at " + rival.Name + ". Their next raid is late, and weaker";
-            rival.Down[building] = Sol + SolsWrecked;
+            rival.Down[building] = WreckRepairSols;
             return "the " + building.ToLowerInvariant() + " at " + rival.Name + ". " + Damage(rival, building);
         }
 

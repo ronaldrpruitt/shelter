@@ -16,15 +16,23 @@ const KEYS = {
   KeyT: 'tag',
   KeyV: 'view',
   KeyF: 'fire',
+  KeyG: 'gun',
 };
 
 export class FlightKeys {
-  /** commands: what to call for the keys that do something once, by name. The rest are held down. */
+  /**
+   * commands: what to call for the keys that do something once, by name. `gun` hears when
+   * it is pressed and let go. The rest are held down.
+   */
   constructor(commands) {
     this.commands = commands;
     this.held = new Set();
     this.onDown = (event) => this.press(event);
-    this.onUp = (event) => this.held.delete(KEYS[event.code]);
+    this.onUp = (event) => {
+      const key = KEYS[event.code];
+      if (key === 'gun') commands.gun(false);
+      this.held.delete(key);
+    };
     addEventListener('keydown', this.onDown);
     addEventListener('keyup', this.onUp);
   }
@@ -34,7 +42,8 @@ export class FlightKeys {
     if (!key) return;
     event.preventDefault();
     if (event.repeat) return;
-    if (this.commands[key]) this.commands[key]();
+    if (key === 'gun') this.commands.gun(true);
+    else if (this.commands[key]) this.commands[key]();
     else this.held.add(key);
   }
 

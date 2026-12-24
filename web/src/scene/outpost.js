@@ -7,9 +7,11 @@ import { angleBetween, FULL_TURN } from './maths.js';
 import { models } from './models/registry.js';
 import { disposeInstances, instanced, spawn, standing } from './models/spawn.js';
 import { rng } from './noise.js';
+import { reachOf } from './outpost/plans.js';
 
 const SLIM = new Set(['Mast', 'Flag']),
   MOST_PEOPLE = 6,
+  LEAST_ROAM = 24,
   ROCKS = 260,
   WALKING_SPEED = 1.1;
 
@@ -19,9 +21,13 @@ export class Visit {
     this.world = world;
     this.x = at.x * REACH;
     this.z = -at.y * REACH;
+    this.name = at.name;
+    /** How far the view may wander from the middle of it. */
+    this.roam = Math.max(LEAST_ROAM, reachOf(pieces) * 0.8);
     this.group = new THREE.Group();
     /** Ground that is taken: [x, z, radius] from the middle of the place. */
     this.taken = [];
+    world.ground.level([{ x: this.x, z: this.z, radius: reachOf(pieces) }]);
     for (const piece of pieces) this.addPiece(...piece);
     this.addRocks();
     this.people = Array.from({ length: Math.min(MOST_PEOPLE, people) }, (_, i) => this.addPerson(i));

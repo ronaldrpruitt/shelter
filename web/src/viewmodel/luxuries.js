@@ -1,6 +1,7 @@
 // Old bottles, sweets and keepsakes: what you own, what others have, and what their leaders like.
-import { KIND_ICONS, LUXURY_LOOKS, RARITY_NAMES } from '../content/luxuries.js';
-import { leaderName } from './audience.js';
+import { GUNS } from '../content/guns.js';
+import { LUXURY_LOOKS, RARITY_NAMES } from '../content/luxuries.js';
+import { leaderName } from './leaders.js';
 import { amountOf } from './colony.js';
 import { sols } from './format.js';
 
@@ -11,23 +12,38 @@ const TASTES = [
   'They love these',
 ];
 const MOST_SWAPS = 4;
+const MOST_OFFERS = 2;
 
-const taste = (rival, { kind, home }) => (home === rival.id ? TASTES[0] : (TASTES[rival.tastes[kind]] ?? ''));
+const INSULTED = 'They took it as a threat';
 
-const asCard = (item, note) => ({ item, go: `showItem|${item.item}`, title: item.name, note });
+function taste(rival, { kind, home }) {
+  if (home === rival.id) return TASTES[0];
+  const liked = rival.tastes[kind];
+  return liked < 0 ? INSULTED : (TASTES[liked] ?? '');
+}
+
+export const isGun = ({ kind }) => kind === 'Guns';
+
+/** Guns say who made them too. Whose it was last makes it dearer. */
+export function storyOf({ id, owner }) {
+  const gun = GUNS[id];
+  const story = gun ? `${gun.maker}. ${gun.story}` : LUXURY_LOOKS[id][2];
+  return owner ? `${story} The last to carry it was ${owner}.` : story;
+}
+
+export const asCard = (item, note) => ({ item, go: `showItem|${item.item}`, title: item.name, note });
 
 /** One thing up close. */
-const asDetail = (item) => ({
+export const asDetail = (item) => ({
   item,
   name: item.name,
   kind: item.engraved ? `${RARITY_NAMES[item.rarity]}, engraved` : RARITY_NAMES[item.rarity],
-  icon: KIND_ICONS[item.kind],
-  story: LUXURY_LOOKS[item.id][2],
+  story: storyOf(item),
 });
 
 const canPay = (state, cost) => amountOf(state, 'Materials') >= cost;
 
-function engraveAction(state, item) {
+export function engraveAction(state, item) {
   const { engraving, noWork } = state.luxuries;
   if (item.engraved) return null;
   return {
@@ -39,7 +55,7 @@ function engraveAction(state, item) {
 
 /** For the whole colony. A keepsake cannot be shared out. */
 function shareAction({ treatIn }, item) {
-  if (item.kind === 'Keepsakes') return null;
+  if (/Keepsakes|Jewellery/.test(item.kind)) return null;
   return {
     label: treatIn ? `Share one again in ${sols(treatIn)}` : 'Share it with your people',
     go: `shareWithPeople|${item.item}`,
@@ -50,12 +66,46 @@ function shareAction({ treatIn }, item) {
 const sellAction = ({ id, pays, noLuxuries, war }, { item }) =>
   noLuxuries || war ? null : { label: `Sell it for ${pays[item]} materials`, go: `sellLuxury|${id}|${item}` };
 
-/** Everything you own, or the one that was picked. */
+/** Who would pay most for it, without walking round to ask everybody. */
+export function bestOffers(state, { item }) {
+  return [...cityOffer(state, item), ...colonyOffers(state, item)];
+}
+
+const cityOffer = ({ city }, item) =>
+  city.places?.includes('Market')
+    ? [
+        {
+          go: `sellInCity|${item}`,
+          title: `Sell it in ${city.name}`,
+          note: `${city.pays[item]} credits`,
+        },
+      ]
+    : [];
+
+function colonyOffers(state, item) {
+  return state.rivals
+    .filter((r) => !r.beaten && !r.war && !r.noLuxuries)
+    .sort((a, b) => b.pays[item] - a.pays[item])
+    .slice(0, MOST_OFFERS)
+    .map((r) => ({
+      go: `sellLuxury|${r.id}|${item}`,
+      title: `Sell to ${r.name}`,
+      note: `${r.pays[item]} materials`,
+    }));
+}
+
+/** Everything you own, or the one that was picked. Guns hang on a wall of their own. */
 export function collectionScreen(state, picked) {
-  const { owned, makes, found, all, noWork, awards } = state.luxuries;
+  const { makes, found, all, noWork, awards } = state.luxuries;
+  const owned = state.luxuries.owned.filter((item) => !isGun(item));
   const mine = owned.find((o) => o.item === picked);
   if (mine)
-    return { detail: asDetail(mine), share: shareAction(state, mine), engrave: engraveAction(state, mine) };
+    return {
+      detail: asDetail(mine),
+      offers: bestOffers(state, mine),
+      share: shareAction(state, mine),
+      engrave: engraveAction(state, mine),
+    };
   const making = makes.find((m) => `make:${m.id}` === picked);
   if (making)
     return {
@@ -108,22 +158,20 @@ const swapsFor = (state, rival, wanted) =>
           go: `swapLuxury|${rival.id}|${mine.item}|${wanted.id}`,
         }));
 
-function greatGifts({ luxuries }, { id, lesson, giftIn, war }) {
+function greatGifts({ luxuries }, { lessons, giftIn, war }) {
   const isWaiting = Boolean(giftIn || war);
-  const pause = giftIn ? `Again in ${sols(giftIn)}` : '';
+  const pause = (war && 'You are at war') || (giftIn && `Again in ${sols(giftIn)}`);
   return [
-    lesson && {
-      go: `shareDiscovery|${id}`,
-      icon: 'star',
+    lessons.length && {
+      go: 'pickWho|lesson',
       title: 'Share a discovery',
-      note: pause || lesson,
+      note: pause || (lessons.length > 1 ? `Pick one of ${lessons.length}` : lessons[0].name),
       disabled: isWaiting,
     },
     luxuries.spare && {
-      go: `sendPerson|${id}`,
-      icon: 'crew',
+      go: 'pickWho|move',
       title: 'Send them somebody',
-      note: pause || `${luxuries.spare} moves there for good`,
+      note: pause || 'Pick who moves there for good',
       disabled: isWaiting,
     },
   ].filter(Boolean);
@@ -168,6 +216,7 @@ const REACTIONS = [
 export function sentText(after, { id, kind, home, name }) {
   if (id === 'peacepipe') return `${leaderName(after)} shares the peace pipe. A diplomat will be heard`;
   const delight = home === after.id ? 0 : after.tastes[kind];
+  if (delight < 0) return `${leaderName(after)} asks if that was a threat: ${name}`;
   return REACTIONS[delight](leaderName(after), name);
 }
 
@@ -177,7 +226,6 @@ export const itemInNews = (event, state) =>
 
 export const luxuriesLink = ({ luxuries }) => ({
   go: 'open|luxuries',
-  icon: 'wine',
   title: 'Luxuries and keepsakes',
-  note: `You have ${luxuries.owned.length}`,
+  note: `You have ${luxuries.owned.filter((item) => !isGun(item)).length}`,
 });

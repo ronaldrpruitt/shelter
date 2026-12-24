@@ -32,13 +32,21 @@
 }
 .chips {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  pointer-events: none !important;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 .chips > * {
-  pointer-events: auto;
+  flex: none;
+  min-height: 34px;
+  white-space: nowrap;
+}
+.chips .storm {
+  display: grid;
+  place-items: center;
 }
 .field {
   font-variant-numeric: tabular-nums;
@@ -49,4 +57,14 @@
 .side .on {
   background: var(--power);
   color: #3b2a02;
+}
+/* over an open window, or the reason a button did nothing would be hidden behind it */
+:has(> #sheet:not([hidden])) > .toasts {
+  z-index: 8;
+}
+@media (max-width: 759px) {
+  :not(.mapping):has(> #sheet:not([hidden])) > .toasts {
+    top: calc(var(--t) + 56px);
+    bottom: auto;
+  }
 }

@@ -1,5 +1,7 @@
 # Shelter
 
+Build a colony on Mars.
+
 **[Play it here](https://ronaldrpruitt.github.io/shelter/)** (works on a phone, nothing to install)
 
 ![The colony](docs/images/colony.jpg)
@@ -17,13 +19,22 @@ There is also something at the far edge of the map that has been calling since b
 - **Your security team does it all.** Train someone to guard the base, or to sneak into someone else's. An untrained spy will probably be caught.
 - **Robots grow with you.** The first one lands with the crew, unarmed and useful. Train it and gear it up and it turns into something else.
 - **You don't have to fight.** Trade, help people out, make friends. It works, and it's cheaper.
+- **Take colonies over, or buy them.** Once a colony is yours, its people, its buildings and what it makes are yours too.
+- **Found a city.** Build it with the colonies you trade with. It has its own money, a market, a bar, a wanted board and a card table.
+- **Fly the drone.** Look for ice, ore and wrecks, or arm it. Surprise works once. After that they are ready for you, and the strongest colonies have a shield.
 - **Or fight in person.** When your team finds an outlaw camp, you can take the shot yourself, in first person.
 - **The seasons matter.** Winter brings frost, weak sun and a bigger heating bill. Summer brings dust storms.
 
+## What it looks like
+
 | | |
 |---|---|
-| ![The map](docs/images/map.jpg) | ![A person's card](docs/images/person.jpg) |
-| The land around you, and who else lives there | Tap anyone to see what they can do |
+| ![The map, with the city's menu open](docs/images/map.jpg) | ![Flying the drone towards another colony](docs/images/drone.jpg) |
+| The land around you, and the city you founded | Flying the drone out to a neighbour |
+| ![A shootout with outlaws](docs/images/shootout.jpg) | ![Blackjack against a robot dealer](docs/images/cards.jpg) |
+| An outlaw camp, through your own eyes | The card table in the city |
+| ![A person's card](docs/images/person.jpg) | |
+| Tap anyone to see what they can do | |
 
 There is a longer [playbook](docs/playbook/README.md) if you want the details.
 

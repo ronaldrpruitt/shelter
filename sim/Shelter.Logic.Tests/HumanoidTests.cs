@@ -230,7 +230,7 @@ namespace Shelter.Logic.Tests
             colony.AddCrew(new CrewMember("c1", "Ana", 4));
             colony.Resources.Add(ResourceKind.Materials, 9000);
             colony.Resources.Add(ResourceKind.Fuel, 9000);
-            MapSite far = new MapSite("far", "Far", 2, MapSiteKind.OreDeposit, .5, 0, 1);
+            MapSite far = new MapSite("far", "Far", 3, MapSiteKind.OreDeposit, .5, 0, 1);
             colony.Map.Add(far);
             far.Detect();
             colony.SetVehicle(Shelter.Logic.Vehicles.VehicleTier.Rover);
@@ -247,7 +247,7 @@ namespace Shelter.Logic.Tests
             Assert.That(colony.Resources.AmountOf(ResourceKind.Fuel), Is.GreaterThan(5), "fuel");
             Assert.That(far.IsAvailable, Is.True, "available");
             Assert.That(colony.SendExpedition("far", new[] { "h1" }), Is.True);
-            Assert.That(colony.Driving, Is.Null);
+            Assert.That(colony.InVehicle(TripWay.Rover), Is.Null);
         }
     }
 }

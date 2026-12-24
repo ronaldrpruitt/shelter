@@ -39,7 +39,7 @@ namespace Shelter.Logic.Colony
         private static void Warm(Rival rival, double amount)
         {
             if (amount > 0.0 && !rival.Stood) amount = Math.Max(0.0, Math.Min(amount, BoughtLimit - rival.Relation));
-            rival.Relation = Math.Max(-100.0, Math.Min(100.0, rival.Relation + amount));
+            rival.Relation = Math.Max(-100.0, Math.Min(rival.Grudge ? GrudgeCap : 100.0, rival.Relation + amount));
         }
 
         // ------------------------------------------------------------- trade ---
@@ -139,6 +139,7 @@ namespace Shelter.Logic.Colony
         {
             Rival rival = RivalById(rivalId);
             if (rival == null || rival.Beaten) return "they are gone";
+            if (rival.Grudge) return Shuns;
             if (Sol < rival.NextGiftSol) return "they just had one. Try again in " + (rival.NextGiftSol - Sol) + " sols";
             if (!Resources.Has(ResourceKind.Materials, GiftMaterials))
                 return "needs " + GiftMaterials.ToString("F0") + " materials";
@@ -221,6 +222,7 @@ namespace Shelter.Logic.Colony
         /// <summary>You stood beside them. It makes a friend of them sooner.</summary>
         private static void StandBeside(Rival rival)
         {
+            rival.Grudge = false;
             if (rival.Stood) return;
             rival.Stood = true;
             rival.Gifts = 0;

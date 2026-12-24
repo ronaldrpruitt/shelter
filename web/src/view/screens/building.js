@@ -14,15 +14,16 @@ function introView({ job, building, text, repair }) {
 }
 
 function postsView({ posts, building, staffing }) {
-  const post = (name) => `<span class="${name ? '' : 'empty'}">${icon('crew')}${esc(name || 'Empty')}</span>`;
+  const post = (name) => `<span class="${name ? '' : 'empty'}">${esc(name || 'Empty')}</span>`;
   const bonus = `<p class="good">Skilled people: +${percent(building.bonus)}</p>`;
   return `<div class="posts">${each(posts, post)}</div><p>${staffing}</p>${when(building.bonus > 0, bonus)}`;
 }
 
 function candidatesView({ candidates, building }) {
-  const button = ({ id, name, level, icon: iconName }) =>
-    `<button data-do="post|${id}|${building.id}">${esc(name)}<small>${icon(iconName)}${level}</small></button>`;
-  return `<div class="team">${each(candidates, button)}</div>`;
+  // whoever has a job can still be moved, but it says what they would leave
+  const row = ({ id, name, level, icon: iconName, job }) =>
+    `<button class="jobrow${job ? ' taken' : ''}" data-do="post|${id}|${building.id}"><b>${esc(name)}</b><em>${icon(iconName)}${level}</em><small>${esc(job || 'Unassigned')}</small></button>`;
+  return `<div class="jobs-list">${each(candidates, row)}</div>`;
 }
 
 function shortcutView({ building, study }) {
@@ -32,12 +33,11 @@ function shortcutView({ building, study }) {
   return building.kind === 'Barracks' ? secondary('Your security', 'open|crew|guard') : '';
 }
 
-function actionsView({ building, canSendStaff, canMove, candidates, upgrade, vehicle, arms }) {
+function actionsView({ building, canSendStaff, canMove, upgrade, vehicle }) {
   return [
-    when(canSendStaff, secondary(candidates ? 'Done' : 'Send someone in', 'pickTeam')),
+    when(canSendStaff, secondary('Send someone in', 'pickTeam')),
     when(canMove, secondary('Move', `moveBuilding|${building.id}`)),
     upgrade ? primary(upgrade.label, `upgrade|${building.id}`, upgrade.disabled) : '',
-    arms ? secondary(arms.label, 'armDrones') : '',
     vehicle ? primary(esc(vehicle.label), 'upgradeVehicle', vehicle.disabled) : '',
   ].join('');
 }
@@ -46,6 +46,13 @@ export function buildingView(screen) {
   if (!screen) return { title: 'Gone', body: '' };
   const { building, name, job, posts, candidates, humanoids, makes } = screen;
   if (!building) return { title: esc(name), body: jobView(job) };
+  // picking somebody takes the whole screen: the list is long enough
+  if (candidates)
+    return {
+      title: `${esc(name)}<small>Send who?</small>`,
+      body: postsView(screen) + candidatesView(screen),
+      foot: secondary('Done', 'pickTeam'),
+    };
   const bunks = tag('crew', building.bunks, { label: 'bunks' });
   return {
     title: esc(name),
@@ -53,9 +60,8 @@ export function buildingView(screen) {
       introView(screen),
       `<div class="line big">${amounts(makes, '+')}${amounts(building.uses, '−')}${when(building.bunks, bunks)}</div>`,
       when(posts.length, postsView(screen)),
-      candidates ? candidatesView(screen) : '',
       shortcutView(screen),
-      humanoids ? infoCard(humanoids, 'robot') : '',
+      humanoids ? infoCard(humanoids) : '',
     ].join(''),
     foot: actionsView(screen),
   };

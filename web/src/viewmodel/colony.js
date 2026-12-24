@@ -1,5 +1,6 @@
 // Questions about the state of the colony that several screens ask. Pure functions: state in, answer out.
 import { ORDER, SKILL } from '../content/people.js';
+import { MISSION } from '../content/rivals.js';
 
 export const resource = (state, name) => state.resources.find((r) => r.name === name);
 
@@ -15,10 +16,10 @@ export const hasWorking = (state, kind) => state.modules.some((m) => m.kind === 
 
 export const guards = (state) => state.crew.filter((c) => c.order === ORDER.guard);
 
-/** Fit to go outside, and not already busy somewhere. */
 /** The team that is on its way to a place, or on its way back from it. */
 export const tripTo = (state, siteId) => state.trips.find((trip) => trip.site === siteId);
 
+/** Fit to go outside, and not already busy somewhere. */
 export const canLeave = (person) => person.eva && person.free;
 
 /** Whoever in security is free and best at working unseen. */
@@ -28,6 +29,11 @@ export const bestAgent = (state) =>
     .sort((a, b) => b.levels[SKILL.spying] - a.levels[SKILL.spying])[0];
 
 export const missionOf = (state, personId) => state.missions.find((m) => m.ids.includes(personId));
+
+/** Everybody away on a job that ends soon. A manhunt can take a season, and the colony goes on without it. */
+export const teamsAway = (state) => state.missions.filter((m) => m.kind !== MISSION.manhunt);
+
+export const personNamed = (state, id) => state.crew.find((c) => c.id === id)?.name;
 
 export const rivalById = (state, id) => state.rivals.find((r) => r.id === id);
 
@@ -61,3 +67,7 @@ export const rivalTabs = (state, currentId) =>
 
 /** Robots need no beds, so more only matter when newcomers do not fit in the free ones. */
 export const needsBeds = (state) => state.waiting > state.bunks;
+
+/** How many more could work in a building now. A lab is only waited for when there is something to study. */
+export const openPlacesIn = (state, { ok, kind, slots, staff }) =>
+  ok && (kind !== 'Laboratory' || state.science.finds.length) ? Math.max(0, slots - staff.length) : 0;

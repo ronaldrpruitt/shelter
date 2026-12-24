@@ -227,6 +227,7 @@ namespace Shelter.Logic.Tests
         {
             // The failure case must be real, or survival means nothing.
             MarsColony colony = StarterColony(seed: 7);
+            colony.AutopilotEnabled = false;
             foreach (CrewMember member in colony.LivingCrew.ToList())
                 colony.AssignCrew(member.Id, AssignmentKind.Idle);
 

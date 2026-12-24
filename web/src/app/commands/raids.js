@@ -22,8 +22,9 @@ export const raidCommands = (game, commands) => {
   return {
     /** They are here. Nothing pops up: the vehicles drive in and the banner says how many. */
     alarm() {
-      ui.close();
       world.visit?.end();
+      ui.root.classList.remove('visiting');
+      ui.close();
       clearOverlay();
       game.isPaused = false;
       game.raiderName = game.state.raid.rival;

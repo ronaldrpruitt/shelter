@@ -66,7 +66,7 @@ Add to this file the moment feedback comes in; change the status when it ships.
 | Take over another colony, by war or by talking | done: beat them, or ask a close ally to join |
 | A colony in trouble asks to join, or goes to the highest bidder | done |
 | A neutral colony jumped my team: can I confront them? | done: a diplomat can ask them to pay, and friendly ones do not do it |
-| Talk to their leader face to face, with a character of their own | done: kind, plain or a threat, and a threat can mean war |
+| Talk to their leader face to face | dropped again: it added nothing |
 | Never seen an all black robot | done: the third set of gear, which needs a barracks. The button says so now |
 | Jetpacks for robots | done |
 | More people, more output; more people on repairs, sooner fixed | done: every place filled is an equal share, and the building's screen says so |
@@ -75,7 +75,7 @@ Add to this file the moment feedback comes in; change the status when it ships.
 | Pick what to sabotage, from a scout's picture; harder near a turret | done |
 | What a colony under attack is up against; watching it from a drone | done: who, how many, how long, and you can fly over the real fight |
 | A detailed view of a colony from the drone | done: their real base |
-| Missiles on the drone, with stray hits | done: six a flight, and hitting a friend's building costs trust |
+| Missiles on the drone, with stray hits | done: six a flight, and hitting a friend's building costs trust. Since then no need to buy them |
 | Hear what happened after sending help | done, and they say when they need more |
 | Something in return for helping | done: thanks, medals, bottles, knowledge, people |
 | Luxuries to collect, give, sell and engrave | done: about a hundred |
@@ -99,6 +99,15 @@ Add to this file the moment feedback comes in; change the status when it ships.
 | Map points slide away when you tap them | fixed: pressing one used to pull it off its spot. Crowded places are listed in the card |
 | Another person or an AI as a rival | idea for later |
 | Public repository, README, GitHub Pages | ready; making it public is up to you |
+| People you shoot fall over like a statue, and walk through rocks | done: they crumple, and go round |
+| What did I win in the shootout? | done: a window shows guns, jewellery and materials |
+| Who is already assigned, and which buildings need people? | done: Buildings, then Who works where |
+| Some colonies should be hostile; nobody ever attacks | done: one hates you from around sol 48, and attacks |
+| Build at a captured colony, pay for what it uses, expand from it | done |
+| A rail line to a captured colony | done: a floating train, with stations |
+| Make stores bigger | done: a third size, and a button on the store's own screen |
+| Why can I not press this button? | done: every grey button says why |
+| Several teams out at once | done: hopper, rover, jetpacks and on foot |
 
 ## Round 9 (2026-12-23)
 
@@ -232,6 +241,43 @@ a won game no longer suggests calming a colony that has left.
 | Drop the rover cutaway scenes; trips happen in the background | done |
 | Crew say "Auto" instead of a job title | done |
 | Plus and minus on the top bar | done |
+
+## Buildings and a play-through (2026-12-23)
+
+| Asked for | Status |
+|---|---|
+| Put people in buildings by themselves | done: one in every building before a second anywhere, then the mines |
+| Buildings sink into the dirt, mostly at captured bases | done: the ground is level under every colony |
+| The window of a captured base crops its top | done |
+| One place for every colony, its buildings, and what is being built | done: the Buildings button |
+| Play it through and fix what is wrong | done: 306 sols, see below |
+
+Found by playing: people on repairs were counted twice, a hint could stay up for 50 sols, a colony for sale went unmentioned when a raid came on the same sol, the news number was always 99, the gate looked shut when it was open, and the map used half a phone screen.
+
+## Futuristic buildings (2026-12-23)
+
+| Asked for | Status |
+|---|---|
+| Buildings that look like the future, like the new wall and train | done: 15 kinds of building at every level, the walkways and the lamps, drawn from sci-fi references |
+| Buildings sink into the slope at the edge of the main base | done: each gets a level plot, and rocks in the way are cleared |
+| Buildings stay empty although everyone is assigned | done: a building only stays empty when food is short or there are too few people, and the screen says which |
+| Rail visible at the base too, and in proportion | done |
+| Look round a captured base with its window closed | done |
+| Start the cities | steps 1 and 2 done, the rest after playing them |
+| A ready-made colony with a city, for testing | done |
+| Taps near the city open other places; things drawn wrongly in the street | fixed, not yet tried on a real phone |
+| The drone takes off with its weapons on | done: a gun and four missiles, as soon as you have any weapon |
+| Names over the colonies while flying | done, over the city and home too |
+| One armed drone could wipe out a colony | done: surprise works once in 20 sols, turrets shoot back hard, most soldiers take cover |
+| Bombed buildings stood again on the next flight, and 30 sols is silly | done: they stay wrecked until that colony repairs them |
+| A shield should stop drones | done: the strongest colonies have one, until their reactor is wrecked |
+| Walking round the city in first person is dumb, just give me the menus | done: the city opens as a list of its places, and the card table is a window of its own |
+| Guards button on the right is pointless | done: gone. It was hidden in a raid, the only time it helped. Tap a guard, then a spot |
+| Numbers at the top run into each other | done: the change stands under the amount on phones |
+| The line under the title is dumb | done: "Build a colony on Mars." |
+| So many icons that it feels like AI made it | done: words instead. Solid icons on the four main buttons; the rest stay on map pins, prices, skills and play buttons |
+| Too much at the top of a phone screen | done: Hide puts it all away, and that button turns red when something is wrong |
+| No more raids | noted: the number stays as it is |
 
 ## Rounds 1 and 2 (2026-12-22)
 

@@ -93,6 +93,10 @@ public static partial class Bridge
     [JSExport]
     public static string Post(string crewId, string moduleId) => CrewOrders.Post(Colony, crewId, moduleId);
 
+    /// <summary>Everybody goes where they are needed now, whoever was placed by hand too.</summary>
+    [JSExport]
+    public static string FillEveryPlace() => Phrases.Sentence(Colony.FillEveryPlace());
+
     /// <summary>Sends somebody to work at one of our mines.</summary>
     [JSExport]
     public static string WorkAt(string crewId, string outpostId) => CrewOrders.WorkAt(Colony, crewId, outpostId);
@@ -100,6 +104,9 @@ public static partial class Bridge
     /// <summary>Better gear or a hard week for one person. Empty, or why not.</summary>
     [JSExport]
     public static string Kit(string crewId, string what) => CrewOrders.Kit(Colony, crewId, what);
+
+    [JSExport]
+    public static string BringHome(string crewId) => Phrases.Sentence(Colony.BringHome(crewId));
 
     [JSExport]
     public static string StandDown(string crewId) => Phrases.Sentence(Colony.StandDown(crewId));
@@ -114,6 +121,14 @@ public static partial class Bridge
     [JSExport]
     public static string TeamWorth(string crewCsv, string guardCsv)
         => JsonText.Build(json => TripWriter.WriteTeamWorth(json, KnownCrew(crewCsv), KnownCrew(guardCsv)));
+
+    [JSExport]
+    public static string PlanTrip(string siteId, string crewCsv, string guardCsv)
+    {
+        List<string> guards = KnownCrew(guardCsv).Select(c => c.Id).ToList();
+        List<string> everyone = KnownCrew(crewCsv).Select(c => c.Id).Union(guards).ToList();
+        return JsonText.Build(json => TripWriter.WritePlan(json, Colony.PlanTrip(siteId, everyone, guards.Count)));
+    }
 
     /// <summary>What the teams that came home this sol brought, for the card the player reads.</summary>
     [JSExport]
@@ -135,16 +150,13 @@ public static partial class Bridge
         return JsonText.Build(json => FlightWriter.WriteFlight(json, Colony, seen));
     }
 
-    /// <summary>A missile came down. Answers like Fly, with what it did in place of what came into view.</summary>
+    /// <summary>A shot of the drone came down. Answers like Fly, with what it did in place of what came into view.</summary>
     [JSExport]
-    public static string Strike(string friendId, int attackers, int defenders, string building)
+    public static string Strike(string colonyId, int attackers, int defenders, string building, bool isMissile)
     {
-        List<News> news = Colony.Strike(friendId, attackers, defenders, building);
+        List<News> news = Colony.Strike(colonyId, attackers, defenders, building, isMissile);
         return JsonText.Build(json => FlightWriter.WriteFlight(json, Colony, news));
     }
-
-    [JSExport]
-    public static string ArmDrones() => Phrases.Sentence(Colony.ArmDrones());
 
     /// <summary>Everything out there, found or not. Only for drawing it under a flying drone.</summary>
     [JSExport]
@@ -211,7 +223,8 @@ public static partial class Bridge
         => Phrases.Sentence(Colony.AskForHelp(rivalId, soldiers));
 
     [JSExport]
-    public static string SendDiplomat(string rivalId) => Phrases.Sentence(Colony.SendDiplomat(rivalId));
+    public static string SendDiplomat(string rivalId, string crewId) =>
+        Phrases.Sentence(Colony.SendDiplomat(rivalId, crewId));
 
     [JSExport]
     public static string AcceptTerms(string rivalId) => Phrases.Sentence(Colony.AcceptTerms(rivalId));
@@ -243,11 +256,43 @@ public static partial class Bridge
         Colony.GangById(gangId) is { } gang ? Colony.HuntOdds(gang, Arguments.Ids(crewIds)) : 0.0;
 
     [JSExport]
+    public static string StartManhunt(string gangId, string crewId, double budget) =>
+        Phrases.Sentence(Colony.StartManhunt(gangId, crewId, budget));
+
+    [JSExport]
+    public static string AddToHunt(string gangId, double amount) => Phrases.Sentence(Colony.AddToHunt(gangId, amount));
+
+    [JSExport]
+    public static string CallHunterHome(string gangId) => Phrases.Sentence(Colony.CallHunterHome(gangId));
+
+    [JSExport]
+    public static string EndManhunt(string gangId, int verdict) => Phrases.Sentence(Colony.EndManhunt(gangId, (Verdict)verdict));
+
+    [JSExport]
+    public static string PayGangInGold(string gangId, string item) => Phrases.Sentence(Colony.PayGangInGold(gangId, item));
+
+    /// <summary>Puts something up at a colony you took over.</summary>
+    [JSExport]
+    public static string BuildAt(string outpostId, string what) => Phrases.Sentence(Colony.BuildAt(outpostId, what));
+
+    [JSExport]
+    public static string GiveGun(string crewId, string item) => Phrases.Sentence(Colony.GiveGun(crewId, item));
+
+    [JSExport]
+    public static string TakeGun(string crewId) => Phrases.Sentence(Colony.TakeGun(crewId));
+
+    [JSExport]
     public static string PayGang(string gangId) => Phrases.Sentence(Colony.PayGang(gangId));
 
     [JSExport]
-    public static string FinishShootout(string gangId, string shooterId, int down, bool isShooterHurt) =>
-        Phrases.Sentence(Colony.FinishShootout(gangId, shooterId, down, isShooterHurt));
+    public static string FinishShootout(string gangId, string shooterId, int down, bool isShooterHurt)
+    {
+        TickReport report = new TickReport();
+        Colony.FinishShootout(gangId, shooterId, down, isShooterHurt, report);
+        EventLog events = new EventLog();
+        events.AddRaid(report);
+        return events.ToJson();
+    }
 
     [JSExport]
     public static string PostBounty(string gangId) => Phrases.Sentence(Colony.PostBounty(gangId));
@@ -256,10 +301,12 @@ public static partial class Bridge
     public static string OfferHome(string gangId) => Phrases.Sentence(Colony.OfferHome(gangId));
 
     [JSExport]
-    public static string ShareDiscovery(string rivalId) => Phrases.Sentence(Colony.ShareDiscovery(rivalId));
+    public static string ShareDiscovery(string rivalId, int science) =>
+        Phrases.Sentence(Colony.ShareDiscovery(rivalId, (Science)science));
 
     [JSExport]
-    public static string SendPerson(string rivalId) => Phrases.Sentence(Colony.SendPerson(rivalId));
+    public static string SendPerson(string rivalId, string crewId) =>
+        Phrases.Sentence(Colony.SendPerson(rivalId, crewId));
 
     [JSExport]
     public static string Engrave(string item) => Phrases.Sentence(Colony.Engrave(item));
@@ -276,22 +323,67 @@ public static partial class Bridge
     [JSExport]
     public static string LetThemJoin(string rivalId) => Phrases.Sentence(Colony.LetThemJoin(rivalId));
 
-    /// <summary>What their leader says to that, or why they will not see you.</summary>
     [JSExport]
-    public static string Speak(string rivalId, int approach)
-        => JsonText.Build(json => RivalWriter.WriteReply(json, Colony.Speak(rivalId, (Approach)approach)));
-
-    [JSExport]
-    public static string TakeThemAtTheirWord(string rivalId) => Phrases.Sentence(Colony.TakeThemAtTheirWord(rivalId));
+    public static string InviteColony() => Phrases.Sentence(Colony.InviteColony());
 
     [JSExport]
     public static string Bid(string rivalId, int size) => Phrases.Sentence(Colony.Bid(rivalId, size));
+
+    [JSExport]
+    public static string AskToSell(string rivalId, string crewId) =>
+        Phrases.Sentence(Colony.AskToSell(rivalId, crewId));
 
     [JSExport]
     public static string Buy(string rivalId) => Phrases.Sentence(Colony.Buy(rivalId));
 
     [JSExport]
     public static string DeclareWar(string rivalId) => Phrases.Sentence(Colony.DeclareWar(rivalId));
+
+    // ------------------------------------------------------------- the city ---
+
+    /// <summary>share is a quarter, a half or three quarters.</summary>
+    [JSExport]
+    public static string FoundCity(bool isHalfway, double share) => Phrases.Sentence(Colony.FoundCity(isHalfway, share));
+
+    [JSExport]
+    public static string BuildInCity(string name) => Phrases.Sentence(Colony.BuildInCity(name));
+
+    [JSExport]
+    public static string BuyInCity(string item) => Phrases.Sentence(Colony.BuyInCity(item));
+
+    [JSExport]
+    public static string SellInCity(string item) => Phrases.Sentence(Colony.SellInCity(item));
+
+    [JSExport]
+    public static string SellLoad(int kind) => Phrases.Sentence(Colony.SellLoad((ResourceKind)kind));
+
+    [JSExport]
+    public static string HireInCity() => Phrases.Sentence(Colony.Hire());
+
+    [JSExport]
+    public static string BuyRumour() => Phrases.Sentence(Colony.BuyRumour());
+
+    [JSExport]
+    public static string BuyClunker(string id) => Phrases.Sentence(Colony.BuyClunker(id));
+
+    [JSExport]
+    public static string FixClunker(string id) => Phrases.Sentence(Colony.FixClunker(id));
+
+    [JSExport]
+    public static string BreakUpClunker(string id) => Phrases.Sentence(Colony.BreakUpClunker(id));
+
+    [JSExport]
+    public static string SitDown() => Phrases.Sentence(Colony.SitDown());
+
+    [JSExport]
+    public static string DealCards(double bet) => Phrases.Sentence(Colony.DealCards(bet));
+
+    /// <summary>move is hit, stand, double, split, insure or decline.</summary>
+    [JSExport]
+    public static string PlayCards(string move) => Phrases.Sentence(Colony.PlayCards(move));
+
+    [JSExport]
+    public static string Table() => JsonText.Build(json => CityWriter.WriteTable(json, Colony));
 
     // ----------------------------------------------------------------- raids ---
 

@@ -57,10 +57,5 @@ namespace Shelter.Logic.Colony
         {
             return !site.RequiresFlight && GoesByJet(site, crewIds) && site.Ring <= JetReach;
         }
-
-        public double TripFuel(MapSite site, ICollection<string> crewIds)
-        {
-            return GoesByJet(site, crewIds) ? JetFuel * crewIds.Count : TripFuel(site);
-        }
     }
 }

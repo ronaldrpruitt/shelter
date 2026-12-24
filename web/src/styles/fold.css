@@ -1,0 +1,33 @@
+/* The bars put away. A raid still shows, and so does whatever is on fire: on the button that brings them back */
+.folded:not(.fighting) .goal,
+.folded .top,
+.folded .side button:not(#foldbtn) {
+  display: none;
+}
+.folded .side {
+  top: var(--t);
+}
+.folded.fighting .goal {
+  top: var(--t);
+}
+.folded.fighting .side {
+  top: calc(var(--t) + 66px);
+}
+.side #foldbtn {
+  background: #170b0799;
+  color: var(--soft);
+}
+.side #foldbtn.bad {
+  width: auto;
+  max-width: 62vw;
+  padding: 0 14px;
+  background: #c9311c;
+  color: #fff;
+}
+/* on a wide screen these buttons are at the bottom */
+@media (min-width: 760px) {
+  .folded .side,
+  .folded.fighting .side {
+    top: auto;
+  }
+}

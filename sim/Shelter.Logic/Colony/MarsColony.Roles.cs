@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Shelter.Logic.Crew;
+using Shelter.Logic.Outposts;
 
 namespace Shelter.Logic.Colony
 {
@@ -42,6 +43,19 @@ namespace Shelter.Logic.Colony
             bool joinsSecurity = order == StandingOrder.Guard && RoleOf(member) != StandingOrder.Guard;
             if (joinsSecurity && Guards.Count() >= MostGuards) return MostGuards + " in security is the most you can have";
             SetRole(member, order);
+            return null;
+        }
+
+        /// <summary>Off a mine or another outpost, at once. Null, or why not.</summary>
+        public string BringHome(string crewId)
+        {
+            CrewMember member = CrewById(crewId);
+            OutpostInstance post = _outposts.FirstOrDefault(o => o.AssignedCrewIds.Contains(crewId));
+            if (member == null || post == null) return "they are home already";
+            if (post.Silent) return "nobody can reach them. Send help first";
+            DetachFromCurrentModule(member);
+            if (member.Status != CrewStatus.Dead && member.Status != CrewStatus.Grounded) member.AssignTo(AssignmentKind.Idle);
+            member.SetStandingOrder(StandingOrder.Operations);
             return null;
         }
 

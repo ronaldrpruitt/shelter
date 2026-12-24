@@ -33,7 +33,7 @@ namespace Shelter.Logic.Colony
             string refusal = WhyNoRoomForGuardAt(outpostId);
             if (refusal != null) return refusal;
 
-            CrewMember best = Defenders().OrderByDescending(c => c.LevelIn(Field.Combat)).FirstOrDefault();
+            CrewMember best = Defenders().Where(c => !IsOutThere(c)).OrderByDescending(c => c.LevelIn(Field.Combat)).FirstOrDefault();
             if (best == null) return Guards.Any() ? "no guard is free" : "you have no guards";
             return StationGuard(best, outpostId);
         }
@@ -97,11 +97,12 @@ namespace Shelter.Logic.Colony
         /// <summary>Whether the guards there drive off that many. They learn from it either way.</summary>
         private bool HoldOutpost(OutpostInstance outpost, int raiders, TickReport report)
         {
-            List<CrewMember> guards = GuardsAt(outpost).ToList();
-            if (guards.Count == 0) return false;
+            List<CrewMember> guards = GuardsAt(outpost).Concat(HelpByRail(outpost)).ToList();
+            double walls = WallsOf(outpost);
+            if (guards.Count == 0 && walls <= 0.0) return false;
 
-            double ours = guards.Sum(c =>
-                1.0 + LevelBeside(c, Field.Combat, guards) * .5 + (c.Weapon + c.Armour) * .25);
+            double ours = walls + guards.Sum(c =>
+                1.0 + LevelBeside(c, Field.Combat, guards) * .5 + (FirepowerOf(c) + c.Armour) * .25);
             bool held = _rng.NextDouble() < Clamp(.55 + (ours - raiders) * .15);
             foreach (CrewMember guard in guards)
             {
@@ -115,7 +116,7 @@ namespace Shelter.Logic.Colony
         /// <summary>They go where nobody is watching, if there is such a place.</summary>
         private OutpostInstance LeastGuarded(List<OutpostInstance> outposts)
         {
-            return outposts.OrderBy(o => GuardsAt(o).Count()).ThenBy(o => _rng.NextDouble()).First();
+            return outposts.OrderBy(o => GuardsAt(o).Count() + WallsOf(o) / 2.0).ThenBy(o => _rng.NextDouble()).First();
         }
 
         /// <summary>
@@ -137,14 +138,14 @@ namespace Shelter.Logic.Colony
                 bool roomForPrisoner = PrisonerOf == null;
                 if (roomForPrisoner) TakePrisoner(thief);
                 report.AddNews(roomForPrisoner ? "prisoner" : "good",
-                    guards[0].Name + " caught a " + thief.Name + " spy robbing " + place);
+                    guards[0].Name + " caught " + WithArticle(thief.Name) + " spy robbing " + place);
                 return true;
             }
 
             double stolen = Math.Min(20.0, Resources.AmountOf(ResourceKind.Materials));
             if (stolen < 1.0) return false;
             Resources.Consume(ResourceKind.Materials, stolen);
-            report.AddNews("raid", "A " + thief.Name + " spy took " + stolen.ToString("F0") + " materials from " + place
+            report.AddNews("raid", UpperFirst(WithArticle(thief.Name)) + " spy took " + stolen.ToString("F0") + " materials from " + place
                 + (guards.Count == 0 ? ". Nobody was on guard" : ""));
             return true;
         }

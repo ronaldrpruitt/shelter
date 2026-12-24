@@ -50,19 +50,10 @@ const PLANS = {
     ['StorageDepot1', -8, 10, 0.6],
     ['Mast', 3, 9, 0],
   ],
-  'Captured Base': [
-    ['Rival', 0, 0, 0],
-    ['Generator1', 12, -8, 0],
-    ['StorageDepot1', 10, 7, -0.6],
-    ['Mast', -3, 10, 0],
-  ],
 };
 
 /** Every place of ours flies the flag. */
 const FLAG = ['Flag', -3, 7, 0];
-
-/** Everything at one of our own places, by the name of what was built there. */
-export const planOf = (name) => [...(PLANS[name] || PLANS['Ore Mine']), FLAG];
 
 /** Metres from one plot of another colony to the next. */
 export const PLOT = 11;
@@ -76,8 +67,30 @@ const ODDS_AND_ENDS = [
   ['Rover', -11, 1, 2.2],
 ];
 
-/** Another colony, building by building, as in the picture a scout brings back. */
-export const colonyPlan = (buildings) => [
-  ...buildings.map(({ name, x, y }) => [TARGETS[name].model, x * PLOT, y * PLOT, (x * 7 + y * 3) % 6]),
-  ...ODDS_AND_ENDS,
+const WALL_RADIUS = 47,
+  WALL_PIECES = 53;
+/** All the way round, outside everything that can be built there. */
+const WALL = Array.from({ length: WALL_PIECES }, (_, i) => {
+  const angle = (i / WALL_PIECES) * Math.PI * 2;
+  return ['Wall2', Math.sin(angle) * WALL_RADIUS, Math.cos(angle) * WALL_RADIUS, angle];
+});
+
+/** The buildings of another colony, as in the picture a scout brings back. */
+export const basePlan = (buildings) =>
+  buildings.flatMap(({ name, x, y }) =>
+    name === 'Wall' ? WALL : [[TARGETS[name].model, x * PLOT, y * PLOT, (x * 7 + y * 3) % 6]],
+  );
+
+export const colonyPlan = (buildings) => [...basePlan(buildings), ...ODDS_AND_ENDS];
+
+const ROOM = 7; // metres from the middle of the outermost building to where the slope may begin
+
+/** How much level ground all of that needs, in metres from the middle. */
+export const reachOf = (pieces) =>
+  ROOM + Math.max(...pieces.map(([, x, z, , size = 1]) => Math.hypot(x, z) + (size - 1) * 4));
+
+/** Everything at one of our own places. One that used to be theirs still looks the way they built it. */
+export const planOf = ({ name, buildings }) => [
+  ...(buildings ? colonyPlan(buildings) : PLANS[name] || PLANS['Ore Mine']),
+  FLAG,
 ];

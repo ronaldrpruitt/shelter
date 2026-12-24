@@ -2,7 +2,7 @@
 import { CHARACTER_NAMES } from '../content/leaders.js';
 import { DECLARE_WAR, MISSION, MISSION_TEXT, TEMPERS } from '../content/rivals.js';
 import { SKILL } from '../content/people.js';
-import { leaderName } from './audience.js';
+import { leaderName } from './leaders.js';
 import { amountOf, canLeave, guards, bestAgent, rivalTabs } from './colony.js';
 import { asLabel, capitalize, listOf, sols } from './format.js';
 import { securityCandidates } from './people.js';
@@ -10,7 +10,7 @@ import { agentCandidates, oddsText, quietJobs, quietRisk } from './quiet-work.js
 import { targetText } from './targets.js';
 import { attackerFacts } from './siege.js';
 import { teamCandidates, withOneChanged } from './place.js';
-import { DISLIKE, biddingText, friendlyChoices, tradeHint } from './talks.js';
+import { DISLIKE, biddingText, friendlyChoices, hostileChoices, tradeHint } from './talks.js';
 
 const WEAK_SPOT_INTEL = 3;
 const GUARDS_FOR_ATTACK = 3;
@@ -19,6 +19,7 @@ const MOST_HELPERS = 2;
 const NOTICEABLE_GAIN = 0.03;
 
 export function moodText(rival) {
+  if (rival.grudge) return 'Hates you, no deals';
   if (rival.war) return 'At war with you';
   if (rival.treaty === 'Allied') return 'Your ally';
   if (rival.treaty === 'Peace') return `At peace, ${sols(rival.peaceLeft)}`;
@@ -29,8 +30,9 @@ export function moodText(rival) {
 }
 
 /** What another visit would be good for. */
-function scoutingAdvice({ seenAgo }, foundWeakSpot) {
+function scoutingAdvice({ seenAgo }, foundWeakSpot, isKnown) {
   const age = seenAgo ? `Seen ${sols(seenAgo)} ago. ` : '';
+  if (!isKnown) return 'You know nothing about them yet. Scout them to find out.';
   if (!foundWeakSpot) return `${age}Scout them to learn more.`;
   return seenAgo ? `${age}Scout them again to bring this up to date.` : 'Up to date.';
 }
@@ -38,25 +40,22 @@ function scoutingAdvice({ seenAgo }, foundWeakSpot) {
 function factsAbout(rival) {
   const isStudied = rival.temper || rival.intel;
   const foundWeakSpot = rival.intel > WEAK_SPOT_INTEL;
-  return {
-    advice: scoutingAdvice(rival, foundWeakSpot),
-    facts: [
-      { icon: 'crew', label: 'People', value: rival.people },
-      { icon: 'shield', label: 'Soldiers', value: rival.strength },
-      {
-        icon: 'home',
-        label: 'Buildings',
-        value: rival.buildings?.map((b) => capitalize(b.toLowerCase())).join(', '),
-      },
-      { icon: 'deal', label: 'Their mood', value: isStudied ? TEMPERS[rival.temper] : null },
-      {
-        icon: 'star',
-        label: leaderName(rival),
-        value: foundWeakSpot ? CHARACTER_NAMES[rival.leader.character] : null,
-      },
-      { icon: 'aim', label: 'Weak spot', value: foundWeakSpot ? 'Found. Every job is easier' : null },
-    ],
-  };
+  const facts = [
+    { label: 'People', value: rival.people },
+    { label: 'Soldiers', value: rival.strength },
+    {
+      label: 'Buildings',
+      value: rival.buildings?.map((b) => capitalize(b.toLowerCase())).join(', '),
+    },
+    { label: 'Their mood', value: isStudied ? TEMPERS[rival.temper] : null },
+    {
+      label: leaderName(rival),
+      value: foundWeakSpot ? CHARACTER_NAMES[rival.leader.character] : null,
+    },
+    { label: 'Weak spot', value: foundWeakSpot ? 'Found. Every job is easier' : null },
+  ];
+  const isKnown = facts.some(({ value }) => value != null);
+  return { advice: scoutingAdvice(rival, foundWeakSpot, isKnown), facts: isKnown ? facts : [] };
 }
 
 /** Only the first sentence of a refusal: there is no room for more on a button. */
@@ -73,14 +72,12 @@ function favours(rival) {
     choices: [
       {
         go: `askHelp|${rival.id}|1`,
-        icon: 'shield',
         title: 'Borrow soldiers',
         note: soldiers,
         disabled: Boolean(rival.noMen),
       },
       {
         go: `askHelp|${rival.id}|0`,
-        icon: 'Materials',
         title: 'Ask for supplies',
         note: refusal(rival.noGoods) || `They would send ${rival.helpWith.toLowerCase()}`,
         disabled: Boolean(rival.noGoods),
@@ -89,12 +86,18 @@ function favours(rival) {
   };
 }
 
-const talkPart = (state, rival) => ({
-  choices: friendlyChoices(state, rival),
-  intro: biddingText(rival),
-  hint: tradeHint(rival),
-  favours: favours(rival),
-});
+const NO_DEALS =
+  'They hate you and want nothing to do with you. Only once fighting you has cost them enough will they listen.';
+
+const talkPart = (state, rival) =>
+  rival.grudge
+    ? { choices: hostileChoices(rival), intro: NO_DEALS }
+    : {
+        choices: friendlyChoices(state, rival),
+        intro: biddingText(rival),
+        hint: tradeHint(rival),
+        favours: favours(rival),
+      };
 
 function spyPart(state, rival, forecast) {
   const isStaffed = guards(state).length > 0;
@@ -103,14 +106,13 @@ function spyPart(state, rival, forecast) {
     drone: state.drones.pads
       ? {
           go: `fly|${rival.id}`,
-          icon: 'drone',
           title: 'Fly a drone over',
           note: state.drones.ready ? 'No risk to people' : 'No drone ready',
           disabled: !state.drones.ready,
         }
       : null,
     pilot: state.drones.ready
-      ? { go: `pilot|${rival.id}`, icon: 'eye', title: 'Fly it yourself', note: 'See their base up close' }
+      ? { go: `pilot|${rival.id}`, title: 'Fly it yourself', note: 'See their base up close' }
       : null,
     jobs: quietJobs(state, rival, forecast),
     backIn: Number.isFinite(nextBack) ? nextBack : null,
@@ -130,26 +132,23 @@ function attackPart(state, rival) {
     rescue: [
       {
         go: 'ransom',
-        icon: 'Materials',
         title: 'Pay',
         note: `${state.ransom} materials`,
         disabled: amountOf(state, 'Materials') < state.ransom,
       },
-      { go: `work|${MISSION.rescue}`, icon: 'eye', title: 'Send a rescue', note: 'One person, or a team' },
+      { go: `work|${MISSION.rescue}`, title: 'Send a rescue', note: 'One person, or a team' },
     ],
     war: rival.war
       ? []
       : [
           {
             go: `work|${DECLARE_WAR}`,
-            icon: MISSION_TEXT[DECLARE_WAR].icon,
             title: MISSION_TEXT[DECLARE_WAR].name,
             note: isTheirFault(rival) ? 'They attacked you first' : 'The others will not like it',
           },
         ],
     attack: {
       go: `work|${MISSION.attack}`,
-      icon: 'aim',
       title: MISSION_TEXT[MISSION.attack].name,
       note: isTooFew
         ? `Needs ${GUARDS_FOR_ATTACK} in security. You have ${count}`
@@ -172,32 +171,28 @@ function likelyPart(state, rival) {
   return rival.relation < DISLIKE ? 'spy' : 'talk';
 }
 
-/** With missiles: sent by itself, or flown by the player. */
-function droneHelp({ drones }, rival) {
-  if (!drones.armed)
-    return [
-      {
-        go: 'armDrones',
-        icon: 'drone',
-        title: 'Arm your drone',
-        note: drones.pads ? `Missiles, ${drones.armsCost} materials` : 'Needs a drone pad',
-        disabled: !drones.pads,
-      },
-    ];
-  const isGrounded = !drones.ready;
+/** Why no drone can help them now, or nothing. */
+function whyNoArmedDrone({ drones }) {
+  if (!drones.pads) return 'Needs a drone pad';
+  if (!drones.armed) return 'Give somebody a weapon first';
+  return drones.ready ? '' : 'No drone ready';
+}
+
+/** Sent by itself, or flown by the player. */
+function droneHelp(state, rival) {
+  const refusal = whyNoArmedDrone(state);
+  const isGrounded = Boolean(refusal);
   return [
     {
       go: `pilot|${rival.id}`,
-      icon: 'aim',
       title: 'Fly the drone yourself',
-      note: isGrounded ? 'No drone ready' : 'Six missiles. Mind their buildings',
+      note: refusal || 'A gun and four missiles. Mind their buildings',
       disabled: isGrounded,
     },
     {
       go: `fly|${rival.id}`,
-      icon: 'drone',
       title: 'Send the drone',
-      note: isGrounded ? 'No drone ready' : 'You may lose it',
+      note: refusal || 'You may lose it',
       disabled: isGrounded,
     },
   ];
@@ -209,12 +204,11 @@ const rescueCall = (state, rival) => ({
   choices: [
     {
       go: `visit|${rival.id}`,
-      icon: 'eye',
       title: 'Watch from a drone',
       note: state.drones.ready ? 'High up, so it is safe' : 'No drone ready',
       disabled: !state.drones.ready,
     },
-    { go: `work|${MISSION.help}`, icon: 'shield', title: 'Send security', note: 'By land or hopper' },
+    { go: `work|${MISSION.help}`, title: 'Send security', note: 'By land or hopper' },
     ...droneHelp(state, rival),
   ],
 });

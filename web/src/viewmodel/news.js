@@ -1,22 +1,24 @@
 // Which of the things that happened deserve a window, and where a line in the log leads.
-import { LUXURY_LOOKS } from '../content/luxuries.js';
-import { ABSORBED_TEXT, BIDDING_TEXT, PLEA_TEXT } from '../content/rivals.js';
+import { ABSORBED_TEXT, BIDDING_TEXT, JOINED_TEXT, PLEA_TEXT } from '../content/rivals.js';
 import { BREAKTHROUGHS } from '../content/science.js';
-import { leaderName, openingLine } from './audience.js';
-import { itemInNews } from './luxuries.js';
+import { leaderName } from './leaders.js';
+import { isGun, itemInNews, storyOf } from './luxuries.js';
+import { inText } from './outposts.js';
 import { attackerFacts } from './siege.js';
 import { asLabel, listOf, sols } from './format.js';
 import { termsOutcome, termsText } from './talks.js';
 
-const storyOf = ({ id }) => LUXURY_LOOKS[id][2];
+const MOST_SHOWN = 6;
 
 const WHERE_KINDS_LEAD = {
   treasure: 'open|luxuries',
+  haul: 'open|guns',
   join: 'open|crew',
   level: 'open|crew',
   drone: 'open|map',
   scan: 'open|map',
   drop: 'open|map',
+  city: 'open|city',
   prisoner: 'open|prisoner',
 };
 
@@ -29,7 +31,7 @@ export function linkFor(event, state, tripSite) {
   if (event.kind === 'home') return `open|map|${tripSite}`;
   if (WHERE_KINDS_LEAD[event.kind]) return WHERE_KINDS_LEAD[event.kind];
   if (event.kind === 'outpost') return `open|map|${outpostNamedIn(event.text, state)?.site ?? ''}`;
-  const gang = state.gangs.find((g) => event.text.includes(g.name));
+  const gang = state.gangs.find((g) => event.text.includes(g.name) || event.text.includes(g.leader));
   if (gang) return `open|map|${gang.id}`;
   const rival = state.rivals.find(
     (r) => event.text.includes(r.name) && (!r.beaten || event.kind === 'absorb'),
@@ -63,6 +65,11 @@ export function deathAlert(events) {
 }
 
 /** Somebody out there found the colony. They say why they are pleased, or not. */
+const FIRST_STEPS = {
+  true: 'Send a diplomat to hear what they would trade.',
+  false: 'Keep an eye on them.',
+};
+
 export function helloAlert(event, state) {
   const rival = state.rivals.find((r) => event.text.includes(r.name));
   const [title, ...rest] = event.text.split('. ');
@@ -72,9 +79,30 @@ export function helloAlert(event, state) {
     title: greeting,
     lines: [
       gift ? `They sent ${gift}.` : rest.map((line) => `${line}.`).join(' '),
-      isFriend ? 'Send a diplomat to hear what they would trade.' : 'Keep an eye on them.',
+      rival.grudge ? 'They will attack before long, so have people in security.' : FIRST_STEPS[isFriend],
     ],
     buttons: { action: { label: 'See them', go: `look|${rival.id}` } },
+  };
+}
+
+/** Somebody who wanted nothing from you until now, except your ground. */
+export function turnedAlert(event, state) {
+  const rival = state.rivals.find((r) => event.text.startsWith(r.name));
+  const [title, rest] = event.text.split('. ');
+  return {
+    title,
+    lines: [`${rest}. They will attack before long, so have people in security.`],
+    buttons: { action: { label: 'See them', go: `look|${rival.id}` } },
+  };
+}
+
+/** The first dome of your city stands. Everything else that happens there can wait in the log. */
+export function cityAlert(event, state) {
+  if (!/ is open, and the first people/.test(event.text)) return null;
+  return {
+    title: `${state.city.name} is open`,
+    lines: ['The first people have moved in. They pay in credits there.'],
+    buttons: { action: { label: 'See it', go: 'see|city' }, dismiss: { label: 'Later' } },
   };
 }
 
@@ -87,6 +115,13 @@ export function absorbedAlert(event, state) {
     buttons: { action: { label: 'See it', go: `look|${rival.id}` } },
   };
 }
+
+/** Bought, or talked into it. */
+export const joinedAlert = (name, id) => ({
+  title: `${name} is yours`,
+  lines: [JOINED_TEXT],
+  buttons: { action: { label: 'See it', go: `look|${id}` } },
+});
 
 /** A colony in trouble wants to become part of yours. The offer stands for a while. */
 export function pleaAlert(event, state) {
@@ -122,6 +157,59 @@ export function campAlert(event, state) {
     buttons: {
       action: { label: 'Take the shot yourself', go: `shootout|${gang.id}` },
       dismiss: { label: 'Let the team do it' },
+    },
+  };
+}
+
+const gangInNews = ({ text }, state) =>
+  state.gangs.find((g) => g.hunt && (text.includes(g.leader) || text.includes(g.name)));
+
+/** A hunter has somebody in sight. It is up to you how it ends, but not for ever. */
+export function foundAlert(event, state) {
+  const gang = gangInNews(event, state);
+  if (!gang?.hunt.watching) return null;
+  return {
+    title: event.text,
+    lines: [`They keep watch for ${sols(gang.hunt.watching)}. Then they try an arrest.`],
+    buttons: {
+      action: { label: 'Decide', go: `see|map|${gang.id}` },
+      dismiss: { label: 'Leave it to them' },
+    },
+  };
+}
+
+export function brokeAlert(event, state) {
+  const gang = gangInNews(event, state);
+  if (!gang) return null;
+  const [more] = state.huntBudgets;
+  return {
+    title: 'Your hunter needs money',
+    lines: [
+      `${event.text}. Without it they go on slowly.`,
+      `They have cost you ${gang.costYou}. The hunt has cost ${gang.huntCost}.`,
+    ],
+    buttons: {
+      action: { label: `Send ${more} materials`, go: `addToHunt|${gang.id}|${more}` },
+      dismiss: { label: 'Later' },
+    },
+  };
+}
+
+/** What an outlaw left behind, on show. */
+export function haulAlert(event, state) {
+  const [how, had = ''] = event.text.split(' They had: ');
+  const [title, ...rest] = how.split('. ');
+  const names = had.split(', ');
+  const items = state.luxuries.owned.filter((item) => names.includes(item.name)).slice(-MOST_SHOWN);
+  const others = names.filter((name) => name && !items.some((item) => item.name === name));
+  const hasGun = items.some(isGun);
+  return {
+    title: title.replace(/\.$/, ''),
+    lines: [rest.join('. '), others.length ? `Also: ${others.join(', ')}.` : ''],
+    buttons: {
+      items,
+      ...(hasGun && { action: { label: 'See the guns', go: 'see|guns' } }),
+      dismiss: { label: 'Good' },
     },
   };
 }
@@ -191,14 +279,51 @@ export function treasureAlert(event, state) {
   };
 }
 
-/** Their leader calls, and does not sound friendly. */
-export function callAlert(event, state) {
-  const rival = state.rivals.find((r) => event.text.startsWith(r.name));
-  if (!rival || rival.leader.why) return null;
+const FAILED = /got nowhere with|caught | drove off /,
+  REFUSED = /will not sell|will not talk/;
+
+function titleOf({ kind, text }, name) {
+  if (kind !== 'fail') return `Report from ${name}`;
+  return REFUSED.test(text) ? `${name} says no` : `It went wrong at ${name}`;
+}
+
+/** Somebody you sent, or a drone, is back from another colony: what came of it, and what is known there now. */
+export function spyAlert(event, state) {
+  const rival = state.rivals.find((r) => !r.beaten && event.text.includes(r.name));
+  if (!rival || (event.kind === 'fail' && !FAILED.test(event.text) && !REFUSED.test(event.text))) return null;
+  const known = [
+    rival.people && `${rival.people} people`,
+    rival.strength != null && `${rival.strength} soldiers`,
+  ].filter(Boolean);
   return {
-    title: `${leaderName(rival)} of ${rival.name} is calling`,
-    lines: [`“${openingLine(rival)}”`],
-    buttons: { action: { label: 'Answer', go: `openAudience|${rival.id}` }, dismiss: { label: 'Hang up' } },
+    title: titleOf(event, rival.name),
+    lines: [`${event.text}.`, known.length > 0 && `They have ${listOf(known)}.`].filter(Boolean),
+    buttons: {
+      action: { label: 'All we know', go: `see|map|${rival.id}|about` },
+      dismiss: { label: 'Good' },
+    },
+  };
+}
+
+/** Your diplomat asked, and they named a price for the whole colony. */
+export function priceAlert(event, state) {
+  const rival = state.rivals.find((r) => event.text.includes(r.name));
+  if (!rival?.sale?.price) return null;
+  const { price, last, sols: left } = rival.sale;
+  const canPay = state.resources.find((r) => r.name === 'Materials').amount >= price;
+  return {
+    title: `${rival.name} would sell`,
+    lines: [
+      `${price} materials for the whole colony: its buildings, its people and what they own.`,
+      last ? `It is their last price. ${sols(left)} left.` : 'You can pay, or ask for less.',
+    ],
+    buttons: {
+      action:
+        canPay && last
+          ? { label: 'Buy it', go: `buy|${rival.id}` }
+          : { label: 'See the offer', go: `see|map|${rival.id}|talk` },
+      dismiss: { label: 'Later' },
+    },
   };
 }
 
@@ -266,7 +391,7 @@ export function outpostAlert({ text }, state) {
   const said = text.toLowerCase();
   const isLost = /took over|driven off/.test(said);
   const outpost = state.outposts.find((o) => said.includes(o.name.toLowerCase()) && (!isLost || o.heldBy));
-  const name = outpost ? `the ${outpost.name.toLowerCase()}` : 'your base';
+  const name = outpost ? `the ${inText(outpost)}` : 'your base';
   const lines = [`${text}.`];
   if (isLost && outpost) {
     lines.push('They keep what it makes until you take it back.');
@@ -291,7 +416,7 @@ export function newcomersAlert(people) {
 }
 
 export function breakthroughAlert(id, state) {
-  const [, text, link] = BREAKTHROUGHS[id];
+  const [text, link] = BREAKTHROUGHS[id];
   return {
     title: `Breakthrough: ${state.science.names[id].toLowerCase()}`,
     lines: [`${text}.`],

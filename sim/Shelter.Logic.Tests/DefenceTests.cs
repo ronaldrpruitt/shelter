@@ -150,6 +150,7 @@ namespace Shelter.Logic.Tests
         {
             MarsColony c = Colony(); bool raided = false;
             foreach (Rival r in c.Rivals) r.Relation = 0;
+            c.NextEnemySol = 99999;
             for (int i = 0; i < 160 && !raided; i++) { foreach (Rival r in c.Rivals) if (r.Relation < -20) r.Relation = 0; c.Tick(); raided = c.RivalById(c.PendingRaid?.RivalId) != null; }
             Assert.That(raided, Is.False, "neutral neighbours never attack");
             Rival v = c.RivalById("vostok"); v.Relation = -55; TickReport t = c.Tick(); Assert.That(v.AtWar, Is.True); Assert.That(t.News.Any(n => n.Text.Contains("ready for war")), Is.True);

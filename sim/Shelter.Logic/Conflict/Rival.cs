@@ -23,6 +23,9 @@ namespace Shelter.Logic.Conflict
         /// <summary>They come down partway through the game, rather than having been here all along.</summary>
         public bool Lands { get; internal set; }
 
+        /// <summary>They hate you, and refuse to talk until a war has cost them enough.</summary>
+        public bool Grudge { get; internal set; }
+
         /// <summary>The sol they find out you are here. Zero once they have.</summary>
         public int MeetSol { get; internal set; }
 
@@ -46,7 +49,7 @@ namespace Shelter.Logic.Conflict
         /// <summary>What stands there. It follows from how strong they are, so it changes as they do.</summary>
         public System.Collections.Generic.IEnumerable<string> Buildings { get { return RivalBase.BuildingsWith(Strength); } }
 
-        /// <summary>Wrecked buildings, and the sol each is working again.</summary>
+        /// <summary>Wrecked buildings, and the sols of work until each is repaired.</summary>
         public System.Collections.Generic.Dictionary<string, int> Down { get; internal set; } =
             new System.Collections.Generic.Dictionary<string, int>();
 
@@ -98,9 +101,6 @@ namespace Shelter.Logic.Conflict
         /// <summary>0..100: how full their store is. Thieves and friends both empty it.</summary>
         public double Stores { get; internal set; } = 100.0;
 
-        /// <summary>First sol they will pick up the radio again.</summary>
-        public int NextTalkSol { get; internal set; }
-
         /// <summary>Terms you met. A kept deal or two opens regular trade.</summary>
         public int Deals { get; internal set; }
 
@@ -129,6 +129,15 @@ namespace Shelter.Logic.Conflict
 
         /// <summary>Their leader promised to hear your diplomat out until then.</summary>
         public int ListensUntilSol { get; internal set; }
+
+        /// <summary>What they would sell their colony for, once your diplomat has asked. Zero when they have not said.</summary>
+        public double AskingPrice { get; internal set; }
+        public int PriceUntilSol { get; internal set; }
+        public bool HasHaggled { get; internal set; }
+        public int NextSaleSol { get; internal set; }
+
+        /// <summary>What the diplomat on the way to them is going to talk about.</summary>
+        internal bool TalksAreAboutSale;
 
         /// <summary>First sol you may ask them again to join you.</summary>
         public int NextUnionSol { get; internal set; }
@@ -162,6 +171,12 @@ namespace Shelter.Logic.Conflict
         public bool ThanksForLives { get; internal set; }
         /// <summary>How many of the attackers our drones have stopped.</summary>
         public int BesiegersDown { get; internal set; }
+
+        /// <summary>Until then a drone that attacks finds them waiting.</summary>
+        public int ReadyUntilSol { get; internal set; }
+
+        /// <summary>Soldiers a drone can still hit before the rest are in cover.</summary>
+        internal int InTheOpen { get; set; }
 
         /// <summary>
         /// True once they hate you enough to risk their own people. Only then do raids come: an attack
@@ -207,6 +222,7 @@ namespace Shelter.Logic.Conflict
         Rob = 11,
         Talks = 12,
         Hunt = 13,
+        Manhunt = 14,
     }
 
     /// <summary>People away on a job against a rival.</summary>
@@ -228,6 +244,27 @@ namespace Shelter.Logic.Conflict
 
         /// <summary>The player fought it out in person. Null when the team is left to it.</summary>
         public bool? Won;
+
+        /// <summary>A manhunt only.</summary>
+        public Pursuit Pursuit;
+    }
+
+    /// <summary>What a finished manhunt ends in.</summary>
+    public enum Verdict { None = 0, Arrest = 1, Kill = 2 }
+
+    /// <summary>One hunter on somebody's trail, alone and for as long as it takes. Also written to saved games as it is.</summary>
+    public sealed class Pursuit
+    {
+        /// <summary>What the hunter was given, and how much of it is gone, in materials.</summary>
+        public double Budget, Spent;
+
+        /// <summary>From 0, no idea, to 1, there they are.</summary>
+        public double Trail;
+        public bool HasPapers, IsBroke;
+
+        /// <summary>The hunter has them in sight until then. Zero while still looking.</summary>
+        public int InSightUntilSol;
+        public Verdict Verdict;
     }
 
     /// <summary>An attack on the base that somebody has to answer.</summary>

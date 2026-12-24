@@ -25,6 +25,9 @@ internal static class DefenceWriter
         json.WriteNumber("helpFuel", MarsColony.DefendFuel);
         json.WriteNumber("bountyStep", MarsColony.BountyStep);
         json.WriteNumber("highestReward", MarsColony.HighestReward);
+        json.WriteNumbers("huntBudgets", MarsColony.HuntBudgets);
+        json.WriteNumber("neighbours", colony.Neighbours);
+        json.WriteNumber("mostNeighbours", MarsColony.MostNeighbours);
         json.WriteNumber("ransom", MarsColony.RansomMaterials);
     }
 
@@ -73,7 +76,6 @@ internal static class DefenceWriter
         json.WriteNumber("reach", colony.EffectiveReach + colony.DroneReach);
         json.WriteNumber("power", MarsColony.DronePower);
         json.WriteBoolean("armed", colony.DronesArmed);
-        json.WriteNumber("armsCost", MarsColony.DroneArmsCost);
         json.WriteStartObject("out");
         foreach (DroneFlight drone in colony.Drones)
         {

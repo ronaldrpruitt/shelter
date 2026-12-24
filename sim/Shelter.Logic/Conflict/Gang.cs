@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Shelter.Logic.Conflict
 {
     /// <summary>
@@ -40,6 +42,22 @@ namespace Shelter.Logic.Conflict
 
         /// <summary>When whoever they hold gives in and joins them.</summary>
         public int CaptiveJoinsSol;
+
+        /// <summary>What they own besides materials, by id: guns, gold and good bottles.</summary>
+        public List<string> Goods = new List<string>();
+
+        /// <summary>From 0, a small thief, to 3, a legend. Minus one before anybody has heard of them.</summary>
+        public int Rank = -1;
+
+        /// <summary>How often they got away with it.</summary>
+        public int Jobs;
+        public bool HasRobot;
+
+        /// <summary>What they took from you and what you repaired and paid because of them, in materials.</summary>
+        public double CostYou;
+
+        /// <summary>What going after them has cost, in materials.</summary>
+        public double HuntCost;
 
         public bool IsAround() { return Men > 0; }
 

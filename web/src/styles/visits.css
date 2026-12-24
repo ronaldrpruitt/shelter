@@ -1,10 +1,8 @@
 /* going to see another place */
 .visiting .goal,
-.visiting .squad {
+.visiting:has(#sheet:not([hidden])) .squad,
+.visiting .side [data-do='pilot'] {
   visibility: hidden;
-}
-#sheet.visit {
-  max-height: 44%;
 }
 #sheet .line {
   display: flex;
@@ -48,4 +46,28 @@
 .tabs button {
   flex: 1;
   padding: 0 6px;
+}
+
+/* What each building of a base that joined you does. */
+.works {
+  display: grid;
+  gap: 2px 12px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.works li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 6px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+.works small {
+  grid-column: 1 / -1;
+  opacity: 0.7;
+}
+.works .off small {
+  color: #ff9d7a;
+  opacity: 1;
 }

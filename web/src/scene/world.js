@@ -237,14 +237,14 @@ export class World {
   }
 
   // ----------------------------------------------------------- comings and goings ---
-  /** Our vehicle leaves or comes back. `after` is called once it has. */
-  travel(isLeaving, after) {
-    this.traffic.travel(isLeaving, after);
+  /** Somebody leaves or comes back in the rover or the hopper, or on foot. `after` is called once it has. */
+  travel(isLeaving, way, after) {
+    this.traffic.travel(isLeaving, way, after);
   }
-  /** Shows the vehicle only when it is really here. */
+  /** Shows each vehicle only when it is really here. */
   parked() {
-    const { vehicle } = this.streets;
-    if (vehicle && !this.trip) vehicle.visible = !this.gone;
+    for (const [way, vehicle] of Object.entries(this.streets.vehicles))
+      if (vehicle && this.trip?.vehicle !== vehicle) vehicle.visible = !this.gone?.has(way);
   }
   /** A ship full of settlers coming down over the hills. */
   newcomer() {

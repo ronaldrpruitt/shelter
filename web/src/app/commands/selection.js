@@ -67,16 +67,6 @@ export const selectionCommands = (game) => {
       selection.toggle(id);
       game.showBar();
     },
-    /** Selects everyone on guard. */
-    guards() {
-      ui.close();
-      game.placement.cancel();
-      const isFighter = (person) => person.order === ORDER.guard || game.raid?.men.has(person.id);
-      const guards = game.state.crew.filter((c) => c.free && !c.infirm && isFighter(c));
-      selection.replaceWith(guards.map((c) => c.id));
-      if (!guards.length) ui.say('note', 'Nobody is on guard here', { go: 'open|crew|guard' });
-      game.showBar();
-    },
     dismiss() {
       selection.forget();
       world.select(null);

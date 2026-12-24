@@ -47,6 +47,7 @@ namespace Shelter.Logic.Persistence
             if (!snap.HasHumanoids) colony.ReplaceGuardRobots();
             if (!snap.GotFirstRobot) colony.MakeSureOfFirstRobot();
             colony.KeepTheBest();
+            colony.SettleOldBases();
             return colony;
         }
 
@@ -105,7 +106,7 @@ namespace Shelter.Logic.Persistence
         {
             OutpostDefinition definition = OutpostCatalog.Find(entry.DefinitionName);
             if (definition == null) throw new NotSupportedException("Unknown outpost: " + entry.DefinitionName);
-            return new OutpostInstance(entry.Id, definition)
+            OutpostInstance outpost = new OutpostInstance(entry.Id, definition)
             {
                 SiteId = entry.SiteId,
                 Silent = entry.Silent,
@@ -113,8 +114,14 @@ namespace Shelter.Logic.Persistence
                 Raiders = entry.Raiders,
                 RaidedBy = entry.RaidedBy,
                 TheirWorker = entry.TheirWorker,
+                Size = entry.Size,
+                Locals = entry.Locals,
+                Work = entry.Work,
+                WorkDueSol = entry.WorkDueSol,
                 Seen = entry.Seen,
             };
+            if (entry.Added != null) outpost.Added.AddRange(entry.Added);
+            return outpost;
         }
 
         private static CrewMember ReadCrewMember(ColonySnapshot.CrewEntry entry)
@@ -169,6 +176,7 @@ namespace Shelter.Logic.Persistence
             foreach (int talent in entry.Talents ?? new List<int>()) member.Master((Talent)talent);
             member.HasJetpack = entry.HasJetpack;
             member.From = entry.From ?? "";
+            member.Gun = string.IsNullOrEmpty(entry.Gun) ? null : entry.Gun;
             member.Watching = string.IsNullOrEmpty(entry.Watching) ? null : entry.Watching;
             member.Weapon = entry.Weapon;
             member.Armour = entry.Armour;
@@ -211,12 +219,12 @@ namespace Shelter.Logic.Persistence
             IEnumerable<ColonySnapshot.AwayEntry> teams = snap.Teams ?? new List<ColonySnapshot.AwayEntry>();
             foreach (ColonySnapshot.AwayEntry entry in teams.Append(snap.Away))
             {
-                Expedition team = ReadAway(entry);
+                Expedition team = ReadAway(entry, colony);
                 if (team != null) colony.AddExpedition(team);
             }
         }
 
-        private static Expedition ReadAway(ColonySnapshot.AwayEntry entry)
+        private static Expedition ReadAway(ColonySnapshot.AwayEntry entry, MarsColony colony)
         {
             if (entry == null || string.IsNullOrEmpty(entry.SiteId)) return null;
             return new Expedition
@@ -233,7 +241,7 @@ namespace Shelter.Logic.Persistence
                 Lost = entry.Lost,
                 Recalled = entry.Recalled,
                 Trouble = entry.Trouble,
-                ByJet = entry.ByJet,
+                Way = entry.Way < 0 ? colony.WayFromBefore(entry.SiteId, entry.ByJet) : (TripWay)entry.Way,
             };
         }
 
@@ -259,11 +267,16 @@ namespace Shelter.Logic.Persistence
             colony.PrisonerRefused = snap.PrisonerRefused;
             colony.NextJoinSol = snap.NextJoinSol;
             colony.NextGangSol = snap.NextGangSol;
+            colony.NextEnemySol = snap.NextEnemySol;
             foreach (Gang gang in snap.Gangs ?? new List<Gang>()) colony.RestoreGang(gang);
+            colony.City = snap.City;
+            colony.Credits = snap.Credits;
+            colony.HasHalfKit = snap.HasHalfKit;
+            colony.RestoreClunkers(snap.Clunkers, snap.ClunkersEver);
             foreach (string rivalId in OrEmpty(snap.Prisoners)) colony.RestorePrisoner(rivalId);
             foreach (ColonySnapshot.RivalEntry entry in snap.Rivals)
             {
-                Rival rival = ReadRival(entry);
+                Rival rival = ReadRival(entry, snap.Sol);
                 rival.Cellar.AddRange(OrEmpty(entry.Cellar));
                 bool hasFoundYou = entry.MeetSol <= snap.Sol;
                 if (hasFoundYou) colony.RestoreRival(rival);
@@ -275,7 +288,18 @@ namespace Shelter.Logic.Persistence
             colony.PendingRaid = new Raid { RivalId = snap.RaidRivalId, Count = snap.RaidCount, Quality = snap.RaidQuality };
         }
 
-        private static Rival ReadRival(ColonySnapshot.RivalEntry entry)
+        /// <summary>Buildings that lie in ruins, with the work left on each. Older saves say on which sol each stood again.</summary>
+        private static Dictionary<string, int> ReadWrecks(ColonySnapshot.RivalEntry entry, int sol)
+        {
+            List<int> work = entry.DownWork?.Count > 0
+                ? entry.DownWork
+                : (entry.DownUntil ?? new List<int>()).Select(until => until - sol).ToList();
+            return OrEmpty(entry.DownNames).Zip(work, (name, left) => (name, left))
+                .Where(wreck => wreck.left > 0)
+                .ToDictionary(wreck => wreck.name, wreck => wreck.left);
+        }
+
+        private static Rival ReadRival(ColonySnapshot.RivalEntry entry, int sol)
         {
             // Saves from before trade agreements: whoever traded with you, or had a treaty, goes on doing so.
             bool tradedBefore = !entry.Trading && entry.LastTradeSol == 0 && entry.Deals == 0
@@ -284,13 +308,13 @@ namespace Shelter.Logic.Persistence
             {
                 MeetSol = entry.MeetSol,
                 Lands = entry.Lands,
+                Grudge = entry.Grudge,
                 Distance = entry.Distance > 0.0 ? entry.Distance : Rival.Near,
                 Alert = entry.Alert,
                 Relation = entry.Relation,
                 Treaty = (Treaty)entry.Treaty,
                 TreatyEndSol = entry.TreatyEndSol,
                 NextTradeSol = entry.NextTradeSol,
-                NextTalkSol = entry.NextTalkSol,
                 Deals = entry.Deals,
                 Trading = entry.Trading || tradedBefore,
                 Trades = tradedBefore ? MarsColony.TradesForPeace : entry.Trades,
@@ -305,6 +329,7 @@ namespace Shelter.Logic.Persistence
                 DistressUntilSol = entry.DistressUntilSol,
                 AttackedBy = entry.AttackedBy,
                 BesiegersDown = entry.BesiegersDown,
+                ReadyUntilSol = entry.ReadyUntilSol,
                 Unreturned = entry.Unreturned,
                 ThanksSol = entry.ThanksSol,
                 NextCellarSol = entry.NextCellarSol,
@@ -326,11 +351,16 @@ namespace Shelter.Logic.Persistence
                 NextGiftSol = entry.NextGiftSol,
                 NextUnionSol = entry.NextUnionSol,
                 PleaUntilSol = entry.PleaUntilSol,
-                Down = OrEmpty(entry.DownNames).Select((name, i) => (name, sol: entry.DownUntil[i])).ToDictionary(d => d.name, d => d.sol),
+                Down = ReadWrecks(entry, sol),
                 ResearchLost = entry.ResearchLost,
                 Leader = entry.Leader,
                 Character = (Character)entry.Character,
                 ListensUntilSol = entry.ListensUntilSol,
+                AskingPrice = entry.AskingPrice,
+                PriceUntilSol = entry.PriceUntilSol,
+                NextSaleSol = entry.NextSaleSol,
+                HasHaggled = entry.HasHaggled,
+                TalksAreAboutSale = entry.TalksAreAboutSale,
                 BidsUntilSol = entry.BidsUntilSol,
                 YourBid = entry.YourBid,
                 NeedKind = entry.NeedKind,
@@ -365,7 +395,8 @@ namespace Shelter.Logic.Persistence
                 colony.RestoreMission(ReadMission(snap.Night, MissionKind.Night, nextSol));
             foreach (ColonySnapshot.MissionEntry entry in snap.Missions)
             {
-                int returnSol = entry.ReturnSol == int.MaxValue ? nextSol : entry.ReturnSol;
+                bool isPosting = entry.ReturnSol == int.MaxValue && entry.Pursuit == null;
+                int returnSol = isPosting ? nextSol : entry.ReturnSol;
                 colony.RestoreMission(ReadMission(entry, (MissionKind)entry.Kind, returnSol));
             }
         }
@@ -380,6 +411,7 @@ namespace Shelter.Logic.Persistence
                 ByHopper = entry.ByHopper,
                 IsAtCamp = entry.IsAtCamp,
                 Won = entry.Won,
+                Pursuit = entry.Pursuit,
                 Target = entry.Target,
                 CrewIds = entry.CrewIds.ToList(),
             };
@@ -397,7 +429,8 @@ namespace Shelter.Logic.Persistence
             colony.Posture = (RiskPosture)snap.Posture;
             colony.Testing = snap.Testing;
             colony.VehicleReadySol = snap.VehicleReadySol;
-            colony.DronesArmed = snap.DronesArmed;
+            colony.RoverReadySol = snap.RoverReadySol;
+            colony.PaidForDroneArms = snap.DronesArmed;
             colony.Scrap = snap.Scrap;
             colony.LastDeathSol = snap.LastDeathSol;
             colony.AutopilotEnabled = snap.AutopilotEnabled;
@@ -405,6 +438,7 @@ namespace Shelter.Logic.Persistence
             colony.WaitingFrom.AddRange(snap.WaitingFrom ?? new List<string>());
             colony.RobotParts = snap.RobotParts;
             colony.RestoreLuxuries(snap.Luxuries, snap.EverOwned);
+            colony.RestoreHidden(snap.HiddenGoods);
             colony.Awards = snap.Awards;
             colony.Approval = snap.Approval;
             colony.NextTreatSol = snap.NextTreatSol;

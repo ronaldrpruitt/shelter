@@ -73,7 +73,7 @@ namespace Shelter.Logic.Tests
         {
             MarsColony c = Colony(); c.SetVehicle(VehicleTier.Rover); c.Resources.Add(ResourceKind.Fuel, 9000);
             MapSite Place(string id, int ring) { MapSite s = new MapSite(id, id, ring, MapSiteKind.Wreck, 1.0, 80, 3); c.Map.Add(s); s.Detect(); return s; }
-            Place("near1", 1); Place("near2", 1); Place("far1", 2); Place("far2", 2);
+            Place("near1", 1); Place("near2", 1); Place("far1", 3); Place("far2", 3);
             Assert.That(c.SendExpedition("near1", new[] { "c0" }), Is.True); Assert.That(c.SendExpedition("near2", new[] { "c1" }), Is.True);
             Assert.That(c.SendExpedition("far1", new[] { "c2" }), Is.True); Assert.That(c.SendExpedition("far2", new[] { "c3" }), Is.False, "the rover is out");
             Assert.That(c.SendExpedition("near1", new[] { "c3" }), Is.False, "somebody is there already");
@@ -145,7 +145,7 @@ namespace Shelter.Logic.Tests
         [Test] public void Meteors_EitherBreakSomething_OrOpenNewGround()
         {
             int broke = 0, dug = 0;
-            for (int seed = 0; seed < 30; seed++) { MarsColony c = Colony(seed); int known = c.Map.Known.Count(); c.NextStrikeSol = 1; TickReport r = c.Tick(); Assert.That(r.News.Count(n => n.Kind == "meteor"), Is.EqualTo(1)); if (c.Map.Known.Count() > known) dug++; else broke++; }
+            for (int seed = 0; seed < 30; seed++) { MarsColony c = Colony(seed * 7919); int known = c.Map.Known.Count(); c.NextStrikeSol = 1; TickReport r = c.Tick(); Assert.That(r.News.Count(n => n.Kind == "meteor"), Is.EqualTo(1)); if (c.Map.Known.Count() > known) dug++; else broke++; }
             Assert.That(broke, Is.GreaterThan(4)); Assert.That(dug, Is.GreaterThan(8));
         }
 

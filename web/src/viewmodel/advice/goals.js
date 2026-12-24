@@ -12,7 +12,7 @@ function buildHopper(state) {
   const project = state.projects.find((p) => p.job === 'Vehicle');
   if (project) return waitFor(`Building: ${project.name}`, project.sols);
   const bay = state.modules.find((m) => m.kind === 'VehicleBay');
-  const step = { icon: 'build', text: 'Build the hopper', do: `open|module|${bay?.id}` };
+  const step = { text: 'Build the hopper', do: `open|module|${bay?.id}` };
   return afford(state, state.vehicle.nextCost, 'the hopper', step);
 }
 
@@ -21,7 +21,7 @@ function anotherRobot(state) {
   const { why, nextPod, building, cost } = state.humanoids;
   if (!hasBuilding(state, 'RobotBay')) return buildStep(state, 'RobotBay', 'Build a robot bay');
   if (building) return waitFor('Building a robot', state.projects.find((p) => p.job === 'Humanoid')?.sols);
-  const step = { icon: 'robot', text: BUILD_ROBOT_LABEL, do: 'open|crew|everybody' };
+  const step = { text: BUILD_ROBOT_LABEL, do: 'open|crew|everybody' };
   if (!why) return step;
   if (/charger/.test(why))
     return upgradeStep(state, 'RobotBay', 'Make room for more robots') || waitFor('Every charger is taken');
@@ -58,7 +58,6 @@ const GOAL_STEPS = {
 };
 
 const allGoalsMet = ({ settled }) => ({
-  icon: 'map',
   text: settled ? 'Mars is yours' : 'Keep exploring',
   sub: settled ? 'Keep building' : '',
   do: 'open|map',
@@ -72,5 +71,5 @@ export function basicStep(state) {
   const goal = state.objectives.find((g) => !g.met);
   if (!goal) return allGoalsMet(state);
   const step = GOAL_STEPS[goal.id];
-  return step ? step(state) : { icon: 'map', text: goal.title, do: `open|${goal.screen || 'goals'}` };
+  return step ? step(state) : { text: goal.title, do: `open|${goal.screen || 'goals'}` };
 }

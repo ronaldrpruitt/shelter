@@ -14,30 +14,28 @@ namespace Shelter.Logic.Colony
         /// <summary>Fewer than this and nobody can be spared.</summary>
         private const int FewestPeople = 6;
 
-        /// <summary>What you know that they do not, or null.</summary>
-        public Science? CanTeach(Rival rival)
+        /// <summary>What you know that they do not.</summary>
+        public IEnumerable<Science> CanTeach(Rival rival)
         {
-            foreach (Science science in _known)
-                if ((rival.Taught & (1 << (int)science)) == 0) return science;
-            return null;
+            return _known.Where(science => (rival.Taught & (1 << (int)science)) == 0);
         }
 
         /// <summary>Null, or why no gift of any size will do now.</summary>
         private string WhyNoGreatGift(Rival rival)
         {
             if (rival == null || rival.Beaten) return "they are gone";
+            if (rival.Grudge) return Shuns;
             if (rival.AtWar) return "you are at war";
             return Sol < rival.NextGiftSol ? "they just had something. Again in " + (rival.NextGiftSol - Sol) + " sols" : null;
         }
 
-        public string ShareDiscovery(string rivalId)
+        public string ShareDiscovery(string rivalId, Science science)
         {
             Rival rival = RivalById(rivalId);
             string refusal = WhyNoGreatGift(rival);
             if (refusal != null) return refusal;
-            Science? science = CanTeach(rival);
-            if (science == null) return "you know nothing they do not";
-            rival.Taught |= 1 << (int)science.Value;
+            if (!CanTeach(rival).Contains(science)) return "they know that already";
+            rival.Taught |= 1 << (int)science;
             Warm(rival, KnowledgeWarms);
             RestFromGifts(rival);
             return null;
@@ -50,18 +48,25 @@ namespace Shelter.Logic.Colony
             {
                 if (People.Count() < FewestPeople) return null;
                 return People
-                    .Where(c => CanDefend(c) && RoleOf(c) != StandingOrder.Guard)
+                    .Where(CanMoveAway)
                     .OrderBy(c => Enumerable.Range(0, Experience.Fields).Sum(field => c.ExperienceIn((Field)field)))
                     .FirstOrDefault();
             }
         }
 
-        public string SendPerson(string rivalId)
+        public bool CanMoveAway(CrewMember member)
+        {
+            return !member.IsHumanoid && CanDefend(member) && RoleOf(member) != StandingOrder.Guard;
+        }
+
+        public string SendPerson(string rivalId, string crewId = null)
         {
             Rival rival = RivalById(rivalId);
             string refusal = WhyNoGreatGift(rival);
             if (refusal != null) return refusal;
             CrewMember leaving = CanSpare;
+            CrewMember picked = string.IsNullOrEmpty(crewId) ? null : CrewById(crewId);
+            if (leaving != null && picked != null && CanMoveAway(picked)) leaving = picked;
             if (leaving == null) return "you cannot spare anybody";
             MoveAway(leaving);
             Warm(rival, PersonWarms);

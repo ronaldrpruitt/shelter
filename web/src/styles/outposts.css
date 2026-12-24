@@ -8,13 +8,7 @@
   border-radius: 12px;
   background: #ffffff0d;
 }
-.ward > svg {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  color: #cdb7a9;
-}
-.ward.on > svg {
+.ward.on b {
   color: var(--food);
 }
 .ward b,

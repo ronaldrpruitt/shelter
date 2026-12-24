@@ -21,14 +21,24 @@ internal static class TripWriter
     {
         json.WriteStartObject();
         json.WriteString("site", trip.SiteId);
-        json.WriteBoolean("walk", MarsColony.IsWalk(colony.Map.ById(trip.SiteId)));
-        json.WriteBoolean("jet", trip.ByJet);
+        json.WriteString("way", trip.Way.ToString());
         json.WriteString("phase", trip.Phase.ToString());
         json.WriteNumber("sols", Math.Max(0, trip.DueSol - colony.Sol));
         json.WriteNumber("leg", trip.LegSols);
         json.WriteStrings("ids", trip.CrewIds);
         json.WriteCrewNames("team", trip.CrewIds, colony);
         json.WriteNumber("guards", trip.GuardIds.Count);
+        json.WriteEndObject();
+    }
+
+    /// <summary>How a team would go, how long that takes, or why it cannot.</summary>
+    public static void WritePlan(Utf8JsonWriter json, TripPlan plan)
+    {
+        json.WriteStartObject();
+        json.WriteString("way", plan.Way.ToString());
+        json.WriteNumber("fuel", plan.Fuel);
+        json.WriteNumber("sols", plan.Sols);
+        if (plan.Refusal != null) json.WriteString("why", Phrases.Sentence(plan.Refusal));
         json.WriteEndObject();
     }
 

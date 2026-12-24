@@ -40,6 +40,12 @@ export class MapPins {
     return [id, ...(this.#behind.get(id) || [])];
   }
 
+  /** The pin you see where this place is: its own, or the one it hides behind. */
+  shownFor(id) {
+    for (const [leader, others] of this.#behind) if (others.includes(id)) return leader;
+    return id;
+  }
+
   clear() {
     const holder = $('#pins');
     if (!holder?.children.length) return;

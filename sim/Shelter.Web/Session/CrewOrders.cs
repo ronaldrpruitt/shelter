@@ -16,19 +16,8 @@ internal static class CrewOrders
         MapSite site = colony.Map.ById(siteId);
         if (site == null || !site.IsAvailable) return "Nothing left to do there.";
         if (team.Count == 0) return "Pick at least one person.";
-        if (colony.ExpeditionTo(siteId) != null) return "A team is already on it.";
-        List<string> everyone = team.Union(guards).ToList();
-        bool needsVehicle = !MarsColony.IsWalk(site) && !colony.GoesByJet(site, everyone);
-        if (needsVehicle && site.Ring > colony.EffectiveReach) return "Only robots with a jetpack get that far.";
-        if (needsVehicle && colony.Driving != null)
-            return "The " + colony.Vehicle.DisplayName.ToLowerInvariant() + " is out with another team.";
-        if (needsVehicle && colony.Sol < colony.VehicleReadySol)
-        {
-            return "The " + colony.Vehicle.DisplayName.ToLowerInvariant() + " is being serviced. Ready in "
-                + (colony.VehicleReadySol - colony.Sol) + " sols.";
-        }
-        double fuel = colony.TripFuel(site, everyone);
-        if (!colony.Resources.Has(ResourceKind.Fuel, fuel)) return "Needs " + fuel.ToString("F0") + " fuel.";
+        TripPlan plan = colony.PlanTrip(siteId, team.Union(guards).ToList(), guards.Except(team).Count());
+        if (plan.Refusal != null) return Phrases.Sentence(plan.Refusal);
         return colony.SendExpedition(siteId, team, guards) ? "" : "That team cannot make this trip.";
     }
 

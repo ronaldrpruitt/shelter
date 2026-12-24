@@ -97,9 +97,12 @@ export class Gestures {
   lift(event) {
     const { world, down } = this,
       { clientX: x, clientY: y } = event;
-    if (down && !world.map.on && distanceFrom(event, down) < TAP_SLIP)
-      world.onTap?.(world.pick(x, y), world.crew.pick(x, y), x, y);
     this.down = null;
+    if (!down || distanceFrom(event, down) >= TAP_SLIP) return;
+    // nothing at home can be reached from the city or a flight
+    if (world.flight) world.flight.on?.beside?.();
+    else if (world.map.on) world.onMapTap?.(x, y);
+    else world.onTap?.(world.pick(x, y), world.crew.pick(x, y), x, y);
   }
 
   /** Reports where the thing being placed was dragged to, once a frame at most. */
