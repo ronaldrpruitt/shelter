@@ -2,6 +2,8 @@
 
 Build a colony on Mars.
 
+**[Playable here](https://ronaldrpruitt.github.io/shelter/)**
+
 ![The colony](docs/images/colony.jpg)
 
 You land on Mars with seven people and one robot. The radio is dead and Earth thinks the mission is over.
