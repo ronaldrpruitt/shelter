@@ -3,6 +3,9 @@ import { LANDING_SITES, TERRAIN_DEFENCE } from '../content/landing-sites.js';
 import { siteName } from '../viewmodel/format.js';
 import { each, esc } from './html.js';
 
+// A full address: inside a style, a relative one is looked up from the stylesheet's folder.
+const pictureOf = (site) => new URL(`map/${site}.jpg`, document.baseURI).href;
+
 export function titleView(save, isReadyMade) {
   const resume = () =>
     `<button class="go" data-do="resume">Continue at sol ${save.sol}<small>${isReadyMade ? 'Ready-made colony' : esc(save.site)}</small></button>`;
@@ -20,7 +23,7 @@ export function landingView(sites) {
   const sorted = [...sites].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const card = ({ id, name, defence }) => {
     const [difficulty, character] = LANDING_SITES[id];
-    return `<button data-do="land|${id}" style="--pic:url(map/${id}.jpg)"><em>${difficulty}</em><b>${esc(siteName(name))}</b><span>${character}. ${TERRAIN_DEFENCE[defence]}</span></button>`;
+    return `<button data-do="land|${id}" style="--pic:url(${pictureOf(id)})"><em>${difficulty}</em><b>${esc(siteName(name))}</b><span>${character}. ${TERRAIN_DEFENCE[defence]}</span></button>`;
   };
   return `<section class="landing"><header><h2>Pick a landing site</h2></header><div class="places">${each(sorted, card)}</div></section>`;
 }
