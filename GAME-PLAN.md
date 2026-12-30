@@ -2008,6 +2008,9 @@ days of friction, not months.
 **Decision: build modules in 3D, render to 2D sprites offline, ship a 2D game.**
 Validated 2026-09-09 with a working prototype (`art/blender/build_room.py`).
 
+> The Unity-era art scripts and sprites named in this plan were removed in December 2026.
+> They are in the git history. What the browser game uses is still in `art/`.
+
 Why this shape:
 - Depth, shadows and lighting come free from the renderer, with **no runtime
   3D cost** — no camera system, no LODs, no draw-call budget on old Android.

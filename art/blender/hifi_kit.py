@@ -1,10 +1,10 @@
 """
 Hi-fi colony kit: materials, mesh helpers and building parts.
 
-    imported by lookdev_base.py (concept stills) and export_web.py (three.js models)
+    imported by export_web.py (three.js models)
 
 Parts are added to `col`; set `hifi_kit.col` to redirect them. `height(x, y)` is the
-ground under free-standing pieces: flat here, replaced by lookdev_base with terrain.
+ground under free-standing pieces: flat here.
 """
 import bpy, bmesh, math, random
 from mathutils import Vector, Matrix, noise

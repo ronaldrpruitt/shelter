@@ -7,7 +7,7 @@
 # IDE
 # OS
 # Reference screenshots — third-party game/asset-pack captures kept locally for
-# Renders are BUILD ARTIFACTS. The source of truth is art/blender/build_room.py,
+# Renders are BUILD ARTIFACTS. The source of truth is the scripts in art/blender,
 # art direction only. Not ours to redistribute; never shipped.
 # which regenerates them in ~7s. Do not commit them; they are binary churn.
 *.VC.db
